@@ -1,0 +1,49 @@
+name: Check and draft release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: node --check public/app.js
+      - run: node --test
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Package runtime files
+        run: |
+          set -euo pipefail
+          tar -czf gs-faq.tar.gz -- server.mjs engine.mjs data/*.json \
+            public/index.html public/style.css public/app.js \
+            Dockerfile .dockerignore compose.yaml Caddyfile .env.example
+          sha256sum gs-faq.tar.gz > gs-faq.tar.gz.sha256
+          sha256sum -c gs-faq.tar.gz.sha256
+      - name: Create draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "$GITHUB_REF_NAME" --generate-notes \
+            gs-faq.tar.gz gs-faq.tar.gz.sha256

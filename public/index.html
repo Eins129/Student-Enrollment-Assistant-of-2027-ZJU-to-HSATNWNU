@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>甘肃招生问答</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="bar wrap">
+    <div class="identity">
+      <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 5.5C8 5.5 12 7 16 10V28C12 25.5 8 24 2 24ZM30 5.5C24 5.5 20 7 16 10V28C20 25.5 24 24 30 24Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="m3 20 4.6-5 3.2 3.4 3.5-4.2 5.7 5.3L29 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="22" cy="5" r="3.7" fill="#bc7924"/>
+      </svg>
+      甘肃招生问答
+    </div>
+    <div class="demo" id="demo" hidden>内部演示·内容待复核</div>
+    <a href="#sources" class="jump">查询入口 ↓</a>
+  </header>
+  <main class="wrap">
+    <section class="mast" aria-labelledby="title">
+      <svg class="mountains" width="640" height="178" viewBox="0 0 640 178" aria-hidden="true">
+        <circle cx="452" cy="71" r="36" fill="#e8c88d"/>
+        <path d="m0 174 118-18 42-21 48-10 44-17 63-8 29 5 67-26 40 11 42-10 61-45 34 11 40-16 12 9v139H0" fill="#dfe6eb"/>
+        <path d="m5 178 187-23 72-29 48 2 56-19 32 2 51-21-16 13 18 8 50-19 47-2 45-25 45-5v118" fill="#c4d3dc"/>
+        <path d="m178 178 132-35 67-5 16-9 40-4 52-14 34 4 76-15 45 1v77" fill="#9db6cb"/>
+        <g fill="none" stroke="#6a91b0" stroke-width="1.2">
+          <path d="m360 142 78-12 20-4 20-9 47 6 82-13 33-2"/>
+          <path d="m391 149 45-10 23-8 19-7 55 8 65-13 42-4"/>
+          <path d="m416 154 42-15 22-8 57 12 58-12 45-9"/>
+        </g>
+      </svg>
+      <h1 id="title">想了解哪些报考信息？</h1>
+      <p class="subtitle">输入问题，或从下方的常见问题中选择。</p>
+      <form id="ask" autocomplete="off">
+        <div class="searchbox">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+          </svg>
+          <input aria-label="你的问题" id="question" name="question" type="search" required maxlength="200" placeholder="例如，往年投档线在哪里查？" aria-describedby="privacy" enterkeyhint="search">
+          <button id="submit" type="submit" disabled>查询</button>
+        </div>
+        <details id="filters">
+          <summary>查询分数或计划时可补充条件<span id="summary"></span></summary>
+          <div class="fields">
+            <label>招生年份<select name="year" id="year"><option value="">未指定</option></select></label>
+            <label>首选科目<select name="subject"><option value="">未指定</option><option>物理</option><option>历史</option></select></label>
+            <label>计划类型<select name="track"><option value="">未指定</option><option>普通类</option><option>国家专项</option><option>高校专项</option></select></label>
+            <label>专业组编号<input name="group" type="text" inputmode="numeric" pattern="[0-9]+" title="请填写数字，保留开头的零" placeholder="只填数字"></label>
+            <button type="button" id="reset" class="link-btn">清空条件</button>
+          </div>
+        </details>
+        <p id="privacy">请勿输入姓名、电话、证件号、考生号、病史等个人信息。<span id="service"></span></p>
+      </form>
+    </section>
+
+    <p id="notice" class="notice" role="status"></p>
+    <section id="result" class="result" tabindex="-1" aria-labelledby="result-question" hidden>
+      <button id="close" type="button" class="link-btn">收起答复 ↑</button>
+      <div class="meta"><span id="kind"></span><strong id="ai" hidden>AI 生成，请核对原文</strong></div>
+      <h2 id="result-question"></h2>
+      <p id="conditions"></p>
+      <div id="answer"></div>
+    </section>
+
+    <div class="columns">
+      <section id="faq" aria-labelledby="faq-heading">
+        <div class="section-heading">
+          <h2 id="faq-heading">常见问题</h2>
+          <span id="count" aria-live="polite"></span>
+          <button type="button" id="all" class="link-btn" hidden>显示全部</button>
+        </div>
+        <div id="categories" role="group" aria-label="选择问题分类"></div>
+        <div id="questions"></div>
+      </section>
+      <aside id="sources" aria-labelledby="source-heading">
+        <h2 id="source-heading">查询入口</h2>
+        <div id="links"></div>
+        <p class="note">核对招生数据时，请留意招生年份、科目和专业组。投档线与专业录取分数是不同的统计口径。</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap">招生政策与数据请以当年学校和考试院发布的正式文件为准。</footer>
+</body>
+</html>

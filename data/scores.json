@@ -1,0 +1,50 @@
+[
+  {
+    "year": 2023,
+    "published": "2024-06-06",
+    "province": "甘肃",
+    "scope": "浙江大学各省份普通本一批投档分数线",
+    "columns": {
+      "理工": 635,
+      "文史": 615,
+      "医药": 635
+    },
+    "source": "line23",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2024,
+    "published": "2025-06-18",
+    "province": "甘肃",
+    "scope": "浙江大学各省份普通本一批投档分数线",
+    "columns": {
+      "理工": 670,
+      "文史": 640,
+      "医药": 663
+    },
+    "source": "line24",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2025,
+    "published": "2026-06-17",
+    "province": "甘肃",
+    "scope": "浙江大学各省份普通本一批投档分数线",
+    "columns": {
+      "理工": 656,
+      "文史": 636,
+      "医药": 640
+    },
+    "source": "line25",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  }
+]

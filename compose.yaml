@@ -1,0 +1,63 @@
+name: gs-faq
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      SITE_MODE: public
+      SITE_OWNER: "${SITE_OWNER:?SITE_OWNER is required}"
+      PUBLIC_CONTACT: "${PUBLIC_CONTACT:?PUBLIC_CONTACT is required}"
+      ICP_NO: "${ICP_NO:?ICP_NO is required}"
+      POLICE_NO: "${POLICE_NO:-}"
+      POLICE_URL: "${POLICE_URL:-}"
+      ENABLE_AI: "0"
+      ENABLE_SEARCH: "0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 8s
+    networks: [backend]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: "${DOMAIN:?DOMAIN is required}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks: [default, backend]
+networks:
+  default: {}
+  backend:
+    internal: true
+volumes:
+  caddy_data: {}
+  caddy_config: {}

@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "检查前端语法",
+      "type": "process",
+      "command": "node",
+      "args": ["--check", "public/app.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "运行问答测试",
+      "type": "process",
+      "command": "node",
+      "args": ["--test"],
+      "problemMatcher": []
+    },
+    {
+      "label": "提交前检查",
+      "dependsOrder": "sequence",
+      "dependsOn": ["检查前端语法", "运行问答测试"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

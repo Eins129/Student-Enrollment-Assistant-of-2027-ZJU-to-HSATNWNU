@@ -1,0 +1,20 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$DOMAIN} {
+	header -Server
+	encode zstd gzip
+	request_body {
+		max_size 16KB
+	}
+	reverse_proxy app:3000
+}
+
+http://:8080 {
+	bind 127.0.0.1
+	reverse_proxy /api/health app:3000
+}

@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.sqlite*
+*.db
+*.tgz
+*.tar.gz
+*.tar.gz.sha256
+*.zip
+node_modules/
+coverage/
+private/
+raw/
+backups/
+.DS_Store
+Thumbs.db
+
+# Share the project's VS Code settings and test tasks only.
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json

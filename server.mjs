@@ -1,0 +1,76 @@
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {createEngine} from './engine.mjs';
+
+const files=new Map([
+  ['/', ['index.html','text/html']],
+  ['/app.js', ['app.js','text/javascript']],
+  ['/style.css', ['style.css','text/css']]
+].map(([path,[name,type]])=>[path,[readFileSync(new URL('./public/'+name,import.meta.url)),type]]));
+
+function validBody(b){
+  return b && typeof b.question==='string' && b.question.trim().length>0 && b.question.length<=200 &&
+    Object.keys(b).every(k=>['question','year','subject','track','group'].includes(k)&&typeof b[k]==='string') &&
+    (!b.year||/^20\d{2}$/.test(b.year)) && (!b.subject||['物理','历史'].includes(b.subject)) &&
+    (!b.track||['普通类','高校专项','国家专项'].includes(b.track)) && (!b.group||/^\d{1,5}$/.test(b.group));
+}
+export function buildServer(env=process.env,engine=createEngine(env)){
+  const demo=env.SITE_MODE!=='public';
+  const minute=new Map();
+  let epoch=-1, count=0;
+  const app=createServer(async(req,res)=>{
+    const json=(status,data)=>{
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
+      res.end(JSON.stringify(data));
+    };
+    const error=(status,reason)=>json(status,{error:reason});
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    if(demo){
+      res.setHeader('X-Robots-Tag','noindex, nofollow');
+      if(!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host||''))return error(403,'演示仅对本机开放。');
+    }
+    try{
+      if(req.method==='GET'){
+        if(req.url==='/api/health') return json(200,{ok:true});
+        if(req.url==='/api/faq')return json(200,engine.meta());
+        if(files.has(req.url)){
+          const [content,type]=files.get(req.url);
+          res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});
+          return res.end(content);
+        }
+      }
+      if(req.url!=='/api/ask'||req.method!=='POST')return error(404,'未找到此接口。');
+      if(req.headers['sec-fetch-site']==='cross-site')return error(403,'请从本站查询。');
+      if(!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return error(415,'请使用 JSON 格式。');
+      const now=Math.floor(Date.now()/60000);
+      if(now!==epoch){minute.clear();epoch=now;count=0;}
+      // 公开模式的 app 仅在 Docker 内网接收 Caddy 请求，不能把 3000 暴露公网。
+      const ip=(!demo && req.headers['x-forwarded-for']?.split(',').at(-1).trim())||req.socket.remoteAddress;
+      if(++count>1200 || (minute.get(ip)||0)>=30)return error(429,'查询频繁，请稍后再试。');
+      minute.set(ip,(minute.get(ip)||0)+1);
+      let len=0;
+      const parts=[];
+      for await(const chunk of req){
+        len+=chunk.length;
+        if(len>4096)return error(413,'请求太长。');
+        parts.push(chunk);
+      }
+      let body;
+      try{ body=JSON.parse(Buffer.concat(parts).toString('utf8')); }
+      catch{return error(400,'请求格式有误。');}
+      if(!validBody(body))return error(400,'请填写 1 至 200 字的问题，检查年份、科目、计划类型与专业组编号。');
+      return json(200,await engine.ask(body));
+    }catch{return error(500,'服务暂不可用，请直接查询省考试院或学校本科招生网。');}
+  });
+  app.requestTimeout=15000;
+  app.headersTimeout=10000;
+  return app;
+}
+if(import.meta.main){
+  const port=Number(process.env.PORT||3000);
+  const host=process.env.SITE_MODE==='public'?(process.env.HOST||'127.0.0.1'):'127.0.0.1';
+  buildServer().listen(port,host,()=>console.log('服务已启动 http://'+host+':'+port));
+}
