@@ -11,8 +11,8 @@ const ask=(question,filters={})=>engine.ask({mode:'normal',question,...filters})
 
 test('新题库的标准问题、链接和分类均可直接使用',async()=>{
   const {items}=engine.meta();
-  assert(items.length>=104);
-  assert(new Set(items.map(f=>f.category)).size>=20);
+  assert(items.length>=155);
+  assert(new Set(items.map(f=>f.category)).size>=23);
   assert.equal(new Set(items.map(f=>f.question)).size,items.length);
   for(const f of items){
     const r=await ask(f.question);
@@ -51,13 +51,13 @@ test('专业组、具体专业、计划和实录各自取值，同时提供出�
   for(const [q,re,anchor] of [
     ['2025年图灵班最低分及位次',/663 分.*77 名/,'majors-2025'],
     ['图灵班多少分',/2025 年甘肃.*图灵班.*最低分 663 分/,'majors-2025'],
-    ['2025年浙大录取分数线',/普通类 006组 最低 656 分.*\n.*国家专项/,'groups'],
+    ['2025年浙大录取分数线',/普通类 006组 最低 656 分.*\n.*国家专项/,'groups-2025'],
     ['2025年人工智能最低分',/人工智能.*660 分/,'majors-2025'],
-    ['2025年物理类006组最低分和位次',/656 分.*158 名/,'groups'],
-    ['2025年国家专项008组位次',/728 名/,'groups'],
+    ['2025年物理类006组最低分和位次',/656 分.*158 名/,'groups-2025'],
+    ['2025年国家专项008组位次',/728 名/,'groups-2025'],
     ['2026年计算机招几人',/计算机.*计划 4 人/,'majors-2026'],
     ['2026年国家专项智慧能源招几人',/智慧能源.*计划 8 人/,'majors-2026'],
-    ['2026年浙大在甘肃招多少人',/计划合计 68 人/,'majors-2026'],
+    ['2026年浙大在甘肃招多少人',/计划合计 70 人/,'majors-2026'],
     ['2026年物理类普通类能报哪些专业',/计算机/,'majors-2026'],
     ['2026年浙大在甘肃专业分布',/电子信息.*计划 4 人/,'majors-2026'],
     ['2025年浙大甘肃各专业录取分数线',/工科试验班.*最低分 656 分/,'majors-2025'],
@@ -80,7 +80,7 @@ test('专业组、具体专业、计划和实录各自取值，同时提供出�
 
 test('历年明细中的各字段有可追溯来源，缺项不填零或占位符',()=>{
   const {majors,groups,scores,sources}=engine.admissions();
-  assert(majors.length>=151 && groups.length>=10 && scores.length>=8);
+  assert(majors.length>=161 && groups.length>=17 && scores.length>=8);
   const signatures=new Set();
   for(const r of [...majors,...groups,...scores]){
     assert(r.source);
@@ -126,4 +126,66 @@ test('新页面与数据接口可访问，原始档案及内部模块不对外�
   for(const path of ['/admissions','/admissions.js','/admissions.css'])assert.equal((await read(path)).status,200);
   assert.deepEqual(await (await read('/api/admissions')).json(),JSON.parse(JSON.stringify(engine.admissions())));
   for(const path of ['/admissions.mjs','/data/majors.json','/data/groups.json','/.env'])assert.equal((await read(path)).status,404);
+});
+
+test('2026 专业组分数、位次和计划与分专业归属一致',()=>{
+  const data=engine.admissions();
+  const groups=data.groups.filter(r=>r.year===2026);
+  const plans=data.majors.filter(r=>r.year===2026);
+  const values={'001':[656,543,4],'003':[652,82,3],'004':[634,270,1],'005':[670,171,23],
+    '006':[640,1320,7],'007':[648,889,2],'008':[636,1606,30]};
+  assert.equal(groups.length,7);
+  assert.equal(plans.length,27);
+  for(const row of groups){
+    assert.deepEqual([row.min,row.rank,row.plan],values[row.group]);
+    assert(row.alternateSource && row.source!==row.alternateSource);
+    const matched=plans.filter(r=>r.group===row.group && r.school===row.school &&
+      r.track===row.track && r.subject===row.subject && r.requirements===row.requirements);
+    assert.equal(matched.reduce((n,r)=>n+r.plan,0),row.plan);
+    assert(matched.every(r=>r.duration && r.tuition>0 && !('admitted' in r) && !('min' in r)));
+  }
+  assert.equal(plans.reduce((n,r)=>n+r.plan,0),70);
+  assert.equal(plans.find(r=>r.major==='口腔医学').plan,2);
+  assert.equal(plans.filter(r=>r.includes?.includes('软件工程')).length,2);
+});
+
+test('2026 录取搜索区分专业组、专业、校名和省控线',async()=>{
+  const broad=await ask('2026年浙大甘肃投档线');
+  assert.equal(broad.admissions,'/admissions#groups-2026');
+  for(const [question,pattern] of [
+    ['2026年浙江大学在甘肃的录取分数线',/005组.*670 分.*171/],
+    ['2026年历史类普通类录取分',/003组.*652 分.*82/],
+    ['2026年浙江大学医学院最低分',/001组.*656 分.*543/],
+    ['2026年甘肃省控线',/物理类 367 分、历史类 405 分/],
+    ['2026年甘肃口腔医学招多少人',/计划 2 人/],
+    ['2026年软件工程所在组多少分',/所在组最低 670 分/],
+    ['2026年浙大计算机最低分',/不能作为这个专业的最低录取分/],
+    ['2026年软件工程学费',/第三学年/],
+    ['2026年浙大在甘肃到底招了多少人',/计划合计 70 人/],
+    ['2026年浙大在甘肃实际录取人数',/没有查到符合这些条件的实际录取人数/]
+  ]){
+    const r=await ask(question);
+    assert.match(r.answer,pattern,question);
+    assert(r.sources.length>0);
+  }
+  const result=await ask('投档线',{year:'2026',subject:'物理',track:'高校专项',group:'006'});
+  assert.match(result.answer,/640 分.*1320/);
+  assert.doesNotMatch(result.answer,/670 分|652 分/);
+  for(const question of ['2026年历史类005组最低分','2026年甘肃医学院最低分','2026年兰州大学录取分数线','2026年浙大甘肃计算机实际录取人数'])
+    assert.doesNotMatch((await ask(question)).answer,/670 分|656 分|计划合计/);
+});
+
+test('生活与备考细分问法在实时预览和正常搜索中一致',async()=>{
+  for(const [q,id] of [
+    ['宿舍住几个人','L05'],['寝室是上床下桌吗','L05'],['宿舍有独卫吗','L06'],['住宿费一年多少','L07'],
+    ['寝室有空调吗','L08'],['宿舍怎么分配','L09'],['被褥要自己带吗','L10'],['快递怎么取','L11'],
+    ['室友太吵怎么办','L12'],['食堂饭菜怎么样','L13'],['甘肃人想吃面','L14'],
+    ['食堂一顿饭多少钱','L15'],['学校吃饭贵吗','L15'],['教学楼附近去哪吃','L16'],
+    ['晚上有夜宵吗','L17'],['学校有没有清真食堂','L18'],['送孩子报到家长能在食堂吃饭吗','L19'],
+    ['校园卡丢了','L20'],['图书馆怎么抢座','L21'],['到学校坐地铁','L22'],['宿舍网络','L23'],
+    ['怎么报社团','L24'],['语文阅读理解怎么提高','H34'],['考前一晚睡不着','H36'],['强基体测','P39']
+  ]){
+    assert.equal(rankQuestions(rawData.faq,q)[0]?.item.id,id,q);
+    assert.equal((await ask(q)).answer,rawData.faq.find(f=>f.id===id).answer,q);
+  }
 });

@@ -11,6 +11,15 @@
     "plan": 8,
     "source": "ma34",
     "majorCode": "AY",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "储能科学与工程",
+      "过程装备与控制工程",
+      "能源与环境系统工程"
+    ],
+    "alternateSource": "ma21",
+    "includesSource": "ma21",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -29,6 +38,12 @@
     "groupSource": "ma34",
     "majorCode": "AX",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "材料科学与工程",
+      "高分子材料与工程"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -47,6 +62,8 @@
     "groupSource": "ma34",
     "majorCode": "B1",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6900,
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -65,6 +82,14 @@
     "groupSource": "ma34",
     "majorCode": "AW",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 5300,
+    "includes": [
+      "生物科学",
+      "生态学",
+      "化学",
+      "地理信息科学"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -79,6 +104,16 @@
     "requirements": "首选物理，再选化学",
     "plan": 4,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "计算机科学与技术",
+      "软件工程",
+      "信息安全"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -93,6 +128,16 @@
     "requirements": "首选物理，再选化学",
     "plan": 4,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "电子科学与技术",
+      "微电子科学与工程",
+      "信息工程"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -111,6 +156,13 @@
     "groupSource": "ma34",
     "majorCode": "AT",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "海洋工程与技术",
+      "海洋科学"
+    ],
+    "note": "海洋科学含与信息工程的双学士学位项目。前两年在紫金港校区，后两年在舟山校区。投档成绩应达到所在省份特殊类型招生控制分数线。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -129,6 +181,14 @@
     "groupSource": "ma34",
     "majorCode": "AZ",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "土木、水利与交通工程",
+      "建筑学",
+      "城乡规划"
+    ],
+    "note": "建筑学可为四年制工学学位或五年制建筑学学位。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -143,6 +203,15 @@
     "requirements": "首选物理，再选化学",
     "plan": 4,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "人工智能",
+      "智能工程与创意设计"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -157,6 +226,18 @@
     "requirements": "首选物理，再选化学",
     "plan": 3,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "机械工程",
+      "电气工程及其自动化",
+      "电子信息工程",
+      "生物医学工程",
+      "飞行器设计与工程"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -175,6 +256,17 @@
     "groupSource": "ma34",
     "majorCode": "AU",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 5300,
+    "includes": [
+      "经济学",
+      "财政学",
+      "金融学",
+      "国际经济与贸易",
+      "会计学",
+      "工商管理"
+    ],
+    "note": "含数字金融双学士学位项目，涉及金融学和数学与应用数学。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -193,6 +285,12 @@
     "groupSource": "ma34",
     "majorCode": "AV",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 5300,
+    "includes": [
+      "物理学",
+      "工程力学"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -207,6 +305,11 @@
     "requirements": "首选历史，再选不限",
     "plan": 2,
     "source": "ma21",
+    "group": "003",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 5300,
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -221,6 +324,27 @@
     "requirements": "首选物理，再选化学",
     "plan": 2,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "计算机科学与技术",
+      "软件工程",
+      "信息安全",
+      "人工智能",
+      "光电信息科学与工程",
+      "电子科学与技术",
+      "微电子科学与工程",
+      "信息工程",
+      "自动化",
+      "机械工程",
+      "电气工程及其自动化",
+      "电子信息工程",
+      "储能科学与工程"
+    ],
+    "note": "理工类专业任选。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -239,6 +363,13 @@
     "groupSource": "ma34",
     "majorCode": "B2",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "海洋工程与技术",
+      "海洋科学"
+    ],
+    "note": "海洋科学含与信息工程的双学士学位项目。前两年在紫金港校区，后两年在舟山校区。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -253,6 +384,15 @@
     "requirements": "首选物理，再选化学",
     "plan": 2,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "材料科学与工程",
+      "高分子材料与工程"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -267,6 +407,16 @@
     "requirements": "首选物理，再选化学",
     "plan": 2,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "机械工程",
+      "自动化",
+      "储能科学与工程"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -281,6 +431,27 @@
     "requirements": "首选历史，再选不限",
     "plan": 1,
     "source": "ma21",
+    "group": "003",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 5300,
+    "includes": [
+      "经济学",
+      "财政学",
+      "金融学",
+      "国际经济与贸易",
+      "教育学",
+      "会计学",
+      "工商管理",
+      "社会学",
+      "农林经济管理",
+      "行政管理",
+      "劳动与社会保障",
+      "土地资源管理",
+      "法学"
+    ],
+    "note": "人文社科类专业任选。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -295,6 +466,15 @@
     "requirements": "首选物理，再选化学",
     "plan": 1,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 5300,
+    "includes": [
+      "物理学",
+      "工程力学"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -309,6 +489,16 @@
     "requirements": "首选物理，再选化学",
     "plan": 1,
     "source": "ma21",
+    "group": "005",
+    "groupSource": "sv04",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "数学与应用数学",
+      "信息与计算科学",
+      "统计学"
+    ],
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -327,6 +517,9 @@
     "groupSource": "ma34",
     "majorCode": "AG",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 5300,
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -345,6 +538,15 @@
     "groupSource": "ma34",
     "majorCode": "AR",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "化学工程与工艺",
+      "生物工程",
+      "环境科学",
+      "环境工程"
+    ],
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -363,6 +565,14 @@
     "groupSource": "ma34",
     "majorCode": "AS",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "储能科学与工程",
+      "过程装备与控制工程",
+      "能源与环境系统工程"
+    ],
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -381,6 +591,32 @@
     "groupSource": "ma34",
     "majorCode": "AQ",
     "majorCodeSource": "ma34",
+    "duration": "4年",
+    "tuition": 6000,
+    "includes": [
+      "人工智能",
+      "智能工程与创意设计"
+    ],
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2026,
+    "subject": "物理类",
+    "batch": "本科批",
+    "track": "普通类",
+    "school": "浙江大学医学院",
+    "major": "口腔医学",
+    "requirements": "首选物理，再选化学",
+    "plan": 2,
+    "source": "ma27",
+    "group": "001",
+    "groupSource": "sv05",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "5年",
+    "tuition": 6000,
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -395,6 +631,11 @@
     "requirements": "首选物理，再选化学",
     "plan": 1,
     "source": "ma27",
+    "group": "001",
+    "groupSource": "sv05",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "5年",
+    "tuition": 6000,
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -409,6 +650,11 @@
     "requirements": "首选物理，再选化学",
     "plan": 1,
     "source": "ma27",
+    "group": "001",
+    "groupSource": "sv05",
+    "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
+    "duration": "4年",
+    "tuition": 6000,
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -790,6 +1036,8 @@
     "admitted": 4,
     "admittedSource": "ma11",
     "trackSource": "ma31",
+    "plan": 4,
+    "planSource": "ma16",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -1074,6 +1322,8 @@
     "source": "ma25",
     "admitted": 2,
     "admittedSource": "ma11",
+    "plan": 2,
+    "planSource": "ma24",
     "status": "draft",
     "review": "",
     "validUntil": ""
@@ -1477,6 +1727,36 @@
     "validUntil": ""
   },
   {
+    "year": 2023,
+    "school": "浙江大学",
+    "major": "医学试验班（竺可桢学院巴德年医学班）",
+    "subject": "理科",
+    "batch": "本科一批I段",
+    "track": "普通类",
+    "plan": 1,
+    "duration": "8年",
+    "tuition": 6900,
+    "source": "ma13",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2023,
+    "school": "浙江大学医学院",
+    "major": "医学试验班类（临床医学、口腔医学）",
+    "subject": "理科",
+    "batch": "本科一批I段",
+    "track": "普通类",
+    "plan": 1,
+    "duration": "5年",
+    "tuition": 6000,
+    "source": "ma22",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
     "year": 2022,
     "subject": "文科",
     "batch": "本科一批",
@@ -1678,6 +1958,111 @@
     "major": "工科试验班（车辆工程、能源与环境系统工程等）",
     "plan": 4,
     "source": "ma02",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "工科试验班（建筑与土木）",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 4,
+    "duration": "5年",
+    "tuition": 6000,
+    "source": "sv12",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "工科试验班（车辆工程、机械工程等）",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 9,
+    "duration": "4年",
+    "tuition": 6000,
+    "source": "sv12",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "社会科学试验班",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 5,
+    "duration": "4年",
+    "tuition": 5300,
+    "source": "sv12",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "工科试验班（材料、化工与高分子）",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 5,
+    "duration": "4年",
+    "tuition": 6000,
+    "source": "sv12",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "理科试验班类",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 4,
+    "duration": "4年",
+    "tuition": 5300,
+    "source": "sv12",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "工科试验班（信息）",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 3,
+    "duration": "4年",
+    "tuition": 6000,
+    "source": "sv12",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "school": "浙江大学",
+    "major": "理科试验班（生命、环境、化学与地学）",
+    "subject": "理科",
+    "batch": "本科提前批",
+    "track": "国家专项",
+    "plan": 2,
+    "duration": "4年",
+    "tuition": 5300,
+    "source": "sv12",
     "status": "draft",
     "review": "",
     "validUntil": ""

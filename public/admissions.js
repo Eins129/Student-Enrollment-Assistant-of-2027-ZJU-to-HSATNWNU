@@ -8,9 +8,10 @@ const fields = {
   year:'年份', science:'理工 / 理科', arts:'文史 / 文科', medicine:'医药', scope:'学校原表', published:'发布日期',
   school:'招生单位', subject:'科类', track:'计划类型', batch:'批次', group:'专业组', requirements:'再选科目',
   major:'专业或招生大类', majorCode:'专业代码', count:'专业条目', plan:'计划人数', admitted:'实录人数', min:'最低分', avg:'平均分',
-  max:'最高分', rank:'最低位次', source:'来源'
+  max:'最高分', rank:'参考位次', duration:'学制', tuition:'学费（元/年）', includes:'所含专业', note:'备注',
+  groupMin:'所在组最低分', groupRank:'所在组位次', source:'来源'
 };
-const numeric = new Set(['science','arts','medicine','count','plan','admitted','min','avg','max','rank']);
+const numeric = new Set(['science','arts','medicine','count','plan','admitted','min','avg','max','rank','tuition','groupMin','groupRank']);
 const keys = row => unique(Object.entries(row).filter(([k])=>k==='source'||k.endsWith('Source')).map(([,id])=>id));
 const activeFields = (rows, columns) => columns.filter(c=>rows.some(r=>r[c]!=null && r[c]!==''));
 const node = (tag,text='') => {
@@ -18,20 +19,64 @@ const node = (tag,text='') => {
   element.textContent=text;
   return element;
 };
-function refLabel(key,r){
-  if(r.columns)return '校方原表';
-  if(key===r.planSource)return '计划';
-  if(key===r.admittedSource)return '实录';
-  if(key===r.avgSource||key===r.maxSource)return '分数';
-  if(key===r.majorCodeSource||key===r.groupSource)return '代码';
-  if(key===r.requirementsSource)return '选科';
-  if(key===r.trackSource)return '类别';
-  if(key===r.majorSource)return '专业';
-  return r.major && r.min==null?'计划':'录取';
-}
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s，,、()]/g,'')
   .replaceAll('实验班','试验班').replaceAll('卓工','卓越工程师').replaceAll('竺院','竺可桢学院');
-let sources;
+let sources,showMajors;
+const groupKey=r=>[r.year,r.school,r.track,r.subject,r.group].join('|');
+function refLink(id,label){
+  const ref=sources[id];
+  const format=ref.url.match(/\.(csv|xlsx)($|\?)/i)?.[1];
+  const a=node('a',label+(format?' '+format.toUpperCase()+' ↓':' ↗'));
+  a.title=ref.title;
+  a.setAttribute('aria-label',ref.title);
+  a.href=ref.url;
+  a.target='_blank';
+  a.rel='noopener noreferrer';
+  return a;
+}
+
+function majorCell(cell,r){
+  const title=node('button',r.major);
+  title.type='button';
+  title.setAttribute('aria-expanded','false');
+  cell.append(title);
+  let panel;
+  title.addEventListener('click',()=>{
+    if(panel){
+      panel.remove();
+      panel=null;
+      title.setAttribute('aria-expanded','false');
+      return;
+    }
+    title.setAttribute('aria-expanded','true');
+    panel=node('tr');
+    panel.className='expanded-row';
+    const content=panel.insertCell();
+    const parent=cell.parentElement;
+    content.colSpan=parent.cells.length;
+    content.append(programInfo(r));
+    parent.after(panel);
+  });
+}
+
+function programInfo(r){
+  const info=node('div');
+  info.className='program-info';
+  const tags=[r.year+' 年',r.school,r.batch,r.subject,r.track,r.group&&r.group+' 组',r.majorCode&&'专业代码 '+r.majorCode];
+  info.append(node('p',tags.filter(Boolean).join(' · ')));
+  const extra=[r.duration&&'学制 '+r.duration,r.tuition&&'学费 '+r.tuition.toLocaleString('zh-CN')+' 元/年',r.requirements];
+  if(extra.some(Boolean))info.append(node('p',extra.filter(Boolean).join(' · ')));
+  if(r.includes?.length)info.append(node('p','所含专业　'+r.includes.join('、')));
+  if(r.note)info.append(node('p',r.note));
+  if(r.groupBasis)info.append(node('p','组号依据　'+r.groupBasis));
+  if(r.groupMin)info.append(node('p','所在组最低 '+r.groupMin+' 分，参考位次 '+r.groupRank+'。专业录取分请单独核对。'));
+  const notes=node('div'),links=node('div');
+  notes.append(...info.childNodes);
+  links.append(node('strong','资料来源'));
+  for(const id of keys(r))links.append(refLink(id,sources[id].title));
+  info.append(notes,links);
+  return info;
+}
 
 function table(id, title, rows, columns, scale=0) {
   const host=el(id);
@@ -45,7 +90,7 @@ function table(id, title, rows, columns, scale=0) {
   grid.setAttribute('aria-label',title);
   const header=grid.createTHead().insertRow();
   for(const field of fieldsInUse){
-    const th=node('th',fields[field]);
+    const th=node('th',id==='major-table' && field==='min'?'专业最低分':fields[field]);
     th.scope='col';
     th.className=field+(numeric.has(field)?' num':'');
     header.append(th);
@@ -58,18 +103,27 @@ function table(id, title, rows, columns, scale=0) {
       const cell=node(i?'td':'th');
       if(!i)cell.scope='row';
       cell.className=key+(numeric.has(key)?' num':'');
-      if(key==='source'){
-        for(const id of keys(row)){
-          const ref=sources[id];
-          const format=ref.url.match(/\.(csv|xlsx)($|\?)/i)?.[1];
-          const a=node('a',refLabel(id,row)+(format?' '+format.toUpperCase()+' ↓':' ↗'));
-          a.title=ref.title;
-          a.setAttribute('aria-label',ref.title);
-          a.href=ref.url;
-          a.target='_blank';
-          a.rel='noopener noreferrer';
-          cell.append(a);
-        }
+      if(key==='major'){
+        majorCell(cell,row);
+      }else if(key==='source'){
+        cell.append(refLink(row.source,row.columns?'校方原表':'分数'));
+      }else if(id==='group-table' && key==='group' && row.selectable){
+        const link=node('a',row.group+' →');
+        link.href='#majors-'+row.year;
+        link.setAttribute('aria-label',row.year+' 年 '+row.school+' '+row.group+' 组专业计划');
+        link.addEventListener('click',event=>{
+          event.preventDefault();
+          history.pushState(null,'',link.href);
+          showMajors(String(row.year),row);
+          el('majors').scrollIntoView();
+          el('term').focus({preventScroll:true});
+        });
+        cell.append(link);
+      }else if(key==='track' && row.track){
+        const badge=node('span',row.track);
+        badge.className='track-tag';
+        badge.dataset.track=row.track;
+        cell.append(badge);
       } else {
         if(scale && key==='plan' && row.plan && !row.total){
           const bar=node('progress');
@@ -79,7 +133,8 @@ function table(id, title, rows, columns, scale=0) {
           cell.append(bar);
         }
         const text=String(row[key]??'');
-        cell.append(key==='requirements'?text.replace(/^首选(?:历史|物理)(?:，再选)?/,''):text);
+        cell.append(key==='requirements'?text.replace(/^首选(?:历史|物理)(?:，再选)?/,'')
+          :key==='tuition'&&row.tuition?row.tuition.toLocaleString('zh-CN'):text);
       }
       tr.append(cell);
     });
@@ -104,11 +159,12 @@ function distribution(rows) {
   table('distribution','所选专业分布',parts,['year','school','subject','track','count','plan','admitted'],scale);
 }
 
-const columns=['major','year','subject','track','plan','admitted','min','avg','max','rank','group','majorCode','requirements','batch','school','source'];
+const columns=['major','year','school','subject','track','group','majorCode','plan','admitted','min','avg','max','rank',
+  'groupMin','groupRank','requirements','duration','tuition','batch','includes','note','source'];
 function download(rows){
   const cols=activeFields(rows,columns.slice(0,-1));
   const csv=[[...cols.map(c=>fields[c]),fields.source],...rows.map(row=>[
-    ...cols.map(c=>row[c]),keys(row).map(key=>sources[key].url).join(' ')
+    ...cols.map(c=>c==='group'&&row.group?"'"+row.group:row[c]),keys(row).map(key=>sources[key].url).join(' ')
   ])].map(line=>line.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
   const link=node('a');
   link.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
@@ -141,26 +197,88 @@ function setupMajors(rows){
     }
     const terms=el('term').value.trim().split(/\s+/).map(normalize);
     const matches=inYear.filter(r=>['subject','track','school'].every(key=>!el(key).value||r[key]===el(key).value)
-      && terms.every(term=>normalize([r.major,r.group,r.majorCode,r.batch,r.school,r.subject,r.track,r.requirements].join(' ')).includes(term)));
+      && terms.every(term=>normalize([r.major,r.group,r.majorCode,r.batch,r.school,r.subject,r.track,r.requirements,...(r.includes||[])].join(' ')).includes(term)));
     distribution(matches);
-    table('major-table','分专业招生明细',matches,columns);
+    const sort=el('sort');
+    for(const option of sort.options)option.hidden=!!option.value&&!matches.some(r=>Number.isFinite(r[option.value]));
+    if(sort.selectedOptions[0]?.hidden)sort.value='';
+    const key=sort.value;
+    if(key)matches.sort((a,b)=>{
+      if(a[key]==null||b[key]==null)return Number(a[key]==null)-Number(b[key]==null);
+      return ['rank','tuition'].includes(key)?a[key]-b[key]:b[key]-a[key];
+    });
+    const view=['major',...(!year.value?['year']:[]),'subject','track','group','plan','admitted','min','avg','max','rank',
+      'groupMin','requirements','duration','tuition','school'];
+    table('major-table','分专业招生明细',matches,view);
     el('hits').textContent=matches.length?'专业明细 · '+matches.length+' 条':'没有匹配项，请调整筛选条件';
     el('export').hidden=!matches.length;
     el('export').onclick=()=>download(matches);
   }
-  function reset(value=years[0]){
+  function reset(value=years[0],group){
     for(const id of filterIds)el(id).value='';
     year.value=value;
-    el('term').value='';
+    el('sort').value='';
+    el('term').value=group?.group||'';
+    if(group)for(const k of ['school','subject','track'])el(k).value=group[k];
     render();
   }
   el('term').addEventListener('input',render);
+  el('sort').addEventListener('change',render);
   el('reset-table').onclick=()=>{
     reset();
     history.replaceState(null,'','#majors');
   };
   reset();
-  return value=>{if(years.includes(value))reset(value);};
+  return (value,group)=>{if(years.includes(value))reset(value,group);};
+}
+
+function setupGroups(groups,majors){
+  const years=unique(groups.map(r=>r.year)).sort((a,b)=>b-a);
+  const host=el('group-years');
+  function show(value){
+    const rows=groups.filter(r=>!value||r.year===value);
+    for(const btn of host.children)btn.setAttribute('aria-pressed',String(btn.value===String(value)));
+    const highlights=el('highlights');
+    highlights.replaceChildren();
+    const ordinary=rows.filter(r=>r.year===(value||years[0])&&r.track==='普通类');
+    for(const r of ordinary){
+      const card=node('div');
+      card.className='highlight';
+      const name=r.school==='浙江大学'?'浙大':'浙大医学院';
+      card.append(node('p',[r.year,name,r.subject,r.group+' 组'].join(' · ')));
+      const line=node('div');
+      line.append(node('strong',r.min),node('span','分'),node('span','参考位次 '+r.rank));
+      card.append(line);
+      const prior=groups.find(p=>p.year===r.year-1&&p.school===r.school&&p.subject===r.subject&&p.track===r.track);
+      if(prior){
+        const diff=r.min-prior.min;
+        card.append(node('small','上年普通类 '+prior.group+' 组 '+prior.min+' 分　'+(diff===0?'持平':(diff>0?'↑ ':'↓ ')+Math.abs(diff)+' 分')));
+      }
+      highlights.append(card);
+    }
+    const tableRows=rows.map(r=>({...r,selectable:majors.has(groupKey(r))}));
+    table('group-table','甘肃各专业组分数与位次',tableRows,[...(!value?['year']:[]),'school','subject','track','group','min','rank','plan','requirements','source']);
+    const notes=el('group-notes');
+    notes.replaceChildren();
+    const refs=unique(rows.flatMap(keys));
+    if(refs.length){
+      const detail=node('details');
+      detail.append(node('summary','分组依据与参考来源 · '+refs.length+' 份'));
+      for(const id of refs)detail.append(refLink(id,sources[id].title));
+      notes.append(detail);
+    }
+  }
+  for(const value of [...years,'']){
+    const button=node('button',value||'全部');
+    button.value=value;
+    button.onclick=()=>{
+      show(value);
+      history.replaceState(null,'','#groups'+(value?'-'+value:''));
+    };
+    host.append(button);
+  }
+  show(years[0]);
+  return y=>{if(years.includes(Number(y)))show(Number(y));};
 }
 
 async function init(){
@@ -195,12 +313,18 @@ async function init(){
     ...r,science:r.columns.理工??r.columns.理科,arts:r.columns.文史??r.columns.文科,medicine:r.columns.医药,
     scope:r.scope.replace(/^浙江大学各省(?:份|市区)?/,'')
   })),['year','science','arts','medicine','scope','published','source']);
-  table('group-table','甘肃各专业组分数与位次',data.groups,['year','school','subject','track','group','requirements','min','rank','batch','source']);
-  const selectYear=rows.length?setupMajors(rows):null;
+  const groupMap=new Map(data.groups.map(g=>[groupKey(g),g]));
+  for(const row of rows){
+    const group=groupMap.get(groupKey(row));
+    if(group&&row.group)Object.assign(row,{groupMin:group.min,groupRank:group.rank,groupMinSource:group.source});
+  }
+  showMajors=rows.length?setupMajors(rows):null;
+  const showGroups=setupGroups(data.groups,new Set(rows.filter(r=>r.group).map(groupKey)));
   function locate(){
     const target=location.hash.match(/^#(majors|groups|scores)(?:-(20\d\d))?$/);
     if(!target)return;
-    if(target[1]==='majors')selectYear?.(target[2]);
+    if(target[1]==='majors')showMajors?.(target[2]);
+    if(target[1]==='groups')showGroups(target[2]);
     el(target[1]).scrollIntoView();
   }
   window.addEventListener('hashchange',locate);

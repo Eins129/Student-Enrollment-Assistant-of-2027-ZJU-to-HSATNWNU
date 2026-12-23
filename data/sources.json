@@ -397,7 +397,7 @@
   },
   "ma13": {
     "title": "百度高考 · 2023 浙江大学甘肃招生计划",
-    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2023&pn=0"
   },
   "ma14": {
     "title": "百度高考 · 2023 浙江大学甘肃理科分专业录取",
@@ -409,7 +409,7 @@
   },
   "ma16": {
     "title": "百度高考 · 2024 浙江大学甘肃招生计划",
-    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2024&pn=0"
   },
   "ma17": {
     "title": "百度高考 · 2024 浙江大学甘肃物理类分专业录取",
@@ -429,11 +429,11 @@
   },
   "ma21": {
     "title": "百度高考 · 2026 浙江大学甘肃招生计划",
-    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2026&pn=1"
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2026&pn=0"
   },
   "ma22": {
     "title": "百度高考 · 2023 浙江大学医学院甘肃招生计划",
-    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2023&pn=0"
   },
   "ma23": {
     "title": "百度高考 · 2023 浙江大学医学院甘肃理科分专业录取",
@@ -441,7 +441,7 @@
   },
   "ma24": {
     "title": "百度高考 · 2024 浙江大学医学院甘肃招生计划",
-    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2024&pn=0"
   },
   "ma25": {
     "title": "百度高考 · 2024 浙江大学医学院甘肃物理类分专业录取",
@@ -453,7 +453,7 @@
   },
   "ma27": {
     "title": "百度高考 · 2026 浙江大学医学院甘肃招生计划",
-    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2026&pn=1"
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2026&pn=0"
   },
   "ma28": {
     "title": "洛沃数据 · 2022 甘肃专业录取分数（公开 Excel 样例，第31–39行）",
@@ -490,5 +490,213 @@
   "moe2030Copy": {
     "title": "嘉峪关市教育局 · 乡村振兴专项政策解读（转载）",
     "url": "https://www.jyg.gov.cn/jyj/zfxxgk/fdzdgknr/zcjd/art/2026/art_0fd96e5c489f4ed6b1af40103594df07.html"
+  },
+  "sv01": {
+    "title": "大考100 · 2026 浙江大学分专业组录取分和位次（第17节甘肃）",
+    "url": "https://www.dakao100.com/article_80526602959.html"
+  },
+  "sv02": {
+    "title": "高考100 · 2026 浙江大学及医学院各省专业组最低分和位次（甘肃七组）",
+    "url": "https://www.gk100.com/read_918798498.htm"
+  },
+  "sv03": {
+    "title": "高考100 · 2026 甘肃医药类院校录取最低分及位次",
+    "url": "https://www.gk100.com/read_3313853576995.htm"
+  },
+  "sv04": {
+    "title": "高考100 · 2026 浙江大学普通本科批专业组及选科",
+    "url": "https://www.gk100.com/read_168515248084.htm"
+  },
+  "sv05": {
+    "title": "高考100 · 2026 浙江大学医学院普通本科批专业组及选科",
+    "url": "https://www.gk100.com/read_168156753519.htm"
+  },
+  "sv06": {
+    "title": "高三网 · 甘肃 2026 物理类一分一段表",
+    "url": "https://www.gaosan5.com/rank/gansu-2026-wuli.html"
+  },
+  "sv07": {
+    "title": "高三网 · 甘肃 2026 历史类一分一段表",
+    "url": "https://www.gaosan5.com/rank/gansu-2026-lishi.html"
+  },
+  "sv08": {
+    "title": "高考100 · 浙江大学 2026 分省分科类招生计划",
+    "url": "https://www.gk100.com/read_2882861224798.htm"
+  },
+  "sv09": {
+    "title": "高考100 · 浙江大学医学院 2026 分省招生计划",
+    "url": "https://www.gk100.com/read_2881456993970.htm"
+  },
+  "sv10": {
+    "title": "高考100 · 浙江大学 2026 甘肃计划总数（含医学院）",
+    "url": "https://www.gk100.com/read_2901050828550.htm"
+  },
+  "sv11": {
+    "title": "每日甘肃网 · 甘肃 2026 普通类四个录取批次内不再设置段次",
+    "url": "https://edu.gansudaily.com.cn/system/2026/06/29/031392168.shtml"
+  },
+  "sv12": {
+    "title": "百度高考 · 浙江大学 2022 甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2022&pn=0"
+  },
+  "v2Dorm": {
+    "title": "浙大同学整理 · 2026 本科新生指引（紫金港寝室与生活缴费）",
+    "url": "https://zjuers.com/welcome/life/dorm/"
+  },
+  "v2Bring": {
+    "title": "浙大同学整理 · 2026 新生随身材料与物品准备",
+    "url": "https://zjuers.com/welcome/registration/items_to_take/"
+  },
+  "v2Arrival": {
+    "title": "浙大同学整理 · 2026 报到流程与住宿登记",
+    "url": "https://zjuers.com/welcome/registration/procedure/"
+  },
+  "v2Dine": {
+    "title": "浙大同学整理 · 2026 校内各餐厅分布与饮食消费",
+    "url": "https://zjuers.com/welcome/life/canteen/"
+  },
+  "v2Taste": {
+    "title": "浙大后勤 · 紫金港大食堂学生心愿菜品品鉴",
+    "url": "https://zulg.zju.edu.cn/info/1021/88987.htm"
+  },
+  "v2Silver": {
+    "title": "浙大后勤 · 银泉组团的新学期菜品",
+    "url": "https://zulg.zju.edu.cn/info/1021/92587.htm"
+  },
+  "v2Post": {
+    "title": "浙大后勤 · 学生快递收寄与站点咨询",
+    "url": "https://zulg.zju.edu.cn/info/1203/8338.htm"
+  },
+  "v2Transit": {
+    "title": "浙江大学国际教育学院 · 紫金港交通指南",
+    "url": "https://iczu.zju.edu.cn/jt/list.htm"
+  },
+  "v2Card": {
+    "title": "浙江大学 · 校园卡充值、挂失与补办问答",
+    "url": "https://s2.zju.edu.cn/search/faq.do?words=%E6%A0%A1%E5%9B%AD%E5%8D%A1"
+  },
+  "v2CardApp": {
+    "title": "浙大信息技术中心 · 校园卡应用",
+    "url": "https://itc.zju.edu.cn/65917/list.htm"
+  },
+  "v2Lib": {
+    "title": "浙江大学图书馆 · 自习座位预约办法",
+    "url": "https://libweb.zju.edu.cn/2021/0913/c39478a2420671/page.htm"
+  },
+  "v2Net": {
+    "title": "浙大信息技术中心 · 有线网络服务说明",
+    "url": "https://itc.zju.edu.cn/_t2014/2020/0414/c49796a2059097/page.psp"
+  },
+  "v2Utility": {
+    "title": "浙江大学后勤集团 · 校区水电服务",
+    "url": "https://zulg.zju.edu.cn/guide/energy.htm"
+  },
+  "v2GSLine": {
+    "title": "甘肃日报 · 2026 年我省高考成绩及各批次录取最低控制分数线公布",
+    "url": "https://szb.gansudaily.com.cn/gsrb/pc/con/202606/26/c284237.html"
+  },
+  "v2Flow": {
+    "title": "甘肃省教育考试院 · 2026 本科批投档和进度说明（甘肃教育在线转载）",
+    "url": "https://www.ghsi.cn/Index/service/getcontent.html?id=2064"
+  },
+  "v2Group": {
+    "title": "高考100 · 2026 浙江大学甘肃分专业组最低分与位次（第 6 节）",
+    "url": "https://www.gk100.com/read_943678698159.htm"
+  },
+  "v2Strong": {
+    "title": "浙江大学 · 2026 强基考核成绩和录取结果查询通知",
+    "url": "https://zdzsc.zju.edu.cn/2026/0628/c87333a3182894/page.htm"
+  },
+  "v2Guest": {
+    "title": "浙江大学后勤集团 · 访客就餐提醒",
+    "url": "https://zulg.zju.edu.cn/info/3591/75967.htm"
+  },
+  "v2Clubs": {
+    "title": "浙江大学报 · 学生社团统一纳新与社团文化节",
+    "url": "https://zdjy.zju.edu.cn/review/toReview?dbID=23&dbName=ZHEJIANGDAXUEBAO&sysID=27198"
+  },
+  "v2Intern": {
+    "title": "浙江大学就业服务平台 · 2026 年实习生双选会",
+    "url": "https://www.career.zju.edu.cn/jyxt/sczp/zphgl/ckZphsqdw.zf?zphbh=4F118E352C76C13BE0653A68DD0E9B18"
+  },
+  "v2pTraining": {
+    "title": "浙江大学本科招生网 · 2026 强基各专业培养方案和分方向咨询方式",
+    "url": "https://zdzsc.zju.edu.cn/2026/0412/c87276a3150290/page.htm"
+  },
+  "v2pTest": {
+    "title": "浙江大学本科招生网 · 2026 强基校测时间、考点及体测免测手续",
+    "url": "https://zdzsc.zju.edu.cn/2026/0531/c87242a3168349/page.htm"
+  },
+  "v2pNews": {
+    "title": "浙江大学本科生招生办公室 · 2026 年招生培养亮点全文（澎湃号）",
+    "url": "https://www.thepaper.cn/newsDetail_forward_33364763"
+  },
+  "v2pEE": {
+    "title": "浙江大学本科招生网 · EE 类的爱迪生班和香农班双向选择",
+    "url": "https://zdzsc.zju.edu.cn/2026/0629/c87381a3183370/page.htm"
+  },
+  "v2pAuto": {
+    "title": "浙江大学本科招生网 · 未来汽车创新班（车辆工程专业）",
+    "url": "https://zdzsc.zju.edu.cn/_s1200/2023/0623/c87486a2775204/page.psp"
+  },
+  "v2pPhysics": {
+    "title": "浙江大学物理学院 · 2026 年王淦昌先生诞辰纪念暨人才培养研讨会",
+    "url": "https://physics.zju.edu.cn/2026/0604/c69668a3174774/page.htm"
+  },
+  "v2h01": {
+    "title": "大连理工大学附属高中 · 一模后怎样调整复习、支持孩子",
+    "url": "https://fg.dlut.edu.cn/info/1029/1068.htm"
+  },
+  "v2h02": {
+    "title": "许昌学院附属中学 · 试卷讲评怎样关注错误原因和解题过程",
+    "url": "https://xcufz.xcu.edu.cn/info/1169/2032.htm"
+  },
+  "v2h03": {
+    "title": "宝鸡市教育局 · 考前规范作答与答题卡填涂提醒",
+    "url": "https://jyj.baoji.gov.cn/zzbb/zsks/202606/t20260602_1274590.html"
+  },
+  "v2h04": {
+    "title": "湖北省教育考试院 · 规范答题，避免失分（潜江市教育局转载）",
+    "url": "https://www.hbqj.gov.cn/sjyj/xwzx/gsgg/202506/t20250603_5677512.html"
+  },
+  "v2h05": {
+    "title": "华中师范大学文学院 · 黄思琦、赵悦茹等同学的课堂笔记经验",
+    "url": "https://chinese.ccnu.edu.cn/info/1037/12949.htm"
+  },
+  "v2h06": {
+    "title": "南京邮电大学 · 怎样用笔记提示栏复述和复习",
+    "url": "https://xyzd.njupt.edu.cn/2013/0105/c3958a61929/page.htm"
+  },
+  "v2h07": {
+    "title": "卡内基梅隆大学教学中心 · 提取练习、反馈和长期记忆（英文）",
+    "url": "https://www.cmu.edu/teaching/resources/instructionalstrategies/activelearningstrategies/retrievalpractice/index.html"
+  },
+  "v2h08": {
+    "title": "湛江市教育局 · 语文练习怎样把握论点和论据、联系教材",
+    "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/jyj/zwgk/gzdt/content/post_1761410.html"
+  },
+  "v2h09": {
+    "title": "上海市青浦区教育局 · 臧金鸾老师谈高中英语听力、词汇和阅读",
+    "url": "https://www.shqp.gov.cn/edu/jy/20240530/1173145.html"
+  },
+  "v2h10": {
+    "title": "北京积水潭医院 · 考前失眠、紧张和家长焦虑怎么办",
+    "url": "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202506/t20250605_4106912.html"
+  },
+  "v2h11": {
+    "title": "盐城市卫生健康委 · 高考备考期间怎样安排睡眠",
+    "url": "https://wsj.yancheng.gov.cn/art/2025/6/5/art_2425_4327980.html"
+  },
+  "v2h12": {
+    "title": "辽宁省卫生健康委 · 陪考时如何回应孩子的感受",
+    "url": "https://wsjk.ln.gov.cn/wsjk/index/syxwxx/jkkp/kpsj/2025060911240559400/index.shtml"
+  },
+  "v2h13": {
+    "title": "辽宁省精神卫生中心 · 各科考试之间怎样调整心态",
+    "url": "https://wsjk.ln.gov.cn/wsjk/index/syxwxx/jkkp/kpsj/2025012322240041783/index.shtml"
+  },
+  "v2h14": {
+    "title": "辽宁省卫生健康委 · 发现孩子有自伤风险时怎样陪伴与求助",
+    "url": "https://wsjk.ln.gov.cn/wsjk/jkln/jkzs/2025102716561832798/index.shtml"
   }
 }

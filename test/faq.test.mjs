@@ -63,6 +63,8 @@ for(const [question,pattern] of [
 ]) test(question,async()=>assert.match((await ask({question})).answer,pattern));
 test('空档案不借用其他年份和其他口径',async()=>{
   const db=copy();db.scores=db.scores.filter(s=>s.year!==2026);
+  db.groups=db.groups.filter(s=>s.year!==2026);
+  db.majors=db.majors.filter(s=>s.year!==2026);
   const e=createEngine({},db);
   for(const question of ['2026年浙大甘肃投档线','2025年浙大甘肃计算机专业最低分','2025年浙大甘肃物理类录取分','2025年甘肃高校专项投档线']){
     assert.doesNotMatch((await e.ask({question})).answer,/656|636|640/);

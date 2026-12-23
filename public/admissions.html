@@ -38,33 +38,39 @@
       <h1>浙江大学在甘肃历年招生</h1>
       <p class="subtitle" id="summary-text" role="status">正在读取历年招生资料…</p>
       <nav aria-label="页内导航">
-        <a href="#scores">历年分数</a><a href="#groups">专业组与位次</a><a href="#majors">专业分布与明细</a>
+        <a href="#groups">录取分数与位次</a><a href="#majors">专业计划与学费</a><a href="#scores">历年校方原表</a>
       </nav>
     </section>
+    <section id="groups" hidden>
+      <div class="summary-head">
+        <div class="section-heading"><h2>专业组录取分数</h2><span class="origin">第三方汇总</span></div>
+        <div id="group-years" role="group" aria-label="选择专业组年份"></div>
+      </div>
+      <div id="highlights" aria-live="polite"></div>
+      <p>先看招生单位和科类，再核对普通类与专项。下表为各组最低分，位次供参考。点击组号可查看对应的专业计划。</p>
+      <div class="sheet" id="group-table"></div>
+      <div id="group-notes"></div>
+    </section>
     <section id="scores" hidden>
-      <div class="section-heading"><h2>历年分数</h2><span class="origin">浙江大学本科招生网</span></div>
+      <div class="section-heading"><h2>历年校方原表</h2><span class="origin">浙江大学本科招生网</span></div>
       <p>按校方各年度甘肃行整理。点击“校方原表”可查看当年统计口径。</p>
       <div class="sheet" id="score-table"></div>
     </section>
-    <section id="groups" hidden>
-      <div class="section-heading"><h2>专业组与位次</h2><span class="origin">第三方整理</span></div>
-      <p>同一年按学校、科类和计划类型区分专业组。位次按来源列示，可对照甘肃省教育考试院一分一段表复核。</p>
-      <div class="sheet" id="group-table"></div>
-    </section>
     <section id="majors" hidden>
       <div class="section-heading"><h2>专业分布与明细</h2><span class="origin">第三方整理</span></div>
-      <p>按招生目录中的专业或大类逐条统计。计划数和实录数分别汇总，合计范围随筛选变化。</p>
+      <p>按专业或招生大类逐条汇总。点开专业名称查看培养方向、学制、学费和原始资料。学费按招生计划列示，各学年收费请核对当年学校通知。</p>
       <div class="controls">
         <label>年份<select id="major-year"></select></label>
         <label>科类<select id="subject"></select></label>
         <label>计划类型<select id="track"></select></label>
         <label>招生单位<select id="school"></select></label>
-        <label>专业或组号<input id="term" type="search" autocomplete="off" placeholder="如 图灵、临床、006"></label>
+        <label>专业、方向或组号<input id="term" type="search" autocomplete="off" placeholder="如 软件工程、临床、005"></label>
         <button type="button" class="link-btn" id="reset-table">重置</button>
       </div>
       <div id="distribution" class="sheet"></div>
       <div class="details-title">
         <h3 id="hits" aria-live="polite"></h3>
+        <label class="sort-label">排序<select id="sort"><option value="">默认顺序</option><option value="plan">计划人数从多到少</option><option value="min">专业最低分从高到低</option><option value="rank">专业位次从前到后</option><option value="tuition">学费从低到高</option></select></label>
         <button type="button" id="export">下载明细 CSV ↓</button>
       </div>
       <div class="sheet" id="major-table"></div>
