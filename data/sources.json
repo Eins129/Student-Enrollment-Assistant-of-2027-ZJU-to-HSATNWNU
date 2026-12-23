@@ -70,5 +70,425 @@
   "line25": {
     "title": "浙江大学 · 2025 年普通本一批投档分数线",
     "url": "https://zdzsc.zju.edu.cn/2026/0617/c87260a3179915/page.htm"
+  },
+  "gsMethod": {
+    "title": "甘肃省教育考试院 · 2026 年网上填报志愿及征集办法（政务网转载）",
+    "url": "https://zwfw.gansu.gov.cn/qingshui/sbqd/gg/art/2026/art_dc270eab1f284f69a5f60836059ae0a3.html"
+  },
+  "gsReform": {
+    "title": "甘肃省教育考试院 · 新高考考试和录取方案 20 问",
+    "url": "https://www.ganseea.cn/gaokaogaozhao/911.html"
+  },
+  "gsCheck": {
+    "title": "甘肃省教育考试院 · 2026 年志愿填报提示（白银区政府转载）",
+    "url": "https://www.baiyinqu.gov.cn/XZJDBMDW/xzjd/sczrmzf/fdzdgknr/hygq/hygq/art/2026/art_d328d1d59b6c4fbc94073dd11d77e3f6.html"
+  },
+  "gsEnd": {
+    "title": "甘肃省教育考试院 · 2026 年第一次志愿填报情况",
+    "url": "https://www.ganseea.cn/zonghexinxi/1911.html"
+  },
+  "gsExtra": {
+    "title": "甘肃省教育考试院 · 2026 年征集志愿第 4 号公告",
+    "url": "https://www.ganseea.cn/shouyegonggao/1932.html"
+  },
+  "gsSpecial": {
+    "title": "甘肃省 2026 年重点高校招生专项计划实施办法（转载）",
+    "url": "https://ghsi.cn/index/news/getcontent.html?id=2010"
+  },
+  "gsService": {
+    "title": "甘肃省国家教育考试综合管理平台 · 考生入口",
+    "url": "https://kw.ganseea.cn/login"
+  },
+  "gGroup": {
+    "title": "科驴助手 · 浙大甘肃各专业组最低分与位次（第三方整理）",
+    "url": "https://www.ukelv.cn/school/473/gansu"
+  },
+  "gMed25": {
+    "title": "高考100 · 浙大医学院 2025 年各省录取分数与位次（第三方整理）",
+    "url": "https://www.gk100.com/read_1690872900.htm"
+  },
+  "gMed24": {
+    "title": "大考100 · 浙大医学院 2024 年各省录取分数与位次（第三方整理）",
+    "url": "https://www.dakao100.com/article_51623.html"
+  },
+  "uCiv": {
+    "title": "浙江大学就业服务平台 · 甘肃省 2026 年选调公告",
+    "url": "https://www.career.zju.edu.cn/notification/detail?xwid=3F1E18DDD8BC859CE0653A68DD0E9B18"
+  },
+  "uReport": {
+    "title": "浙江大学 · 2022 年毕业生就业质量报告",
+    "url": "https://www.career.zju.edu.cn/jyxt/comm/common/preview.zf?filePath=%2Ffiles%2F1674793794476%2F%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A62022%E5%B9%B4%E6%AF%95%E4%B8%9A%E7%94%9F%E5%B0%B1%E4%B8%9A%E8%B4%A8%E9%87%8F%E6%8A%A5%E5%91%8A.pdf"
+  },
+  "uSrtp": {
+    "title": "浙江大学材料学院 · 2026 年大学生创新训练项目申报",
+    "url": "https://mse.zju.edu.cn/2026/0318/c57179a3141847/page1.htm"
+  },
+  "uTech": {
+    "title": "浙大计算机学院师生走进杭州滨江科研平台",
+    "url": "https://hzbcds.zju.edu.cn/2026/0530/c85669a3168238/page.htm"
+  },
+  "uRobot": {
+    "title": "浙江大学工程师学院 · 训练营走进机器人企业",
+    "url": "https://pi.zju.edu.cn/2025/0331/c67870a3032842/page.htm"
+  },
+  "uFood": {
+    "title": "浙江大学后勤集团 · 校内餐饮服务",
+    "url": "https://zulg.zju.edu.cn/guide/food.htm"
+  },
+  "uShop": {
+    "title": "浙江大学后勤集团 · 求是生活紫金港店",
+    "url": "https://zulg.zju.edu.cn/info/1195/6341.htm"
+  },
+  "uYear": {
+    "title": "浙江大学本科生院 · 2026—2027 学年校历",
+    "url": "https://ugrs.zju.edu.cn/2026/0710/c28218a3187939/page.htm"
+  },
+  "uRail": {
+    "title": "中国铁路 12306 · 车次、票价与换乘查询",
+    "url": "https://www.12306.cn/"
+  },
+  "line18": {
+    "title": "浙江大学 · 2018 年各省投档分数线",
+    "url": "https://zdzsc.zju.edu.cn/2019/0514/c87260a1197450/page.htm"
+  },
+  "line19": {
+    "title": "浙江大学 · 2019 年各省投档分数线",
+    "url": "https://zdzsc.zju.edu.cn/2019/1025/c87337a1728176/page.htm"
+  },
+  "line20": {
+    "title": "浙江大学 · 2020 年各省市区录取情况",
+    "url": "https://zdzsc.zju.edu.cn/2021/0309/c87260a2261396/page.htm"
+  },
+  "line21": {
+    "title": "浙江大学 · 2021 年各省市区录取情况",
+    "url": "https://zdzsc.zju.edu.cn/2022/0519/c87337a2549430/page.htm"
+  },
+  "line22": {
+    "title": "浙江大学 · 2022 年各省份普通本一批投档分数线",
+    "url": "https://zdzsc.zju.edu.cn/2023/0531/c87260a2766109/page.htm"
+  },
+  "uBus": {
+    "title": "浙江大学后勤集团 · 班车查询与预约方式",
+    "url": "https://zulg.zju.edu.cn/guide/transport.htm"
+  },
+  "moe2030": {
+    "title": "教育部 · 服务乡村振兴高校招生专项计划答记者问",
+    "url": "https://www.moe.gov.cn/jyb_xwfb/s271/202611/t20261109_1457665.html"
+  },
+  "gsCounty": {
+    "title": "靖远县教育局 · 2026 年专项计划报考问答",
+    "url": "https://www.jingyuan.gov.cn/zfxxgk/zc/zczxwdk/xjyj/art/2026/art_1e5b5d0fc77f417a8aaaa267593e4314.html"
+  },
+  "gsReg": {
+    "title": "甘肃 2026 年高考报名及专项资格审核要求（景泰县政府转载）",
+    "url": "https://www.jingtai.gov.cn/zfxxgk/fdzdgknr/ggqsydwxxgk/jyjx/art/2025/art_6a6ca5d968df4b6c928783156753c65c.html"
+  },
+  "zuMajors": {
+    "title": "浙江大学本科招生网 · 专业目录与院系对应表",
+    "url": "https://zdzsc.zju.edu.cn/xy1/list.htm"
+  },
+  "zuTuring": {
+    "title": "浙江大学本科招生网 · 竺可桢学院图灵班",
+    "url": "https://zdzsc.zju.edu.cn/2026/1016/c91507a3215637/page.htm"
+  },
+  "zuBdn": {
+    "title": "浙江大学本科招生网 · 巴德年医学班的培养安排",
+    "url": "https://zdzsc.zju.edu.cn/2020/0526/c91507a2359006/page.htm"
+  },
+  "zuInnovate": {
+    "title": "浙江大学本科招生网 · 创新班分项目介绍",
+    "url": "https://zdzsc.zju.edu.cn/cxb/list.htm"
+  },
+  "zuEngineer": {
+    "title": "浙江大学工程师学院 · 2026 年卓越工程师班招生与培养",
+    "url": "https://pi.zju.edu.cn/2026/0928/c91342a3209560/page.htm"
+  },
+  "zuEngTrack": {
+    "title": "浙江大学工程师学院 · 本博贯通的项目实践与转段",
+    "url": "https://pi.zju.edu.cn/2026/0922/c91342a3206842/page.htm"
+  },
+  "zuEcon": {
+    "title": "浙江大学本科招生网 · 经济学拔尖班课程与培养目标",
+    "url": "https://zdzsc.zju.edu.cn/2026/0630/c93122a3183577/page.htm"
+  },
+  "zuBasic": {
+    "title": "浙江大学基础医学院 · 2026 年春夏学期接收转入 2024 级求是科学班的通知",
+    "url": "https://bms.zju.edu.cn/2026/0131/c85210a3132280/page.htm"
+  },
+  "zuGrad": {
+    "title": "浙江大学材料学院 · 2027 届推免工作细则",
+    "url": "https://mse.zju.edu.cn/2026/0829/c50981a3197561/page.htm"
+  },
+  "zuGrant": {
+    "title": "浙江大学材料学院 · 2026 年国家助学金评选通知",
+    "url": "https://mse.zju.edu.cn/2026/1009/c51031a3212412/pagem.htm"
+  },
+  "zuAid": {
+    "title": "浙江大学 · 本科学生资助工作管理办法（PDF）",
+    "url": "https://yunfeng.zju.edu.cn/_upload/article/files/c3/1c/29a84f5945df9b24b5aa5c19e000/2c1eec2f-c46d-40ad-83d8-a853390240b0.pdf#page=4"
+  },
+  "zuScience": {
+    "title": "浙江大学 · 求是科学班与基础学科拔尖学生培养基地",
+    "url": "https://www.zju.edu.cn/2020/0925/c54120a2199321/pagem.htm"
+  },
+  "zuNew": {
+    "title": "浙江大学基础医学院 · 2025 级求是科学班新生选拔示例",
+    "url": "https://bms.zju.edu.cn/2025/0811/c86034a3073891/page.htm"
+  },
+  "zuRobot": {
+    "title": "浙江大学本科招生网 · 农业工程（农业智能机器人创新班）",
+    "url": "https://zdzsc.zju.edu.cn/2026/0630/c93122a3183576/page.htm"
+  },
+  "zuNews": {
+    "title": "杭州网 · 浙大 2026 年招生培养亮点报道（含大类任选例外）",
+    "url": "https://ori.hangzhou.com.cn/ornews/content/2026-06/12/content_9238425.htm"
+  },
+  "zuHighlights": {
+    "title": "浙江大学本科招生网 · 人才培养栏目（见 2026 年 6 月 12 日招生亮点）",
+    "url": "https://zdzsc.zju.edu.cn/87255/list.htm"
+  },
+  "zuCharter": {
+    "title": "教育在线转载 · 浙江大学 2026 年本科招生章程",
+    "url": "https://zhejiang.eol.cn/zhejiang_zsjz/202606/t20260602_2739756.shtml"
+  },
+  "zuFees": {
+    "title": "浙江大学信息公开网 · 教育收费项目公示（2026 年 3 月）",
+    "url": "https://www.zju.edu.cn/xxgk/2026/0423/c17963a3155444/page.htm"
+  },
+  "zuOfficial": {
+    "title": "浙江大学本科招生网 · 招生政策（见 2026 年 6 月 4 日本科招生章程）",
+    "url": "https://zdzsc.zju.edu.cn/87242/list2.htm"
+  },
+  "zuSelect": {
+    "title": "浙江大学站内检索 · 竺可桢学院 2026 年混合班、求是科学班招生简章入口",
+    "url": "https://s2.zju.edu.cn/search/all.do?words=%E7%AB%BA%E5%8F%AF%E6%A1%A2%E5%AD%A6%E9%99%A2"
+  },
+  "st01": {
+    "title": "甘肃日报 · 甘肃高考志愿填报辅助系统可查哪些位次和计划",
+    "url": "https://szb.gansudaily.com.cn/gsrb/pc/con/202606/14/c282769.html"
+  },
+  "st02": {
+    "title": "景泰县人民政府 · 高考填报策略问答（模拟成绩与省内位次）",
+    "url": "https://www.jingtai.gov.cn/zfxxgk/fdzdgknr/hygq/rdhy/art/2025/art_8e945fbd2b4d467a9d9b5cf22ade06ef.html"
+  },
+  "st03": {
+    "title": "高招在线 · 浙大林熙谈薄弱题型、复习计划与家庭支持",
+    "url": "https://www.peopleapp.com/rmharticle/30045800600"
+  },
+  "st04": {
+    "title": "浙江大学高招会客厅 · 丁继峥、李苗成谈考前复习和三模失利",
+    "url": "https://www.thepaper.cn/newsDetail_forward_7824568"
+  },
+  "st05": {
+    "title": "浙江大学 · 王依晴谈调节压力，康祺祯谈英语补弱",
+    "url": "https://m.thepaper.cn/newsDetail_forward_7119886"
+  },
+  "st06": {
+    "title": "复旦大学 · 孙冉、严仲毅、孙佳雯等十位国奖学子谈考前准备",
+    "url": "https://news.fudan.edu.cn/2025/0603/c31a145673/page.htm"
+  },
+  "st07": {
+    "title": "杭州网 · 镇海中学胡展铭、郑媛元、王宏元、陈昊泽、姚承宏等毕业生经验分享",
+    "url": "https://hznews.hangzhou.com.cn/kejiao/content/2025-07/28/content_9048489_0.htm"
+  },
+  "st08": {
+    "title": "广东以色列理工学院 · 陈卓南等同学的理科复习经验",
+    "url": "https://www.gtiit.edu.cn/viewNews_839.aspx"
+  },
+  "st09": {
+    "title": "鲁东大学 · 王旗分享高考生物备考经验",
+    "url": "https://physics.ldu.edu.cn/info/1040/4624.htm"
+  },
+  "st10": {
+    "title": "湖南师范大学转载《新湖南》 · 苟永华、周华军谈历史和政治",
+    "url": "https://www.hunnu.edu.cn/info/1026/11794.htm"
+  },
+  "st11": {
+    "title": "湖南师范大学转载《新湖南》 · 长沙市一中唐泰清谈地理读图与答题",
+    "url": "https://www.hunnu.edu.cn/info/1026/11795.htm"
+  },
+  "st12": {
+    "title": "首都之窗 · 给家长的中小学生睡眠健康课",
+    "url": "https://www.beijing.gov.cn/fuwu/bmfw/jhsyfwzdzx/2024sjsmr/jksh/202403/t20240313_3588998.html"
+  },
+  "st13": {
+    "title": "上海市杨浦区卫生健康委专栏 · 缓解考前焦虑，给考生和家长的暖心建议",
+    "url": "https://www.shyp.gov.cn/shypq/yqyw-wb-wsjkwzl-ywbd/20260604/506828.html"
+  },
+  "st14": {
+    "title": "国家卫生健康委 · 2025 年 5 月 30 日发布会谈青少年情绪变化与求助",
+    "url": "https://www.gdwc.gov.cn/zjwcwsj/gkmlpt/content/2/2051/post_2051659.html"
+  },
+  "st15": {
+    "title": "福建省卫生健康委 · 不要忽视青少年抑郁症，识别早期征兆很重要",
+    "url": "https://wjw.fj.gov.cn/ztzl/jkjy/jksh/202410/t20241010_6540652.htm"
+  },
+  "st16": {
+    "title": "岳阳市屈原管理区教育体育局 · 给家长的校外培训选择建议",
+    "url": "https://quyuan.yueyang.gov.cn/31137/31156/66375/content_2300776.html"
+  },
+  "st17": {
+    "title": "南京大学 · 浦晶谈复习安排和考场应对",
+    "url": "https://www.nju.edu.cn/info/3191/140271.htm"
+  },
+  "st18": {
+    "title": "福建省卫生健康委 · 心理医生谈家长和考生如何缓解考前焦虑",
+    "url": "https://wjw.fujian.gov.cn/ztzl/jkjy/jksh/202306/t20230606_6182734.htm"
+  },
+  "st19": {
+    "title": "都市快报 · 杭州高级中学何孟春谈地图和地理材料的用法",
+    "url": "https://mdaily.hangzhou.com.cn/dskb/2025/03/07/article_detail_2_20250307A131.html"
+  },
+  "st20": {
+    "title": "无锡市教育局 · 高三家长会谈成绩波动和家校合作",
+    "url": "https://jy.wuxi.gov.cn/doc/2025/11/20/4685185.shtml"
+  },
+  "st21": {
+    "title": "福州市卫生健康委员会 · 学龄期睡眠时长与白天嗜睡",
+    "url": "https://www.fuzhou.gov.cn/zgfzzt/swjw/fzwj/jkkp/202412/t20241220_4948675.htm"
+  },
+  "ma01": {
+    "title": "GaokaoCompass（第三方整理） · 2022 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2022/gansu/major-admission.csv"
+  },
+  "ma02": {
+    "title": "GaokaoCompass（第三方整理） · 2022 甘肃分专业招生计划（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2022/gansu/enrollment-plan.csv"
+  },
+  "ma03": {
+    "title": "GaokaoCompass（第三方整理） · 2021 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2021/gansu/major-admission.csv"
+  },
+  "ma04": {
+    "title": "GaokaoCompass（第三方整理） · 2021 甘肃分专业招生计划（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2021/gansu/enrollment-plan.csv"
+  },
+  "ma05": {
+    "title": "GaokaoCompass（第三方整理） · 2020 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2020/gansu/major-admission.csv"
+  },
+  "ma06": {
+    "title": "GaokaoCompass（第三方整理） · 2020 甘肃分专业招生计划（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2020/gansu/enrollment-plan.csv"
+  },
+  "ma07": {
+    "title": "GaokaoCompass（第三方整理） · 2019 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2019/gansu/major-admission.csv"
+  },
+  "ma08": {
+    "title": "GaokaoCompass（第三方整理） · 2019 甘肃分专业招生计划（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2019/gansu/enrollment-plan.csv"
+  },
+  "ma09": {
+    "title": "GaokaoCompass（第三方整理） · 2018 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2018/gansu/major-admission.csv"
+  },
+  "ma10": {
+    "title": "GaokaoCompass（第三方整理） · 2017 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2017/gansu/major-admission.csv"
+  },
+  "ma11": {
+    "title": "GaokaoCompass（第三方整理） · 2024 甘肃分专业录取数据（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2024/gansu/major-admission.csv"
+  },
+  "ma12": {
+    "title": "GaokaoCompass（第三方整理） · 2025 甘肃分专业招生计划（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2025/gansu/enrollment-plan.csv"
+  },
+  "ma13": {
+    "title": "百度高考 · 2023 浙江大学甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+  },
+  "ma14": {
+    "title": "百度高考 · 2023 浙江大学甘肃理科分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+  },
+  "ma15": {
+    "title": "百度高考 · 2023 浙江大学甘肃文科分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=%E6%96%87%E7%A7%91&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+  },
+  "ma16": {
+    "title": "百度高考 · 2024 浙江大学甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+  },
+  "ma17": {
+    "title": "百度高考 · 2024 浙江大学甘肃物理类分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+  },
+  "ma18": {
+    "title": "百度高考 · 2024 浙江大学甘肃历史类分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=%E5%8E%86%E5%8F%B2%E7%B1%BB&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+  },
+  "ma19": {
+    "title": "百度高考 · 2025 浙江大学甘肃物理类分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2025&pn=1"
+  },
+  "ma20": {
+    "title": "百度高考 · 2025 浙江大学甘肃历史类分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=%E5%8E%86%E5%8F%B2%E7%B1%BB&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2025&pn=1"
+  },
+  "ma21": {
+    "title": "百度高考 · 2026 浙江大学甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6&province=%E7%94%98%E8%82%83&year=2026&pn=1"
+  },
+  "ma22": {
+    "title": "百度高考 · 2023 浙江大学医学院甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+  },
+  "ma23": {
+    "title": "百度高考 · 2023 浙江大学医学院甘肃理科分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2023&pn=1"
+  },
+  "ma24": {
+    "title": "百度高考 · 2024 浙江大学医学院甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+  },
+  "ma25": {
+    "title": "百度高考 · 2024 浙江大学医学院甘肃物理类分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2024&pn=1"
+  },
+  "ma26": {
+    "title": "百度高考 · 2025 浙江大学医学院甘肃物理类分专业录取",
+    "url": "https://gaokao.baidu.com/gk/gkschool/majorscore?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2025&pn=1"
+  },
+  "ma27": {
+    "title": "百度高考 · 2026 浙江大学医学院甘肃招生计划",
+    "url": "https://gaokao.baidu.com/gk/gkschool/getrecruitingscheme?rn=80&curriculum=&subject=&sortType&version=2&needFilter=1&school=%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E5%8C%BB%E5%AD%A6%E9%99%A2&province=%E7%94%98%E8%82%83&year=2026&pn=1"
+  },
+  "ma28": {
+    "title": "洛沃数据 · 2022 甘肃专业录取分数（公开 Excel 样例，第31–39行）",
+    "url": "https://raw.githubusercontent.com/HoukChen/gaokao-admission-data/main/samples/%E7%94%98%E8%82%83/%E4%B8%93%E4%B8%9A%E5%BD%95%E5%8F%96%E5%88%86%E6%95%B0_%E7%94%98%E8%82%83_2022_%E6%A0%B7%E4%BE%8B.xlsx"
+  },
+  "ma29": {
+    "title": "洛沃数据 · 2023 甘肃专业录取分数（公开 Excel 样例，第36–41行）",
+    "url": "https://raw.githubusercontent.com/HoukChen/gaokao-admission-data/main/samples/%E7%94%98%E8%82%83/%E4%B8%93%E4%B8%9A%E5%BD%95%E5%8F%96%E5%88%86%E6%95%B0_%E7%94%98%E8%82%83_2023_%E6%A0%B7%E4%BE%8B.xlsx"
+  },
+  "ma30": {
+    "title": "洛沃数据 · 2024 甘肃专业录取分数（公开 Excel 样例，第7–8行）",
+    "url": "https://raw.githubusercontent.com/HoukChen/gaokao-admission-data/main/samples/%E7%94%98%E8%82%83/%E4%B8%93%E4%B8%9A%E5%BD%95%E5%8F%96%E5%88%86%E6%95%B0_%E7%94%98%E8%82%83_2024_%E6%A0%B7%E4%BE%8B.xlsx"
+  },
+  "ma31": {
+    "title": "GaokaoCompass（第三方整理） · 2024 甘肃分专业计划与专项类别（CSV 下载）",
+    "url": "https://huggingface.co/datasets/choucsan/Gaokao-Compass-11M/resolve/main/data/2024/gansu/enrollment-plan.csv"
+  },
+  "ma32": {
+    "title": "高考100 · 浙江大学 2024 年在甘肃分专业录取情况（第三节）",
+    "url": "https://www.gk100.com/read_98431407.htm"
+  },
+  "ma33": {
+    "title": "洛沃数据 · 2025 甘肃招生计划（公开 Excel 样例，第43–49行）",
+    "url": "https://raw.githubusercontent.com/HoukChen/gaokao-admission-data/main/samples/%E7%94%98%E8%82%83/%E6%8B%9B%E7%94%9F%E8%AE%A1%E5%88%92_%E7%94%98%E8%82%83_2025_%E6%A0%B7%E4%BE%8B.xlsx"
+  },
+  "ma34": {
+    "title": "洛沃数据 · 2026 甘肃招生计划（公开 Excel 样例，第57–69行）",
+    "url": "https://raw.githubusercontent.com/HoukChen/gaokao-admission-data/main/samples/%E7%94%98%E8%82%83/%E6%8B%9B%E7%94%9F%E8%AE%A1%E5%88%92_%E7%94%98%E8%82%83_2026_%E6%A0%B7%E4%BE%8B.xlsx"
+  },
+  "gsReformCopy": {
+    "title": "兰州新区 · 甘肃省新高考录取方案 20 问（政务网转载）",
+    "url": "https://www.lzxq.gov.cn/system/2024/05/14/031001250.shtml"
+  },
+  "moe2030Copy": {
+    "title": "嘉峪关市教育局 · 乡村振兴专项政策解读（转载）",
+    "url": "https://www.jyg.gov.cn/jyj/zfxxgk/fdzdgknr/zcjd/art/2026/art_0fd96e5c489f4ed6b1af40103594df07.html"
   }
 }

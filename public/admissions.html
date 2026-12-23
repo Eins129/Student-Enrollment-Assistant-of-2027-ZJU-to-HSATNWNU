@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>浙江大学在甘肃历年招生 · 甘肃招生问答</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/admissions.css">
+  <script type="module" src="/admissions.js"></script>
+</head>
+<body>
+  <header class="bar wrap">
+    <a href="/" class="identity"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M2 5.5C8 5.5 12 7 16 10V28C12 25.5 8 24 2 24ZM30 5.5C24 5.5 20 7 16 10V28C20 25.5 24 24 30 24Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="m3 20 4.6-5 3.2 3.4 3.5-4.2 5.7 5.3L29 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="22" cy="5" r="3.7" fill="#bc7924"/>
+        </svg>甘肃招生问答</a>
+    <div class="demo" id="demo" hidden>内部演示 · 内容待复核</div>
+    <a href="/" class="back">← 返回问答</a>
+  </header>
+  <main class="wrap">
+    <section class="mast">
+      <svg class="mountains" width="640" height="178" viewBox="0 0 640 178" aria-hidden="true">
+        <circle cx="454" cy="67" r="38" fill="#efb35c"/>
+        <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M375 53h66m8 0h14M479 37h40m-31 7h55M220 83h62"/>
+        </g>
+        <path d="M88 178 244 94l41 3 38-22 45 12 39-29 51 20 35-14 70-37 41 16 36-16v151Z" fill="#c3d9e4"/>
+        <path d="M150 178 257 99l29-9 37 11 59-12 33 5 66-36 14 1 48 18 36-19 31-7 30-17v144Z" fill="#98bbd1"/>
+        <path d="m481 58 14 1 48 18-29-3-19-9-11 5-14-2-19 7Zm-195 32 37 11-28-3-8-3-18 5Z" fill="#e6f0f4"/>
+        <path d="M81 178 240 130l56-22 34 2 49-23 21-3 47 20 47-13 49-3 43-21 32-4 22-12v127Z" fill="#7099b8"/>
+        <path d="M275 178 413 122l33-6 53-17 42-3 36-13 23 1 40-13v107Z" fill="#477799"/>
+        <g fill="none" stroke="#335975" stroke-width="1.8" stroke-linecap="round">
+          <path d="M310 49q6-1 10 4 2-6 9-8m12-8q4 0 7 3 2-5 7-6m3 25q4 0 7 3 1-4 6-6"/>
+        </g>
+      </svg>
+      <h1>浙江大学在甘肃历年招生</h1>
+      <p class="subtitle" id="summary-text" role="status">正在读取历年招生资料…</p>
+      <nav aria-label="页内导航">
+        <a href="#scores">历年分数</a><a href="#groups">专业组与位次</a><a href="#majors">专业分布与明细</a>
+      </nav>
+    </section>
+    <section id="scores" hidden>
+      <div class="section-heading"><h2>历年分数</h2><span class="origin">浙江大学本科招生网</span></div>
+      <p>按校方各年度甘肃行整理。点击“校方原表”可查看当年统计口径。</p>
+      <div class="sheet" id="score-table"></div>
+    </section>
+    <section id="groups" hidden>
+      <div class="section-heading"><h2>专业组与位次</h2><span class="origin">第三方整理</span></div>
+      <p>同一年按学校、科类和计划类型区分专业组。位次按来源列示，可对照甘肃省教育考试院一分一段表复核。</p>
+      <div class="sheet" id="group-table"></div>
+    </section>
+    <section id="majors" hidden>
+      <div class="section-heading"><h2>专业分布与明细</h2><span class="origin">第三方整理</span></div>
+      <p>按招生目录中的专业或大类逐条统计。计划数和实录数分别汇总，合计范围随筛选变化。</p>
+      <div class="controls">
+        <label>年份<select id="major-year"></select></label>
+        <label>科类<select id="subject"></select></label>
+        <label>计划类型<select id="track"></select></label>
+        <label>招生单位<select id="school"></select></label>
+        <label>专业或组号<input id="term" type="search" autocomplete="off" placeholder="如 图灵、临床、006"></label>
+        <button type="button" class="link-btn" id="reset-table">重置</button>
+      </div>
+      <div id="distribution" class="sheet"></div>
+      <div class="details-title">
+        <h3 id="hits" aria-live="polite"></h3>
+        <button type="button" id="export">下载明细 CSV ↓</button>
+      </div>
+      <div class="sheet" id="major-table"></div>
+      <p class="footnote">资料来自百度高考、GaokaoCompass 等公开汇总。核对当年计划可前往<a href="https://www.ganseea.cn/" target="_blank" rel="noopener noreferrer">甘肃省教育考试院 ↗</a>。</p>
+    </section>
+  </main>
+  <footer class="wrap">招生政策与数据请以当年学校和考试院发布的正式文件为准。</footer>
+</body>
+</html>

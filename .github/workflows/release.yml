@@ -20,6 +20,7 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - run: node --check public/app.js
+      - run: node --check public/admissions.js
       - run: node --test
 
   release:
@@ -35,7 +36,8 @@ jobs:
       - name: Package runtime files
         run: |
           set -euo pipefail
-          tar -czf gs-faq.tar.gz -- server.mjs engine.mjs deepseek.mjs data/*.json \
+          tar -czf gs-faq.tar.gz -- server.mjs engine.mjs deepseek.mjs admissions.mjs data/*.json \
+            public/admissions.html public/admissions.js public/admissions.css \
             public/index.html public/style.css public/app.js public/match.mjs \
             Dockerfile .dockerignore compose.yaml Caddyfile .env.example
           sha256sum gs-faq.tar.gz > gs-faq.tar.gz.sha256

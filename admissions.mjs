@@ -1,0 +1,84 @@
+// 汇总表、专业组与专业明细使用不同口径。只用原表对应字段回答定量查询。
+export const sourceIds = row => [...new Set(Object.entries(row)
+  .filter(([key])=>key==='source'||key.endsWith('Source')).map(([,value])=>value))];
+const majorText = text => text.normalize('NFKC').toLowerCase()
+  .replace(/[\s，,、()]/g,'').replaceAll('实验班','试验班')
+  .replaceAll('卓工','卓越工程师').replaceAll('竺院','竺可桢学院');
+const label = r=>[r.school,r.subject,r.track,r.group && r.group+'组',r.major].filter(Boolean).join(' ');
+
+export function lookupAdmission(db,visible,q,{y,sub,tr,gr}) {
+  if(/征集|补录|提前批|强基|艺术|体育|中外|定向|省控|控制线|一本线|投档线|投档分/.test(q))return;
+  const listing=/哪些专业|什么专业|有啥专业|招生专业|专业分布|专业有哪些|哪些大类|有哪些方向|组的?专业$/.test(q);
+  const plan=listing||/计划数|招生计划|计划.*(?:人|名额)|名额|招几|招(?:收|了)?多少|招生人数|招了几|多少人|几人|招生总量|招生情况|计划$/.test(q);
+  const actual=/实录|实际录取|录了|录取人数|录取了|录取多少人|录取几人/.test(q);
+  const score=/录取分|分数线|录取线|收分|多少分|几分|最低分|最高分|均分|平均分|专业分(?!布)/.test(q);
+  const rank=/位次|省排|排名|排第几/.test(q);
+  const byMajor=/各专业|分专业|每个专业|不同专业|各个专业|专业分数/.test(q);
+  if(!plan&&!score&&!rank&&!actual)return;
+  const medical=/医学院|医药/.test(q);
+  const subject=sub?sub+'类':/理科(?![实试]验班)|(?<!未来)理工/.test(q)?'理科':/文科|文史/.test(q)?'文科':'';
+  // 剩余专业词必须能在原专业名中定位，不能拿相似专业数据作答。
+  const term=majorText(q)
+    .replace(/20\d{2}年?|今年|明年|去年|(?:专业组|第)\d{1,5}(?:组|号)?|\d{1,5}(?:专业组|组)/g,'')
+    .replace(/浙江大学|浙大|甘肃省?|医学院|医药|普通类?|国家专项|高校专项|本科批c?段?|首选|物理类?|历史类?|理科(?!试验班)|(?<!未来)理工类?|文科|文史类?/g,'')
+    .replace(/能报考?|能选|可以填报|可以报考?|能填报?|可报考?|可选|有啥|什么专业|专业分布|(?:每个|各个|不同|分)专业|哪些大类|哪些方向|招生总量|招哪些/g,'')
+    .replace(/实际录取|实录|录取|最低|最高|平均|均分|省排名?|位次|排名|排第几|招生|收分|招收|招了?|录了?|人数|名额|专业分|分数线?|专业组|组号|计划|专业|几个人|几人|几分|多少(?:个人|人|名)?|哪些|线|分/g,'')
+    .replace(/请问|帮我|想知道|查一下|查询|查查|历年|往年|总共|一共|共有|情况|各|有|在|的|分别|是|为|吗|呢|啊|了|\?/g,'')
+    .replace(/^[和与及]+|[和与及]+$/g,'');
+  if(y && !term && !sub && !medical && !gr && !plan && !actual && !/专业|均分|平均|最高/.test(q)
+    && /录取分|录取线|收分/.test(q)){
+    const groups=db.groups.filter(r=>visible(r)&&String(r.year)===y&&(!tr||r.track===tr));
+    if(groups.length){
+      const lines=groups.map(r=>label(r)+' 最低 '+r.min+' 分');
+      return {kind:'分组录取资料',answer:y+' 年甘肃各组最低分（第三方整理）。\n'+lines.join('。\n')+
+        '。\n组内不同专业的分数有差异，组线不能代替具体专业录取分。请在甘肃省志愿填报辅助平台核对历年录取数据。',
+        ids:[...groups.flatMap(sourceIds),'assistant26'],admissions:'/admissions#groups'};
+    }
+  }
+  if(term.length===1 || (!term && !medical && !gr && !plan && !actual && !byMajor))return;
+  // 没有年份时只对明确的专业词展示历史记录，并逐条注明年份。
+  if(!y){
+    if(term.length<2 || gr || (!score&&!rank&&!actual&&!/招多少|招几|计划数|招生计划|几个名额/.test(q)))return;
+    const results=[...new Set(db.majors.filter(visible).map(r=>r.year))].sort((a,b)=>b-a)
+      .map(year=>lookupAdmission(db,visible,q,{y:String(year),sub,tr,gr})).filter(Boolean).slice(0,3);
+    if(!results.length)return;
+    return {kind:'历年专业资料',answer:results.map(r=>r.answer).join('\n'),ids:results.flatMap(r=>r.ids),admissions:results[0].admissions};
+  }
+  const matches=r=>visible(r)&&String(r.year)===y&&(!tr||r.track===tr)&&(!gr||r.group===gr)
+    &&(!medical||r.school==='浙江大学医学院')&&(!subject||r.subject===subject);
+  const stats=[];
+  if(actual)stats.push(['admitted','实录','人']);
+  if(plan && (!actual||/计划人数|计划数|计划和|计划与/.test(q)))stats.push(['plan','计划','人']);
+  if(score){
+    if(/均分|平均分/.test(q))stats.push(['avg','平均分','分']);
+    if(/最高/.test(q))stats.push(['max','最高分','分']);
+    if(/最低/.test(q)||!/最高|均分|平均/.test(q))stats.push(['min','最低分','分']);
+  }
+  if(rank)stats.push(['rank','最低位次','名']);
+  if(!stats.length)return;
+  const result=(kind,answer,records,anchor)=>({
+    kind,answer,ids:records.flatMap(r=>[r.source,r.groupSource,r.majorSource,r.trackSource,...stats.map(([key])=>r[key+'Source'])]),
+    admissions:'/admissions#'+anchor
+  });
+  const summary=!term && (medical||gr) && !plan && !actual && !byMajor && !/专业录取|专业分/.test(q);
+  const records=(summary?db.groups:db.majors).filter(r=>matches(r)
+    &&(!term || majorText(r.major).includes(term)) && stats.every(([key])=>Number.isFinite(r[key])))
+    .sort((a,b)=>['普通类','国家专项','高校专项'].indexOf(a.track)-['普通类','国家专项','高校专项'].indexOf(b.track));
+  if(!records.length)return;
+  const title=y+' 年甘肃'+(summary?'专业组':'分专业')+'资料（第三方整理）';
+  const anchor=summary?'groups':'majors-'+y;
+  if(!listing && records.length>4 && stats.length===1 && ['plan','admitted'].includes(stats[0][0])){
+    const [key,name]=stats[0];
+    const totals=new Map();
+    for(const r of records){
+      const id=label({...r,major:'',group:''});
+      totals.set(id,(totals.get(id)||0)+r[key]);
+    }
+    const lines=[...totals].map(([k,n])=>k+' '+name+' '+n+' 人');
+    const sum=records.reduce((n,r)=>n+r[key],0);
+    return result('专业人数汇总',title+'中，符合条件的 '+records.length+' 条记录'+name+'合计 '+sum+' 人。'+lines.join('，')+'。合计仅限表内所列专业。',records,anchor);
+  }
+  const lines=records.slice(0,5).map(r=>label(r)+'，'+stats.map(([k,name,unit])=>name+' '+r[k]+' '+unit).join('、'));
+  const tail=records.length>5?'共 '+records.length+' 条，更多方向可打开历年招生表查看。':'请按年度和计划类型对照原表。';
+  return result(summary?'专业组最低分与位次':'分专业招生资料',title+'。'+lines.join('。\n')+'。'+tail,records.slice(0,5),anchor);
+}

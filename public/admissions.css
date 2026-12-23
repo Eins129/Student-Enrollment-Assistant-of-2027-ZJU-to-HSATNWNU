@@ -1,0 +1,70 @@
+.wrap { width: min(93%, 1140px); }
+.back { margin-left: auto; font-size: 14px; }
+.identity { color: var(--ink); }
+.mast { padding: 26px; }
+.mast h1, .mast .subtitle { margin-left: 0; }
+.mast .mountains { width: 570px; top: auto; right: -15px; bottom: 0; opacity: .94; }
+nav { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+nav a, #export { background: white; border: 1px solid #c3d4de; color: var(--blue); padding: 6px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; }
+nav a:hover, #export:hover { background: var(--ink); color: white; text-decoration: none; }
+section[id] { margin: 34px auto 42px; scroll-margin-top: 14px; }
+.section-heading { flex-wrap: wrap; gap: 10px; }
+.origin { background: #f7eddd; color: #85520e; border-radius: 5px; padding: 1px 8px; font-size: 12px; }
+#scores .origin { background: #e1efea; color: #16604f; }
+section[id] p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; }
+.sheet { border: 1px solid var(--line); border-radius: 12px; overflow: auto; background: #fff; max-height: 72vh; }
+#score-table { max-height: none; }
+.sheet:empty { display: none; }
+table { border-spacing: 0; width: 100%; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; text-align: left; }
+th, td { padding: 11px 14px; white-space: nowrap; }
+thead th { position: sticky; top: 0; z-index: 2; background: #eaf1f6; font-size: 13px; color: #37546c; }
+tbody th, td { border-top: 1px solid #e6edf2; }
+tbody tr:nth-child(even) { background: #f7fafc; }
+tbody tr:hover { background: #fdf5e6; }
+tbody tr { background: #fff; }
+tr > :first-child { position: sticky; left: 0; z-index: 1; }
+tbody th { background: inherit; }
+thead tr > :first-child { z-index: 3; }
+.num { text-align: right; }
+td.min, td.plan, #score-table .num { font-weight: 650; color: var(--blue); }
+td.source { font-size: 13px; }
+td.source a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #91afc9; }
+td.source a + a { margin-left: 12px; }
+.major { min-width: 195px; max-width: 265px; white-space: normal; }
+#major-table :is(th, td), #group-table :is(th, td) { padding-inline: 10px; }
+.controls { padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.55fr 2fr auto; align-items: end; gap: 12px; background: #eef3f6; border-radius: 12px; margin-bottom: 14px; }
+.controls label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 650; }
+.controls select, .controls input { min-width: 0; width: 100%; height: 40px; font-size: 15px; font-weight: 400; border-radius: 6px; border: 1px solid #beced9; padding-inline: 7px; background: white; }
+.controls button { height: 40px; }
+.details-title { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; gap: 8px; }
+.details-title h3 { font-size: 16px; }
+#distribution progress { width: 96px; margin-right: 12px; height: 11px; accent-color: #297593; }
+#distribution tr.total { background: #edf3f7; font-weight: bold; }
+#distribution td.plan { min-width: 162px; }
+section[id] .footnote { margin-top: 14px; font-size: 13px; }
+@media (max-width: 920px) {
+  .controls { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .mast .mountains { width: 45%; }
+}
+@media (max-width: 680px) {
+  .bar .demo { order: 3; }
+  .mast { padding: 17px 12px 13px; }
+  .mast .mountains { opacity: .32; width: 65%; }
+  .mast h1 { font-size: clamp(21px, 5.9vw, 28px); }
+  nav { gap: 5px; margin-top: 14px; }
+  nav a, #export { padding: 7px 8px; font-size: 12px; }
+  section[id] { margin: 24px auto 32px; }
+  .controls { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 12px; }
+  .controls label:nth-child(5) { grid-column: span 2; }
+  .controls button { height: 27px; text-align: left; }
+  .controls select, .controls input { font-size: 16px; }
+  th, td { padding: 10px 9px; font-size: 13px; }
+  .major { min-width: 128px; max-width: 148px; }
+  #distribution progress { display: none; }
+  #distribution td.plan { min-width: auto; }
+  tr > :first-child { border-right: 1px solid #e6edf2; }
+  section[id]:has(.sheet) > p:first-of-type::after { content: " 左右滑动查看各列。"; }
+}
+
+#major-table td.source { min-width: 125px; max-width: 180px; white-space: normal; }
+#major-table td.source a { display: inline-block; margin: 1px 9px 1px 0; }

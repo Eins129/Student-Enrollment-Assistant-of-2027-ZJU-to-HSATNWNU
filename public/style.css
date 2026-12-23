@@ -29,6 +29,21 @@ a:hover, .link-btn:hover { text-decoration: underline; text-underline-offset: .2
 .identity { font-size: 17px; font-weight: 750; gap: 9px; letter-spacing: .03em; }
 .jump { font-size: 14px; margin-left: auto; }
 .demo { font-size: 12px; color: #804708; background: #f8ecd6; padding: 3px 9px; border-radius: 5px; }
+.home { scroll-padding-top: 90px; }
+.home-header { position: sticky; top: 0; z-index: 3; background: var(--paper); box-shadow: 0 1px #102e5012; }
+.home-header .bar { padding-block: 16px; }
+.home-header .identity { color: var(--ink); }
+.home-header .identity:hover { text-decoration: none; }
+.home-header .jump { margin-left: 0; }
+.admissions-nav { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 7px 12px; border-radius: 8px; color: var(--blue); background: #e5eff7; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.admissions-nav:hover { background: #d6e7f5; text-decoration: none; }
+.admissions-card { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; background: var(--ink); color: #fff; border-radius: 9px; padding: 13px 14px; margin: 14px 0 6px; }
+.admissions-card strong { font-size: 15px; }
+.admissions-card span { color: #d2e5f4; font-size: 13px; margin-top: 3px; }
+.admissions-card svg { grid-area: 1 / 2 / 3 / 3; color: #f4c484; }
+.admissions-card:hover { background: var(--blue); text-decoration: none; }
+.admissions-more { display: inline-block; font-size: 14px; font-weight: 600; padding: 10px 0 2px; }
+.admissions-more::after { content: " →"; }
 .mast { isolation: isolate; position: relative; overflow: hidden; padding: 24px 12px 12px; background: linear-gradient(115deg, #eaf3f8, #dfedf4); border: 1px solid #d7e4ed; border-radius: 18px; }
 .mountains { position: absolute; z-index: -1; top: 22px; width: 330px; height: auto; right: -54px; opacity: .7; pointer-events: none; }
 h1, .subtitle { margin-left: 8px; }
@@ -79,10 +94,14 @@ h2 { font-size: 21px; line-height: 1.45; }
 .section-heading { gap: 12px; }
 #count { font-size: 13px; color: var(--muted); }
 #all { margin-left: auto; }
-#categories { margin: 15px 0 18px; flex-wrap: wrap; gap: 8px; }
-#categories button { min-height: 35px; padding: 5px 12px; color: #364e64; border: 1px solid #cbd5de; border-radius: 16px; font-size: 14px; }
+#categories { margin: 15px 0 16px; flex-wrap: wrap; gap: 8px; }
+#categories button { min-height: 38px; padding: 5px 12px; color: #364e64; border: 1px solid #cbd5de; border-radius: 19px; font-size: 14px; font-weight: 550; }
 #categories button:hover { border-color: var(--blue); }
 #categories [aria-pressed="true"] { color: white; background: var(--ink); border-color: var(--ink); }
+#subcategories { display: flex; flex-wrap: wrap; gap: 3px 6px; margin: -4px 0 16px; background: #edf3f7; border-radius: 10px; padding: 7px; }
+#subcategories button { min-height: 35px; padding: 4px 9px; font-size: 14px; border-radius: 6px; color: #405c74; }
+#subcategories button:hover { color: var(--blue); text-decoration: underline; text-underline-offset: .24em; }
+#subcategories [aria-pressed="true"] { color: var(--blue); background: #fff; font-weight: 650; box-shadow: 0 1px 4px #102e501a; }
 #questions { border-top: 1px solid var(--line); margin: 0; padding: 0; list-style: none; }
 #matched { color: var(--blue); font-size: 14px; margin-top: 5px; }
 .ranked { counter-reset: position; }
@@ -98,7 +117,7 @@ h2 { font-size: 21px; line-height: 1.45; }
 .entry[open] summary::after { content: "−"; }
 .entry[open] summary, .entry summary:hover { color: var(--blue); }
 .label { font-weight: 600; }
-.tag { font-size: 12px; flex: 0 0 5.3em; }
+.tag { font-size: 12px; flex: 0 0 6em; overflow-wrap: anywhere; }
 .entry .reply { padding: 0 0 20px; }
 .result .reply { margin-top: 12px; }
 .text { color: #203c53; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -118,6 +137,26 @@ aside .links a { padding: 12px 0; font-size: 15px; display: flex; gap: 16px; jus
 footer { padding: 20px 0 32px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 footer .links { display: flex; flex-wrap: wrap; gap: 12px; }
 footer .links a { font-size: 13px; }
+@media (max-width: 579px) {
+  .home { scroll-padding-top: 108px; }
+  .home-header .bar { gap: 6px 10px; padding-block: 10px; }
+  .home-header .demo { order: 1; margin-left: 0; }
+  .home-header .jump { display: inline; order: 2; margin-left: auto; }
+  .home-header .bar:has(.demo:not([hidden])) { display: grid; grid-template-columns: 1fr auto; }
+  .home-header .demo, .home-header .identity { justify-self: start; }
+  .admissions-nav { padding-inline: 9px; }
+  #categories { gap: 6px; }
+  #categories button { font-size: 13px; padding-inline: 10px; }
+  #subcategories { gap: 2px; }
+  #subcategories button { font-size: 13px; }
+  .entry summary:has(.tag) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding-block: 14px; }
+  .entry summary:has(.tag)::after { grid-area: 1 / 2 / 3 / 3; }
+  .entry .tag { color: var(--muted); }
+}
+@media (min-width: 360px) and (max-width: 430px) {
+  #categories { gap: 4px; }
+  #categories button { padding-inline: clamp(4px, 9vw - 28.5px, 10px); }
+}
 @media (max-width: 420px) {
   .bar { gap: 5px; }
   .identity { gap: 5px; font-size: 16px; }
@@ -170,6 +209,12 @@ footer .links a { font-size: 13px; }
   aside { padding: 23px; }
   h2 { font-size: 23px; }
 }
+@media (min-width: 840px) and (max-width: 1010px) {
+  .home #sources { padding: 15px; }
+  .admissions-card { padding-inline: 11px; }
+  .admissions-card strong { grid-column: 1 / -1; }
+  .admissions-card svg { grid-area: 2 / 2; }
+}
 
 /* AI 问答 */
 #ask[data-mode="ai"] { display: block; }
@@ -209,6 +254,7 @@ footer .links a { font-size: 13px; }
 .chat-resources { display: block; padding: 20px 0 28px; }
 .chat-resources aside { background: transparent; padding: 0; }
 .chat-resources aside h2 { margin-bottom: 0; }
+.chat-resources .admissions-card { max-width: 340px; }
 .chat-resources .links { display: flex; gap: 0 22px; flex-wrap: wrap; }
 .chat-resources aside .links li { border-bottom: none; }
 .chat-resources aside .links a { padding: 7px 0; gap: 5px; font-size: 14px; }

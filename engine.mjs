@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import {chat,failureMessage} from './deepseek.mjs';
 import {rankQuestions} from './public/match.mjs';
+import {lookupAdmission,sourceIds} from './admissions.mjs';
 
 const load = name => JSON.parse(readFileSync(new URL('./data/' + name + '.json', import.meta.url), 'utf8'));
-export const rawData = Object.fromEntries(['faq','scores','policies','records','sources'].map(k=>[k,load(k)]));
+export const rawData = Object.fromEntries(['faq','scores','groups','majors','policies','records','sources'].map(k=>[k,load(k)]));
 const day = () => new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 const normalize = s=>s.normalize('NFKC').toLowerCase().replace(/[\s，。！？、？,.!：:“”]/g,'');
 const overview = ['gs','ug','years','special','contacts'];
@@ -25,6 +26,14 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     return {title:s.title,url:s.url};
   });
   const rows=()=>db.faq.filter(visible);
+  const admissions=()=>{
+    const sources={};
+    const readTable=name=>(db[name]||[]).filter(visible).map(({status,review,validUntil,locator,...r})=>{
+      for(const id of sourceIds(r))sources[id]??=refs([id])[0];
+      return r;
+    });
+    return {mode,footer,scores:readTable('scores'),groups:readTable('groups'),majors:readTable('majors'),sources};
+  };
   const meta=()=>({
     items:rows().map(({id,category,question,keywords,answer,refs:r})=>
       ({id,category,question,keywords,answer,sources:refs(r)})),
@@ -76,29 +85,47 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     const q=normalize(question).replace(/投[挡当]线/g,'投档线').replace(/([转换])专[页叶]/g,'$1专业');
     const privacy=()=>reply('隐私提醒','请删除姓名、电话、账号、证件号码和个人成绩截图等信息后重新提问。个人投档、录取结果请考生本人登录甘肃省教育考试院指定平台查询。',['gs']);
     if(/自杀|自伤|轻生|不想活|伤害自己|活不下去|寻死|跳楼|想死|结束生命/.test(q))
-      return reply('请立即寻求帮助','请立即联系身边可信任的成年人陪伴，远离危险环境。若正有人身危险，请立即联系当地紧急救援或前往就近急诊。招生问答无法处理紧急情况。');
+      return reply('请立即寻求帮助','请立即联系身边可信任的成年人陪伴，远离危险环境。若正有人身危险，请立即联系当地紧急救援或前往就近急诊。招生问答无法处理紧急情况。',['care','st15']);
+    const ranked=matches||rankQuestions(rows(),question);
+    const [first,second]=ranked;
+    const filtered=year||subject||track||group;
+    if(!filtered && first?.score===1)return faqItem(first.item.id);
     if(/身份证|准考证|考生号|验证码|口令|密码|名字叫|我叫|@|https?:|sk-|(?:\d[- ]*){7,}/.test(q)) return privacy();
     if(/招办|招生|人工|浙大|浙江大学/.test(q)&&/电话|联系方式|邮箱|找谁|怎么联系|联系谁|转人工/.test(q))
       return reply('咨询渠道','请打开浙江大学本科招生办联系方式页面，查找各地招生咨询渠道。甘肃组的联系方式与咨询时间请以当年公告为准。',['contacts']);
     if(/手机号|电话是/.test(q)) return privacy();
-    if(/省控|控制线|特控|本科线|一本线|二本线|划线/.test(q) || (!/浙大|浙江大学/.test(q) && /本科批|高考分数线|本科分数线/.test(q)))
+    if(/(?:省控|特控|投档线|录取线).*(?:区别|差别|有啥不同|什么关系|什么意思)/.test(q))return faqItem('S18');
+    if(/省控|控制线|特控|本科线|一本线|二本线|划线/.test(q) || (!/浙大|浙江大学/.test(q) && /本科批分数线|高考分数线|本科分数线/.test(q)))
       return reply('请区分省控线和学校投档线','请在甘肃省教育考试院检索对应年度的“普通高校招生录取最低控制分数线”。如需查询学校投档数据，请输入招生年份、学校和“投档线”。',['gs','years']);
-    if(/焦虑|心理问题|心理压力|抑郁|紧张|压力大|崩溃|心情不好/.test(q)) return faqItem('H05');
-    if(/犯困|瞌睡|打盹|睡眠|熬夜|学不进去/.test(q)) return faqItem('H04');
-    const match=rows().find(f=>normalize(f.question)===q);
-    if(match&&!year&&!subject&&!track&&!group)return faqItem(match.id);
     if(/北京|上海市|江苏|河北|陕西|山东|四川|广东|浙江省|青海|宁夏|新疆|山西|河南|江西|湖南|湖北|云南|安徽|内蒙古|辽宁|吉林|黑龙江|贵州|福建|广西|重庆|天津|海南|西藏|港澳|复旦|上海交大|清华|北大|兰州大学|兰大/.test(q) && /分数|投档|录取|位次|多少分|计划|招几|招多少/.test(q))
       return reply('范围提示','这里仅整理浙江大学在甘肃的资料。其他省份或高校请查询相应的省级考试机构和高校招生网。',['ug','gs']);
     const now=Number(day().slice(0,4));
     const ys=unique([year,...(q.match(/20\d{2}/g)||[]),q.includes('今年')&&String(now),q.includes('去年')&&String(now-1),q.includes('明年')&&String(now+1)]);
     const subjects=unique([subject,q.includes('物理')&&'物理',/历史类|历史组|历史方向|首选历史|历史[组科]?投档|历史[组科]?分数/.test(q)&&'历史']);
     const tracks=unique([track,...['国家专项','高校专项','普通类'].filter(s=>q.includes(s))]);
-    const groups=unique([group,q.match(/(?:专业组|第)(\d{1,5})(?:组|号)?/)?.[1],q.match(/(\d{1,4})专业组/)?.[1]]);
+    const groups=unique([group,...Array.from(q.replace(/20\d{2}年?/g,'' ).matchAll(/(?:专业组|第)(\d{1,5})(?:组|号)?|(\d{1,5})(?:专业组|组)/g),m=>m[1]||m[2])]);
+    if(!filtered && tracks.length>1 && /区别|不同|条件|怎么区分/.test(q) && !/分数|位次|多少人/.test(q))return faqItem('S07');
     if([ys,subjects,tracks,groups].some(a=>a.length>1))
       return reply('请确认条件','请每次查询一个招生年度、一种科类和计划、一个专业组。请核对输入文字与筛选条件是否一致。',['years','gs']);
     const y=ys[0]||'', sub=subjects[0]||'', tr=tracks[0]||'', gr=groups[0]||'';
-    if(/年排|年级排名|年级第|年级前|全校第|校排|校内排名/.test(q)) return faqItem('H01');
-    if(!/转专业|换专业|转系/.test(q) && /能不能|稳吗|稳不|能上|能进|保底|有戏|有希望|冲击|概率|保证|保录|能录|有把握|可以上|能考上|可不可以上/.test(q)&&/分|浙大|录取|位|稳|保底|有戏|冲击|保录/.test(q)) return faqItem('S06');
+    const confident=first?.score>=.8 && (!second || first.score-second.score>=.045 || first.score>=.95 && first.score>second.score);
+    const listing=/哪些专业|什么专业|有啥专业|招生专业|专业分布|专业有哪些|哪些大类|有哪些方向/.test(q);
+    const quantitative=listing||/多少分|几分|投档分|投档线|分数线|最低分|最高分|录取分|均分|名额|招多少|招生人数|几人|多少人|实录|位次|省排|招生计划|排第几|招几|录取人数/.test(q);
+    if(!quantitative && !filtered && confident && (/^H/.test(first.item.id)||first.item.id==='P33'))return faqItem(first.item.id);
+    if(/抑郁|持续低落|不想上学/.test(q))return faqItem('H27');
+    if(/焦虑|心理问题|心理压力|紧张|压力大|崩溃|心情不好/.test(q)) return faqItem('H05');
+    if(/犯困|瞌睡|打盹|睡眠|熬夜|学不进去/.test(q)) return faqItem('H04');
+    if(/年排|年级排名|年级第|年级前|全校第|校排|校内排名|高中排名|班级排名/.test(q)) return faqItem('H01');
+    if(!/强基|转专业|换专业|转系/.test(q) && /稳吗|稳不|能上|能进浙大|保底|有戏|有希望|冲击|可以冲|概率|保证录取|保录|能录|有把握|可以上|能考上|可不可以上/.test(q)&&/分|浙大|录取|位|省排|稳|保底|有戏|冲击|保录/.test(q)) return faqItem('S06');
+    if((y || quantitative) && !/强基|怎么报|怎么查|哪里查|查询入口|资格|截止时间|如何报名/.test(q)){
+      const data=lookupAdmission(db,visible,q,{y,sub,tr,gr});
+      if(data)return {...reply(data.kind,data.answer,data.ids),admissions:data.admissions};
+    }
+    if(!y && listing && !/强基/.test(q))return {...faqItem(/历史|文科/.test(q)?'P07':'S02'),admissions:'/admissions#majors'};
+    if(y && /实录|实际录取|录取人数|录了几|录取了|录取多少人|录取几人/.test(q))
+      return {...reply('实录人数查询','没有查到符合这些条件的实际录取人数。招生计划和最终实录人数可能不同，请通过招生办核实。',['contacts','assistant26']),admissions:'/admissions#majors'};
+    if(!filtered && confident && (!quantitative || !y && !gr && /怎么查|哪里查|在哪|怎么看|怎么比|怎么用/.test(q))
+      && !(y && first.item.id==='P02'))return faqItem(first.item.id);
     if(/个人录取|录取查询|录取结果|录取动态|录上了没|被录取了吗|投档状态|怎么查投档|在哪查投档|如何查投档/.test(q)) return faqItem('S03');
     if(/强基/.test(q)) {
       if(/转入|[转换改](?:个|一个)?(?:方向|专业|系|院系)/.test(q)){
@@ -109,11 +136,12 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
       return faqItem('P01');
     }
     if(/趋势|变化|变动|缩减|缩招|减少|停招|不招了/.test(q)&&/招生|名额|专业|计划/.test(q)) return faqItem('S05');
-    const plan=/计划数|招生计划|招几|招多少|招生人数|名额|招收多少|招生总量|多少人|多少名额|招了多少|招生专业/.test(q);
+    const plan=listing||/计划数|招生计划|招几|招多少|招生人数|名额|招收多少|招生总量|多少人|多少名额|招了多少|招生专业|录取人数|实录|录了几|有多少人/.test(q);
     const rank=/位次|省排|一分一段|全省排名/.test(q);
     const score=/多少分|分数线|投档线|投档分|收分|录取线|录取分|最低分|高考分数|录取最低|组线/.test(q);
+    if(!y && plan && !score && !rank && !sub && !tr && !gr)return {...faqItem('S02'),admissions:'/admissions#majors'};
     if((plan&&score)||(rank&&(plan||score))) return reply('请分别查询','计划人数、投档分和录取位次来自不同的表，请每次查询一项。',['gs','years']);
-    if(rank) return faqItem('S04');
+    if(rank) return {...faqItem('S04'),admissions:'/admissions#groups'};
     if(plan || score){
       const metric=plan?'计划人数':/录取|专业分|收分/.test(q)?'录取分':'投档线';
       const general=metric==='投档线' && !sub && !gr && (!tr||tr==='普通类') &&
@@ -125,7 +153,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
         if(found.length===1) {
           const r=found[0];
           const text=Object.entries(r.columns).map(([k,v])=>k+' '+v+' 分').join('、');
-          return reply('历史投档数据',y+' 年，浙大普通本一批投档分数表中，甘肃一行按原表列名为'+text+'。该表于 '+r.published+' 发布，仅供参考。具体专业组投档线请查省教育考试院，不能据此确定专业录取分或预测未来结果。',[r.source,'gs']);
+          return {...reply('历史投档数据',y+' 年，《'+r.scope+'》甘肃一行按原表列名为'+text+'。该表于 '+r.published+' 发布。具体专业组投档线请查省教育考试院，不能据此确定专业录取分或预测未来结果。',[r.source,'gs']),admissions:'/admissions#scores'};
         }
       }
       if(general&&!y) return faqItem('S01','请指定招生年份');
@@ -148,12 +176,9 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     }
     if(/转专业|转入|换专业/.test(q)) return faqItem('P04');
     if(/推免|保研/.test(q))return faqItem('P06');
-    const [first,second]=matches||rankQuestions(rows(),question);
     if(!first)return transfer();
-    if(first.score>=0.80 && (!second || first.score-second.score>=0.05)){
-      return faqItem(first.item.id);
-    }
-    return reply('相关问题','请查看下方按相关性排列的问题，或补充关键词后再试。');
+    if(confident)return faqItem(first.item.id);
+    return reply('相关问题','下方列出了几种相近的问法，点开问题就能看到答复和出处。',ranked.slice(0,3).map(m=>m.item.refs[0]));
   }
-  return {meta,ask};
+  return {meta,ask,admissions};
 }

@@ -46,13 +46,14 @@ test('零散汉字、单字和答案内文字也能定位资料，弱匹配不�
     assert(list.length>1 && list[0].score<.8,query);
   }
   assert.deepEqual(matches('浙大'),matches('浙江大学'));
-  for (const q of ['大学生活','学费','报考政策','读研要什么条件']) {
+  assert.equal(matches('学费')[0].item.id,'P30');
+  for (const q of ['大学生活','报考政策','读研要什么条件']) {
     assert(matches(q).length>0 && matches(q)[0].score<.8,q);
   }
-  assert.deepEqual(matches('高考备考').map(r=>r.item),items.filter(item=>item.category==='高中备考'));
+  assert.deepEqual(matches('高考备考').map(r=>r.item),items.filter(item=>item.id.startsWith('H')));
 });
 
 test('无关问题与单独语气词不推荐；限定分类后只检索传入范围', () => {
   for (const q of ['完全无关的提问','火星天气','的','怎么','哪里']) assert.deepEqual(matches(q),[],q);
-  assert.deepEqual(rankQuestions(items.filter(item=>item.category==='高中备考'),'强基计划'),[]);
+  assert.deepEqual(rankQuestions(items.filter(item=>item.id.startsWith('H')),'强基计划'),[]);
 });

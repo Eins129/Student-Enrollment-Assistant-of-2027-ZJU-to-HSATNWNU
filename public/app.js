@@ -13,10 +13,15 @@ const conversation = [];
 const isAI = () => form.elements.namedItem('mode').value === 'ai';
 const filterKeys = ['year', 'subject', 'track', 'group'];
 const currentYear = new Date().getFullYear();
-for (let y = currentYear + 1; y >= currentYear - 7; y--) {
+for (let y = currentYear + 1; y >= 2017; y--) {
   byId('year').add(new Option(String(y), String(y)));
 }
+// 大类取自条目编号，细分主题以题库里的分类为准。
+const topics = [
+  ['', '全部'], ['S', '在甘招生'], ['P', '专业与培养'], ['H', '高中备考'], ['UL', '择校与校园']
+];
 let items = [];
+let topic = '';
 let category = '';
 let demo = true;
 let ready = false;
@@ -89,7 +94,7 @@ function formattedText(text) {
   return box;
 }
 
-function renderAnswer(data) {
+function renderAnswer(data, admissions = '') {
   const body = node('div', '', 'reply');
   const answer = data.ai === true ? formattedText(data.answer) : node('p', data.answer, 'text');
   const sources = validLinks(data.sources);
@@ -99,6 +104,11 @@ function renderAnswer(data) {
   if (!sources.length) copy.textContent = '复制答复';
   const original = copy.textContent;
   body.append(answer);
+  if (admissions) {
+    const link = node('a', '查看浙大在甘肃的历年分数与招生计划', 'admissions-more');
+    link.href = admissions;
+    body.append(link);
+  }
   if (sources.length) body.append(node('h3', '参考来源与查询入口'), linkList(sources));
   // 答复复制时保留演示和 AI 标识。
   const text = [
@@ -135,15 +145,16 @@ function renderAnswer(data) {
 
 function renderQuestions() {
   const query = question.value.trim();
-  const list = rankQuestions(category ? items.filter(item => item.category === category) : items, query);
+  const visible = items.filter(item => inTopic(item) && (!category || item.category === category));
+  const list = rankQuestions(visible, query);
   byId('faq-heading').textContent = query ? '相关问题' : '常见问题';
   byId('count').textContent = list.length + ' 条';
-  byId('all').hidden = !category && !query;
+  byId('all').hidden = !topic && !query;
   const container = byId('questions');
   container.classList.toggle('ranked', Boolean(query));
   container.replaceChildren();
   if (!list.length) {
-    const msg = !items.length ? '暂无可展示的常见问题。' : category ? '当前分类暂无匹配，可切换到“全部”。'
+    const msg = !items.length ? '暂无可展示的常见问题。' : topic ? '当前分类暂无匹配，可切换到“全部”。'
       : '暂无相关问题，可换个说法或查看查询入口。';
     container.append(node('li', msg, 'empty'));
   }
@@ -155,32 +166,72 @@ function renderQuestions() {
     if (query) label.append(node('span', [item.category, reason].filter(Boolean).join(' · '), 'match-info'));
     else summary.append(node('span', item.category, 'tag'));
     summary.append(label);
-    detail.append(summary, renderAnswer(item));
+    detail.append(summary);
+    // 仅在首次展开时构建答复、来源和复制按钮，减少输入时的重复渲染。
+    detail.addEventListener('toggle', () => {
+      if (detail.open && detail.childElementCount === 1) {
+        detail.append(renderAnswer(item, item.id.startsWith('S') ? '/admissions' : ''));
+      }
+    });
     row.append(detail);
     container.append(row);
   }
 }
 
-function renderCategory() {
-  for (const button of byId('categories').children) {
+function inTopic(item) {
+  return !topic || topic.includes(item.id[0]);
+}
+
+function categoryButton(value, label, select) {
+  const button = node('button', label);
+  button.type = 'button';
+  button.value = value;
+  button.setAttribute('aria-controls', 'questions');
+  button.addEventListener('click', () => select(value));
+  return button;
+}
+
+function selectCategory(value) {
+  category = value;
+  for (const button of byId('subcategories').children) {
     button.setAttribute('aria-pressed', String(button.value === category));
   }
   renderQuestions();
 }
 
-function setupCategories() {
-  const categories = new Set(items.map(item => item.category).filter(Boolean));
-  for (const value of ['', ...categories]) {
-    const button = node('button', value || '全部');
-    button.type = 'button';
-    button.value = value;
-    button.addEventListener('click', () => {
-      category = value;
-      renderCategory();
-    });
-    byId('categories').append(button);
+function selectTopic(value) {
+  topic = value;
+  for (const button of byId('categories').children) {
+    button.setAttribute('aria-pressed', String(button.value === topic));
   }
-  renderCategory();
+  const secondary = byId('subcategories');
+  secondary.replaceChildren();
+  secondary.hidden = !topic;
+  if (topic) {
+    const categories = new Set(items.filter(inTopic).map(item => item.category).filter(Boolean));
+    secondary.append(categoryButton('', '本类全部', selectCategory));
+    for (const name of categories) secondary.append(categoryButton(name, name, selectCategory));
+  }
+  selectCategory('');
+}
+
+function setupCategories() {
+  for (const [prefixes, label] of topics) {
+    if (!prefixes || items.some(item => prefixes.includes(item.id[0]))) {
+      byId('categories').append(categoryButton(prefixes, label, selectTopic));
+    }
+  }
+  selectTopic('');
+}
+
+function admissionsLink(data, query) {
+  if (typeof data.admissions === 'string' && /^\/admissions(?:#(?:scores|groups|majors)(?:-20\d{2})?)?$/.test(data.admissions)) {
+    return data.admissions;
+  }
+  if (/隐私提醒|请立即寻求帮助|范围提示/.test(data.kind)) return '';
+  const relevant = /历史投档|专业组档案|省控线|指定招生年份|补充查询条件|请分别查询/.test(data.kind) ||
+    /投[档挡当]|录取[分线位人]|多少分|分数线|最低分|招生计划|计划数|招生人数|招(?:收)?(?:几|多少)|招生名额|位次|一分一段/.test(query + (data.matchedQuestion || ''));
+  return relevant ? '/admissions' : '';
 }
 
 function describe(values) {
@@ -260,12 +311,11 @@ byId('reset').addEventListener('click', () => {
   byId('suggestions').hidden = false;
   chatInput.placeholder = '输入你的问题，可以连续追问…';
   chatInput.setCustomValidity('');
-  category = '';
   question.setCustomValidity('');
   filters.open = false;
   updateMode();
   updateFilters();
-  renderCategory();
+  selectTopic('');
   (isAI() ? chatInput : question).focus();
 });
 byId('clear-filters').addEventListener('click', () => {
@@ -274,11 +324,10 @@ byId('clear-filters').addEventListener('click', () => {
   clearAnswer();
 });
 byId('all').addEventListener('click', () => {
-  category = '';
   question.value = '';
   question.setCustomValidity('');
   clearAnswer();
-  renderCategory();
+  selectTopic('');
 });
 filters.addEventListener('input', () => { updateFilters(); clearAnswer(); });
 form.elements.namedItem('group').addEventListener('invalid', () => { filters.open = true; });
@@ -336,7 +385,7 @@ form.addEventListener('submit', async event => {
     byId('matched').textContent = data.matchedQuestion ? '匹配到「' + data.matchedQuestion + '」' : '';
     byId('result-question').textContent = params.question;
     byId('conditions').textContent = describe(params);
-    byId('answer').replaceChildren(renderAnswer(data));
+    byId('answer').replaceChildren(renderAnswer(data, admissionsLink(data, params.question)));
     result.hidden = false;
     result.focus({ preventScroll: true });
     result.scrollIntoView({ block: 'nearest' });

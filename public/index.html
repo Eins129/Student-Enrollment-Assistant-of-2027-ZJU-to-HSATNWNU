@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,17 +10,25 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header class="bar wrap">
-    <div class="identity">
-      <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M2 5.5C8 5.5 12 7 16 10V28C12 25.5 8 24 2 24ZM30 5.5C24 5.5 20 7 16 10V28C20 25.5 24 24 30 24Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="m3 20 4.6-5 3.2 3.4 3.5-4.2 5.7 5.3L29 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-        <circle cx="22" cy="5" r="3.7" fill="#bc7924"/>
-      </svg>
-      甘肃招生问答
-    </div>
-    <div class="demo" id="demo" hidden>内部演示 · 内容待复核</div>
-    <a href="#sources" class="jump">查询入口 <span aria-hidden="true">↓</span></a>
+  <header class="home-header">
+    <nav class="bar wrap" aria-label="站内导航">
+      <a class="identity" href="#title" aria-label="甘肃招生问答，返回顶部">
+        <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M2 5.5C8 5.5 12 7 16 10V28C12 25.5 8 24 2 24ZM30 5.5C24 5.5 20 7 16 10V28C20 25.5 24 24 30 24Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="m3 20 4.6-5 3.2 3.4 3.5-4.2 5.7 5.3L29 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="22" cy="5" r="3.7" fill="#bc7924"/>
+        </svg>
+        甘肃招生问答
+      </a>
+      <div class="demo" id="demo" hidden>内部演示 · 内容待复核</div>
+      <a class="admissions-nav" href="/admissions">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4v16h18M8 15v-4m5 4V5m5 10V8"/>
+        </svg>
+        历年招生
+      </a>
+      <a href="#sources" class="jump">查询入口 <span aria-hidden="true">↓</span></a>
+    </nav>
   </header>
   <main class="wrap">
     <section class="mast" aria-labelledby="title">
@@ -138,11 +146,19 @@
           <span id="count" aria-live="polite"></span>
           <button type="button" id="all" class="link-btn" hidden>显示全部</button>
         </div>
-        <div id="categories" role="group" aria-label="选择问题分类"></div>
+        <div id="categories" role="group" aria-label="选择问题大类"></div>
+        <div id="subcategories" role="group" aria-label="选择细分主题" hidden></div>
         <ol id="questions"></ol>
       </section>
       <aside id="sources" aria-labelledby="source-heading">
         <h2 id="source-heading">查询入口</h2>
+        <a class="admissions-card" href="/admissions">
+          <strong>浙江大学在甘肃历年招生</strong>
+          <span>查看历年分数与招生计划</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
+          </svg>
+        </a>
         <div id="links"></div>
         <p class="note">核对招生数据时，请留意招生年份、科目和专业组。投档线与专业录取分数是不同的统计口径。</p>
       </aside>

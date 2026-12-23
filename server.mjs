@@ -5,6 +5,9 @@ import {createEngine} from './engine.mjs';
 
 const files=new Map([
   ['/', ['index.html','text/html']],
+  ['/admissions', ['admissions.html','text/html']],
+  ['/admissions.js', ['admissions.js','text/javascript']],
+  ['/admissions.css', ['admissions.css','text/css']],
   ['/app.js', ['app.js','text/javascript']],
   ['/match.mjs', ['match.mjs','text/javascript']],
   ['/style.css', ['style.css','text/css']]
@@ -47,8 +50,10 @@ export function buildServer(env=process.env,engine=createEngine(env)){
     }
     try{
       if(req.method==='GET'){
+        if(req.url==='/favicon.ico'){res.writeHead(204);return res.end();}
         if(req.url==='/api/health') return json(200,{ok:true});
         if(req.url==='/api/faq')return json(200,engine.meta());
+        if(req.url==='/api/admissions')return json(200,engine.admissions());
         if(files.has(req.url)){
           const [content,type]=files.get(req.url);
           res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});

@@ -1,5 +1,80 @@
 [
   {
+    "year": 2018,
+    "published": "2019-05-14",
+    "province": "甘肃",
+    "scope": "浙江大学各省投档分数线",
+    "columns": {
+      "文史": 609,
+      "理工": 660
+    },
+    "source": "line18",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2019,
+    "published": "2019-10-25",
+    "province": "甘肃",
+    "scope": "浙江大学各省投档分数线",
+    "columns": {
+      "文史": 635,
+      "理工": 660
+    },
+    "source": "line19",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2020,
+    "published": "2021-03-09",
+    "province": "甘肃",
+    "scope": "浙江大学各省市区录取情况",
+    "columns": {
+      "理科": 647,
+      "文科": 648
+    },
+    "source": "line20",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2021,
+    "published": "2022-05-19",
+    "province": "甘肃",
+    "scope": "浙江大学各省市区录取情况",
+    "columns": {
+      "理工": 649,
+      "文史": 628
+    },
+    "source": "line21",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
+    "year": 2022,
+    "published": "2023-05-22",
+    "province": "甘肃",
+    "scope": "浙江大学各省份普通本一批投档分数线",
+    "columns": {
+      "理工": 630,
+      "文史": 593
+    },
+    "source": "line22",
+    "locator": "甘肃行",
+    "status": "draft",
+    "review": "",
+    "validUntil": ""
+  },
+  {
     "year": 2023,
     "published": "2024-06-06",
     "province": "甘肃",

@@ -1,6 +1,7 @@
 **
 !server.mjs
 !engine.mjs
+!admissions.mjs
 !deepseek.mjs
 !data/
 data/*
@@ -11,3 +12,6 @@ public/*
 !public/app.js
 !public/match.mjs
 !public/style.css
+!public/admissions.html
+!public/admissions.js
+!public/admissions.css
