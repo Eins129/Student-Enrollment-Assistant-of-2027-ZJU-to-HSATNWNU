@@ -101,7 +101,7 @@ const conversation=[
   {role:'assistant',content:'可以先整理力学错题。'}
 ];
 function completion(content=chatAnswer){
-  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content}}]})};
+  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content}}],usage:{completion_tokens:24}})};
 }
 test('有密钥时，缺省和正常搜索都只查本地资料',async()=>{
   let calls=0;

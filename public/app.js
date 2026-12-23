@@ -250,14 +250,15 @@ function setBusy(busy) {
   byId('send').disabled = busy || !ready || !isAI();
   byId('send').hidden = busy;
   byId('stop').hidden = !busy;
-  byId('chat-status').textContent = busy && isAI() ? '正在思考…' : '';
+  byId('chat-status').textContent = busy && isAI() ? '正在处理…' : '';
 }
 
 function updateMode() {
   const ai = isAI();
   form.dataset.mode = ai ? 'ai' : 'normal';
-  byId('title').textContent = ai ? '想和 AI 聊些什么？' : '想了解哪些报考信息？';
-  byId('subtitle').textContent = ai ? '不限于招生资料，可以连续追问' : '查阅浙江大学在甘肃的招生资料';
+  byId('title').textContent = ai ? '想问哪些升学问题？' : '想了解哪些报考信息？';
+  byId('subtitle').textContent = ai ? '可以咨询招生政策、专业选择、备考方法和校园生活' : '查阅浙江大学在甘肃的招生资料';
+  byId('chat-feedback').textContent = '';
   byId('service').textContent = !ai ? '输入关键词或大致问法，按相关性查找'
     : !ready ? '正在检查 AI 服务…'
     : aiAvailable ? 'DeepSeek · 回答仅供参考，请核对重要信息'
@@ -469,15 +470,21 @@ function followChat(render) {
   if (nearEnd) messages.scrollTop = messages.scrollHeight;
 }
 
-function markInterrupted(turn, reason) {
+function editButton(query) {
   const edit = node('button', '重新编辑', 'link-btn');
   edit.type = 'button';
-  edit.addEventListener('click', () => editPrompt(turn.query));
+  edit.setAttribute('aria-controls', 'chat-input');
+  edit.addEventListener('click', () => editPrompt(query));
+  return edit;
+}
+
+function markInterrupted(turn, reason) {
   followChat(() => {
     turn.label.textContent = turn.text.length ? 'AI 生成 · 未完成' : '未完成';
     turn.reply.querySelector('.streaming')?.classList.remove('streaming');
-    turn.reply.append(node('p', reason, 'chat-note'), edit);
+    turn.reply.append(node('p', reason, 'chat-note'), editButton(turn.query));
   });
+  byId('chat-feedback').textContent = reason;
 }
 
 async function askAI() {
@@ -492,13 +499,14 @@ async function askAI() {
   const payload = {mode:'ai', question:query, history:conversation, thinking:byId('thinking').checked};
   const entry = node('article', '', 'turn');
   const reply = node('div', '', 'assistant');
-  const label = node('div', payload.thinking ? '正在深度思考…' : '正在思考…', 'speaker');
+  const label = node('div', payload.thinking ? '正在准备答复，已开启深度思考…' : '正在准备答复…', 'speaker');
   const text = document.createTextNode('');
   const stream = node('p', '', 'text streaming');
   stream.append(text);
   reply.append(label, stream);
   entry.append(node('p', query, 'user-question'), reply);
   pendingTurn = {query, reply, label, text};
+  byId('chat-feedback').textContent = '';
   byId('suggestions').hidden = true;
   messages.hidden = false;
   messages.append(entry);
@@ -520,12 +528,23 @@ async function askAI() {
     });
     if (requestId !== id) return;
     if (typeof data?.answer !== 'string' || !data.answer.trim()) throw Error('未收到有效答复，请重试。');
+    // 范围和长度提示仅在本页显示，不作为模型答复带入下次追问。
+    if (data.blocked === true) {
+      followChat(() => {
+        label.textContent = data.kind || '使用提示';
+        reply.classList.add('blocked');
+        reply.replaceChildren(label, node('p', data.answer, 'text'), editButton(query));
+      });
+      byId('chat-feedback').textContent = data.answer + ' 可重新编辑问题。';
+      return;
+    }
     followChat(() => {
       label.textContent = data.ai === true ? 'DeepSeek · AI 生成，请核对重要信息' : data.kind || '本地答复';
       reply.replaceChildren(label);
       if (data.notice) reply.append(node('p', data.notice, 'chat-note'));
       reply.append(renderAnswer(data));
     });
+    byId('chat-feedback').textContent = '答复已显示在本次对话中。';
     if (data.ai === true) conversation.push({role:'user',content:query}, {role:'assistant',content:data.answer});
   } catch (err) {
     if (requestId === id) markInterrupted(pendingTurn, err.name === 'TimeoutError' ? '等待超时，请重试。'

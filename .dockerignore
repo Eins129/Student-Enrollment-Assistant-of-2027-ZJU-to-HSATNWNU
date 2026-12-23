@@ -1,6 +1,7 @@
 **
 !server.mjs
 !engine.mjs
+!ai-policy.mjs
 !admissions.mjs
 !deepseek.mjs
 !data/

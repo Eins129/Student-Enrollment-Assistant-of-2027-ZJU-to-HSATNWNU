@@ -1,6 +1,6 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY server.mjs engine.mjs deepseek.mjs admissions.mjs ./
+COPY server.mjs engine.mjs ai-policy.mjs deepseek.mjs admissions.mjs ./
 COPY data/*.json ./data/
 COPY public/index.html public/app.js public/match.mjs public/style.css ./public/
 COPY public/admissions.html public/admissions.js public/admissions.css ./public/

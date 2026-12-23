@@ -1,6 +1,6 @@
 # 甘肃招生组家长回访问答工具实施指南
 
-2026 年 12 月 23 日　｜　问答库翻修2.0　｜　适用于组内开发、资料复核和上线筹备
+2026 年 12 月 23 日　｜　AI防御性规范　｜　适用于组内开发、资料复核和上线筹备
 
 **第一次演示只需一台电脑。** 先让组员能在家长回访时迅速查到答复和出处。公开网页使用审核通过的内容。等主办方明确对外 AI 服务的登记、标识和审核安排后，再考虑将自由问答开放给家长。
 
@@ -129,11 +129,12 @@ node server.mjs
 
 浏览器与服务端共用 `public/match.mjs`。程序对比题目、常用关键词、分类与答复中的文字，参考同义表达、相邻词组和分散汉字。相似度只是排序依据。遇到含义不明的短句，先展示候选问题。年份、计划类型、科目和专业组等条件仍单独核对，不能凭相似度替换数据。
 
-**AI 问答**支持资料库以外的问题。可以问升学政策、备考安排和专业选择，也可以继续追问。按 Enter 发送、Shift+Enter 换行。回答会逐段显示。复杂问题可勾选「深度思考」。例如，先问“每天有四十分钟，如何安排三天的力学复习？”，再问“第二天只有十五分钟，怎么调整？”
+**AI 问答**支持资料库以外的问题。可以问升学政策、备考安排和专业选择，也可以继续追问。按 Enter 发送、Shift+Enter 换行。回答通过服务端检查后显示，长回答可能需要多等一会儿。复杂问题可勾选「深度思考」。例如，先问“每天有四十分钟，如何安排三天的力学复习？”，再问“第二天只有十五分钟，怎么调整？”
 
-- 发送时，提问原文、已完成的本轮对话及匹配到的相关资料会交给 DeepSeek。请勿输入个人身份信息、联系方式、密码、内部文件或密钥。
-- 网站只在当前页面内存中保留对话。切换模式保留已完成的对话。点击「停止生成」会中止本轮输出，未完成的内容不进入下次追问。点击「重置」或刷新可清空本页对话，已发出的请求无法撤回。
-- AI 回答不受本地题库、院校或地区范围限制。选择 AI 模式后，即使匹配到本地资料也由模型回答。联网工具可用时，模型按需搜索或阅读链接，有引用时页面列出来源。请打开原文核实政策、年份、适用范围和数据。
+- 单次回答最多 **2500 tokens**，包括勾选深度思考时。可以问备考方法、科研机会和编程学习，不提供学术研究、具体题目解答或通用代码生成。收到提示后可点「重新编辑」。
+- 服务端先检查问题和历史，本地拦下的请求不会调用模型。通过后，提问原文、已完成的本轮对话及匹配到的相关资料会交给 DeepSeek。请勿输入个人身份信息、联系方式、密码、内部文件或密钥。
+- 网站只在当前页面内存中保留对话。切换模式保留已完成的对话。点击「停止生成」会中止本轮输出，未完成或被拦截的内容不进入下次追问。点击「重置」或刷新可清空本页对话，已发出的请求无法撤回。
+- AI 回答不受本地题库、院校或地区范围限制。符合用途的提问即使命中本地资料也可由模型回答。联网工具可用时，模型按需搜索或阅读链接，有引用时页面列出来源。请打开原文核实政策、年份、适用范围和数据。
 - 本机不设每日 AI 调用次数或额外的提问字数上限。服务商的上下文窗口、输出上限、速率、可用额度和服务规则仍适用。长对话每次会重发已完成的历史，请在服务商侧管理用量与预算。
 
 ### 在新电脑启用 DeepSeek
@@ -172,7 +173,9 @@ $body = @{mode='ai';question='请用一个例子讲解平行志愿。';history=@
 Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/ask' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | ConvertTo-Json -Depth 5
 ```
 
-默认返回 JSON。设置请求头 `Accept: application/x-ndjson` 可接收逐行 JSON，`delta` 为新增文本，`result` 为完整结果。只有模型实际返回答案时才会有 `ai: true`。失败会显示 `notice` 或 `error`，并在合适时显示本地结果。后端通过 `deepseek.mjs` 调用 [DeepSeek 对话接口](https://api-docs.deepseek.com/zh-cn/)，模型为 `deepseek-flash`。详见[联网工具说明](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)和[计费标准](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
+`ai-policy.mjs` 集中维护传给 DeepSeek 的简短系统提示词、输出上限和常见违规请求的本地检查。每次调用都由后端写入 `max_tokens: 2500`。网页无法指定模型预算或替换系统消息。服务端核对 `usage.completion_tokens`、结束原因和正文，超额、输出截断或用量无法核实时不发送正文。用途判断依赖规则和模型，不能保证识别所有变体。详见 [DeepSeek 对话接口参数](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)。
+
+默认返回 JSON。设置请求头 `Accept: application/x-ndjson` 可在整条答复通过检查后接收逐行 JSON，`delta` 为已检查的分段文本，`result` 为完整结果。使用范围或长度拦截返回 `blocked: true` 和修改建议，不附带原始内容。只有模型实际返回可展示的答案时才会有 `ai: true`。失败会显示 `notice` 或 `error`，并在合适时显示本地结果。后端通过 `deepseek.mjs` 调用 [DeepSeek 对话接口](https://api-docs.deepseek.com/zh-cn/)，模型为 `deepseek-flash`。详见[联网工具说明](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)和[计费标准](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
 
 ### 档案增多后的扩展方法
 
@@ -203,7 +206,7 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/ask' -ContentType
 
 ```powershell
 git init -b main
-git add .github .gitignore .gitattributes .vscode .dockerignore .env.example Caddyfile Dockerfile compose.yaml deepseek.mjs engine.mjs server.mjs data public test README.md
+git add .github .gitignore .gitattributes .vscode .dockerignore .env.example Caddyfile Dockerfile compose.yaml ai-policy.mjs deepseek.mjs engine.mjs server.mjs data public test README.md
 git status --short
 git commit -m "建立甘肃招生回访问答样例"
 git remote add origin https://github.com/ORG/gs-faq.git
