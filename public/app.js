@@ -499,7 +499,7 @@ async function askAI() {
   const payload = {mode:'ai', question:query, history:conversation, thinking:byId('thinking').checked};
   const entry = node('article', '', 'turn');
   const reply = node('div', '', 'assistant');
-  const label = node('div', payload.thinking ? '正在准备答复，已开启深度思考…' : '正在准备答复…', 'speaker');
+  const label = node('div', payload.thinking ? '正在深度思考…' : '正在思考…', 'speaker');
   const text = document.createTextNode('');
   const stream = node('p', '', 'text streaming');
   stream.append(text);
@@ -528,24 +528,17 @@ async function askAI() {
     });
     if (requestId !== id) return;
     if (typeof data?.answer !== 'string' || !data.answer.trim()) throw Error('未收到有效答复，请重试。');
-    // 范围和长度提示仅在本页显示，不作为模型答复带入下次追问。
-    if (data.blocked === true) {
-      followChat(() => {
-        label.textContent = data.kind || '使用提示';
-        reply.classList.add('blocked');
-        reply.replaceChildren(label, node('p', data.answer, 'text'), editButton(query));
-      });
-      byId('chat-feedback').textContent = data.answer + ' 可重新编辑问题。';
-      return;
-    }
     followChat(() => {
       label.textContent = data.ai === true ? 'DeepSeek · AI 生成，请核对重要信息' : data.kind || '本地答复';
+      if (data.truncated) label.textContent = 'DeepSeek · AI 生成，回复未完成';
       reply.replaceChildren(label);
       if (data.notice) reply.append(node('p', data.notice, 'chat-note'));
       reply.append(renderAnswer(data));
     });
     byId('chat-feedback').textContent = '答复已显示在本次对话中。';
-    if (data.ai === true) conversation.push({role:'user',content:query}, {role:'assistant',content:data.answer});
+    if (data.ai === true && !data.refused && !data.truncated) {
+      conversation.push({role:'user',content:query}, {role:'assistant',content:data.answer});
+    }
   } catch (err) {
     if (requestId === id) markInterrupted(pendingTurn, err.name === 'TimeoutError' ? '等待超时，请重试。'
       : err.name === 'Error' ? err.message : '连接中断，请稍后重试。');

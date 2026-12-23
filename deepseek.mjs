@@ -1,4 +1,4 @@
-import {checkCompletion,MAX_TOKENS,policyPrompt} from './ai-policy.mjs';
+import {MAX_TOKENS,policyPrompt,REFUSAL_PREFIX} from './ai-policy.mjs';
 
 const endpoint='https://api.deepseek.com/chat/completions';
 
@@ -65,37 +65,50 @@ export async function chat({key,search,fetcher,params,reference,date,signal,onDe
     body:JSON.stringify(payload)
   });
   if(!res.ok)throw new Error(String(res.status));
-  let answer='',finish,usage,sources=[];
-  // 流式用量随末块返回。保留分段边界，校验整条回答后再向客户端发送。
-  const pending=[];
+  let answer='',finish,sources=[],refused=false;
+  // 只有消息开头可能是跨分片的协议前缀。普通文本从第一段起直接推送。
+  let prefix='';
+  function append(text){
+    if(typeof text!=='string'||!text)return;
+    if(prefix!==null){
+      const start=(prefix+text).trimStart();
+      if(start.length<REFUSAL_PREFIX.length && REFUSAL_PREFIX.startsWith(start)){
+        prefix=start;
+        return;
+      }
+      refused=start.startsWith(REFUSAL_PREFIX);
+      text=refused ? start.slice(REFUSAL_PREFIX.length).trimStart() : start;
+      prefix=null;
+    }
+    if(!text)return;
+    answer+=text;
+    onDelta?.(text);
+  }
   if(onDelta && res.headers?.get('content-type')?.includes('text/event-stream')){
     for await(const event of chunks(res.body)){
-      if(event.error)throw new Error('interrupted');
-      if(event.usage)usage=event.usage;
+      if(event.error || event.usage?.completion_tokens>MAX_TOKENS)throw new Error('interrupted');
       const choice=event.choices?.[0];
       const delta=choice?.delta;
-      if(delta?.content && typeof delta.content==='string'){
-        pending.push(delta.content);
-      }
+      append(delta?.content);
       if(delta?.annotations)sources=citations(delta.annotations);
       if(choice?.finish_reason)finish=choice.finish_reason;
     }
-    answer=pending.join('');
   }else{
     const data=await res.json();
-    if(data.error)throw new Error('interrupted');
+    if(data.error || data.usage?.completion_tokens>MAX_TOKENS)throw new Error('interrupted');
     const choice=data.choices?.[0];
-    usage=data.usage;
-    answer=choice?.message?.content;
+    append(choice?.message?.content);
     finish=choice?.finish_reason;
     sources=citations(choice?.message?.annotations);
   }
   if(finish==='content_filter')throw new Error('filtered');
-  if(finish!=='length' && (finish!=='stop'||typeof answer!=='string'||!answer.trim()))throw new Error('interrupted');
-  const denied=checkCompletion(answer,finish,usage);
-  if(denied)return denied;
-  for(const delta of pending)onDelta(delta);
-  return {kind:'AI 问答',ai:true,answer:answer.trim(),sources};
+  if(finish!=='length' && finish!=='stop')throw new Error('interrupted');
+  if(refused && !answer.trim())answer='这个请求我无法代为完成。你可以告诉我想提升哪方面的能力，我来帮你规划学习方法。';
+  if(!answer.trim())throw new Error('interrupted');
+  const result={kind:'AI 问答',ai:true,answer:answer.trim(),sources:refused?[]:sources};
+  if(refused)result.refused=true;
+  if(finish==='length')result.truncated=true;
+  return result;
 }
 
 export function failureMessage(error){

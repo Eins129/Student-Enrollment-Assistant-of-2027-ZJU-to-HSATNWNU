@@ -100,10 +100,6 @@
         </details>
         <p id="privacy">请勿输入姓名、电话、考生号等个人信息。</p>
         <div id="chat" hidden>
-          <p id="chat-scope">
-            <strong>每次回答最多 2500 tokens</strong>
-            <span>不提供学术研究、具体题目解答或通用代码生成服务。</span>
-          </p>
           <div id="suggestions">
             <p>试试这样问</p>
             <div class="prompts">
@@ -115,7 +111,7 @@
           <div id="messages" role="region" aria-label="本次对话" tabindex="0" hidden></div>
           <p id="chat-feedback" class="sr-only" role="status" aria-atomic="true"></p>
           <div class="composer">
-            <textarea id="chat-input" rows="2" aria-label="向 AI 提问" aria-describedby="subtitle chat-scope chat-privacy" placeholder="输入你的问题，可以连续追问…" required disabled></textarea>
+            <textarea id="chat-input" rows="2" aria-label="向 AI 提问" aria-describedby="subtitle chat-privacy" placeholder="输入你的问题，可以连续追问…" required disabled></textarea>
             <div class="actions">
               <label class="thinking"><input type="checkbox" id="thinking"><span>深度思考</span></label>
               <span class="shortcut">Enter 发送，Shift + Enter 换行</span>
@@ -128,7 +124,7 @@
               <button id="stop" type="button" hidden><span aria-hidden="true"></span>停止生成</button>
             </div>
           </div>
-          <p id="chat-privacy">提问和本页已完成的 AI 对话可能发送给 DeepSeek，请勿输入个人信息。<span>重置或刷新可清空本页对话。</span></p>
+          <p id="chat-privacy">使用 AI 问答时，提问和本轮对话将发送给 DeepSeek，请勿输入个人信息。<span>重置或刷新可清空本页对话。</span></p>
         </div>
       </form>
     </section>

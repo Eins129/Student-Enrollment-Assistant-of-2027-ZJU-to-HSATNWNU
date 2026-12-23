@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import {chat,failureMessage} from './deepseek.mjs';
-import {checkRequest} from './ai-policy.mjs';
 import {rankQuestions} from './public/match.mjs';
 import {lookupAdmission,sourceIds} from './admissions.mjs';
 
@@ -50,7 +49,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     return {...reply(kind || (f.mode==='manual' ? '建议人工沟通' : '常见问题'),f.answer,f.refs),matchedQuestion:f.question};
   };
 
-  // 正常搜索只查本地资料。AI 用途检查先于参考资料检索、联网与模型调用。
+  // 正常搜索只查本地资料。AI 提问和历史原样交给模型，题库仅提供参考。
   async function ask(params,signal,onDelta){
     if(params.mode!=='ai'){
       const matches=rankQuestions(rows(),params.question);
@@ -59,8 +58,6 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
       result.related=matches.map(({item,reason})=>({id:item.id,question:item.question,reason}));
       return result;
     }
-    const denied=checkRequest(params);
-    if(denied)return denied;
     const fallback=notice=>{
       if(params.question.length>200 || params.history?.length)
         return {kind:'未收到 AI 回答',notice,answer:'请稍后重试，或切换到正常搜索查看本地资料。',sources:[]};
@@ -78,7 +75,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     }
     try{
       const result=await chat({key,search,fetcher,params,reference,date:day(),signal,onDelta});
-      if(result.ai && reference && !result.sources.length)result.sources=reference.sources;
+      if(result.ai && !result.refused && reference && !result.sources.length)result.sources=reference.sources;
       return result;
     }catch(error){
       return fallback(failureMessage(error));

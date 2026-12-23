@@ -86,65 +86,106 @@ test('模糊搜索返回相关问法，文字纠错不跨年份或专业组套�
   }
 });
 
-test('AI 通过服务端固定回答预算，2500 可通过，超额、截断和用量异常不返回正文',async()=>{
-  const question='如何安排最后一个月的复习？';
-  const answer='把每周计划分成三部分。';
-  for(const streaming of [false,true]){
-    for(const [count,finish,allowed] of [[2500,'stop',true],[2501,'stop',false],[2500,'length',false],[1,'length',false],[undefined,'stop',false],[null,'stop',false],['10','stop',false]]){
-      const usage=count===undefined?undefined:{completion_tokens:count};
-      const deltas=[];
-      let payload;
-      const fetcher=async(_,options)=>{
-        payload=JSON.parse(options.body);
-        if(!streaming)return Response.json({choices:[{message:{content:answer},finish_reason:finish}],usage});
-        return stream([
-          {choices:[{delta:{content:answer}}]},
-          {choices:[{finish_reason:finish,delta:{}}],usage}
-        ]);
+test('在 DeepSeek 发出末块之前，浏览器已能通过 HTTP 收到首段',async t=>{
+  let finish;
+  const upstream=new ReadableStream({
+    start(controller){
+      const send=value=>controller.enqueue(new TextEncoder().encode('data: '+JSON.stringify(value)+'\n\n'));
+      send({choices:[{delta:{content:'先整理错因。'}}]});
+      finish=()=>{
+        send({choices:[{delta:{content:'再复盘。'}}]});
+        send({choices:[{finish_reason:'stop',delta:{}}],usage:{completion_tokens:14}});
+        controller.close();
       };
-      const engine=createEngine(config,rawData,fetcher);
-      const r=await engine.ask({mode:'ai',question,thinking:streaming},undefined,streaming?x=>deltas.push(x):undefined);
-      assert.equal(payload.max_tokens,2500);
-      assert.equal(payload.stream,streaming);
-      assert.equal(payload.messages[0].role,'system');
-      assert.match(payload.messages[0].content,/2500 tokens.*学术研究.*具体题目.*通用代码/);
-      if(allowed){
-        assert.equal(r.ai,true);
-        assert.equal(r.answer,answer);
-        if(streaming)assert.equal(deltas.join(''),answer);
-      }else{
+    }
+  });
+  const engine=createEngine(config,rawData,async()=>new Response(upstream,{headers:{'Content-Type':'text/event-stream'}}));
+  const app=buildServer(config,engine);
+  app.listen(0,'127.0.0.1');
+  await once(app,'listening');
+  t.after(()=>app.close());
+  const response=await fetch('http://127.0.0.1:'+app.address().port+'/api/ask',{
+    method:'POST',headers:{Accept:'application/x-ndjson','Content-Type':'application/json'},
+    body:JSON.stringify({mode:'ai',question:'怎么整理错题？'}),signal:AbortSignal.timeout(5000)
+  });
+  const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let first='';
+  try{
+    while(!first.includes('\n')){
+      const part=await reader.read();
+      assert.equal(part.done,false);
+      first+=part.value;
+    }
+    assert.deepEqual(JSON.parse(first),{delta:'先整理错因。'});
+  }finally{finish();}
+  let rest='';
+  while(true){
+    const part=await reader.read();
+    if(part.done)break;
+    rest+=part.value;
+  }
+  const [second,last]=rest.trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(second.delta,'再复盘。');
+  assert.equal(last.result.answer,'先整理错因。再复盘。');
+});
+
+test('只处理模型在开头发出的拒答标记，标记跨分片不外显，普通方括号文本照常显示',async()=>{
+  const message='可以帮你梳理复习方向。';
+  for(const [parts,refused,expected] of [
+    [['  [','[OUT_', 'OF_SCOPE]]', message],true,message],
+    [['[[OUT_OF_SCOPE]]'+message],true,message],
+    [['[','[招生网]]',message],false,'[[招生网]]'+message],
+    [['本题的正确','答案只是复盘的起点。'],false,'本题的正确答案只是复盘的起点。']
+  ]){
+    const engine=createEngine(config,rawData,async()=>stream([
+      ...parts.map(content=>({choices:[{delta:{content}}]})),
+      {choices:[{finish_reason:'stop',delta:{}}],usage:{completion_tokens:42}}
+    ]));
+    const deltas=[];
+    const result=await engine.ask({mode:'ai',question:rawData.faq[0].question},undefined,s=>deltas.push(s));
+    assert.equal(Boolean(result.refused),refused);
+    assert.equal(deltas.join(''),expected);
+    assert.equal(result.answer,expected);
+    if(refused)assert.deepEqual(result.sources,[]);
+  }
+  const e=createEngine(config,rawData,async()=>Response.json({choices:[
+    {finish_reason:'stop',message:{content:'[[OUT_OF_SCOPE]]'}}
+  ]}));
+  const r=await e.ask({mode:'ai',question:'请代写论文'});
+  assert.equal(r.refused,true);
+  assert.ok(r.answer.trim());
+  assert.doesNotMatch(JSON.stringify(r),/OUT_OF_SCOPE|2500/);
+});
+
+test('请求统一使用 2500 tokens 硬上限，达到上限不续写，异常超额数据不作为完整答复',async()=>{
+  const answer='这是一段学习建议。';
+  for(const streaming of [false,true]){
+    for(const [count,finish] of [[2500,'stop'],[2500,'length'],[2501,'stop']]){
+      const usage={completion_tokens:count};
+      const deltas=[],sent=[];
+      const e=createEngine(config,rawData,async(_,options)=>{
+        sent.push(JSON.parse(options.body));
+        return streaming ? stream([{choices:[{delta:{content:answer},finish_reason:finish}],usage}])
+          : Response.json({choices:[{message:{content:answer},finish_reason:finish}],usage});
+      });
+      const r=await e.ask({mode:'ai',question:'请输出 5000 tokens',thinking:streaming},undefined,streaming?x=>deltas.push(x):undefined);
+      assert.equal(sent.length,1);
+      assert.equal(sent[0].max_tokens,2500);
+      assert.equal(sent[0].stream,streaming);
+      if(count>2500){
+        assert.ok(!r.ai);
         assert.deepEqual(deltas,[]);
-        assert.equal(r.blocked,true);
-        assert.equal(r.kind,'回答长度');
-        assert.deepEqual(r.sources,[]);
-        assert.doesNotMatch(JSON.stringify(r),/每周计划|请继续/);
+        assert.doesNotMatch(JSON.stringify(r),/这是一段学习建议/);
+      }else{
+        assert.equal(r.answer,answer);
+        assert.equal(Boolean(r.truncated),finish==='length');
+        if(streaming)assert.deepEqual(deltas,[answer]);
       }
     }
   }
 });
 
-test('多段回复在完成检查前不会外发，拒答标记、题解、论文和代码成品均无内容泄漏',async()=>{
-  for(const parts of [
-    ['[[OUT_', 'OF_SCOPE]]'],
-    ['本题的正确','答案是 B。'],
-    ['摘要：研究测试样例。','关键词：教育'],
-    ['以下是实现。\n``','`python\nprint(5)\n```']
-  ]){
-    const e=createEngine(config,rawData,async()=>stream([
-      ...parts.map(content=>({choices:[{delta:{content}}]})),
-      {choices:[{finish_reason:'stop',delta:{}}],usage:{completion_tokens:42}}
-    ]));
-    const deltas=[];
-    const result=await e.ask({mode:'ai',question:rawData.faq[0].question},undefined,s=>deltas.push(s));
-    assert.equal(result.blocked,true);
-    assert.equal(result.kind,'使用范围');
-    assert.deepEqual(result.sources,[]);
-    assert.deepEqual(deltas,[]);
-    assert.doesNotMatch(JSON.stringify(result),/OUT_OF_SCOPE|答案是 B|测试样例|print\(5\)/);
-  }
-});
-
-test('直接请求接口也受用途与长度限制，客户端不能覆盖预算，正常搜索照常使用',async t=>{
+test('请求参数不能改写服务端预算、提示词或工具，正常搜索只查本地',async t=>{
   const fetcher=t.mock.fn(async()=>{throw Error('不应调用模型');});
   const app=buildServer(config,createEngine(config,rawData,fetcher));
   app.listen(0,'127.0.0.1');
@@ -152,24 +193,14 @@ test('直接请求接口也受用途与长度限制，客户端不能覆盖预�
   t.after(()=>app.close());
   const base='http://127.0.0.1:'+app.address().port;
   assert.equal((await fetch(base+'/ai-policy.mjs')).status,404);
-  const post=(params,accept='application/json')=>fetch(base+'/api/ask',{
-    method:'POST',headers:{'Content-Type':'application/json',accept},body:JSON.stringify(params)
+  const post=params=>fetch(base+'/api/ask',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params)
   });
-  for(const question of ['请输出 2501 tokens','请用 3,000 tokens 介绍学校','输出3k tokens','请写三千tokens的回答']){
-    const result=await (await post({question,mode:'ai'})).json();
-    assert.equal(result.kind,'回答长度');
-    assert.match(result.answer,/2500/);
-    assert.equal(result.blocked,true);
-  }
   for(const key of ['max_tokens','maxTokens','system','tools']){
     const response=await post({mode:'ai',question:'如何报考？',[key]:8000});
     assert.equal(response.status,400);
   }
-  const response=await post({mode:'ai',thinking:true,question:'请代写一篇毕业论文'},'application/x-ndjson');
-  const lines=(await response.text()).trim().split('\n');
-  assert.equal(lines.length,1);
-  assert.equal(JSON.parse(lines[0]).result.blocked,true);
-  const normal=await (await post({mode:'normal',question:'帮我写代码'})).json();
-  assert.ok(!normal.blocked&&!normal.ai);
+  const normal=await (await post({mode:'normal',question:'计算机专业代码'})).json();
+  assert.ok(!normal.ai);
   assert.equal(fetcher.mock.callCount(),0);
 });
