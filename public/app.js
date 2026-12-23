@@ -6,6 +6,8 @@ const question = byId('question');
 const filters = byId('filters');
 const result = byId('result');
 const submitButton = byId('submit');
+const submitLabel = byId('submit-label');
+const isAI = () => form.elements.namedItem('mode').value === 'ai';
 const filterKeys = ['year', 'subject', 'track', 'group'];
 const currentYear = new Date().getFullYear();
 for (let y = currentYear + 1; y >= currentYear - 7; y--) {
@@ -16,6 +18,8 @@ let category = '';
 let demo = true;
 let ready = false;
 let requestId = 0;
+let aiAvailable = false;
+let activeRequest;
 
 function node(tag, text = '', css = '') {
   const el = document.createElement(tag);
@@ -54,6 +58,7 @@ function linkList(list) {
 function renderAnswer(data) {
   const body = node('div', '', 'reply');
   const answer = node('p', data.answer, 'text');
+  const insight = data.ai === true && typeof data.insight === 'string' ? data.insight.trim() : '';
   const sources = validLinks(data.sources);
   const candidates = validLinks(data.candidates);
   const copy = node('button', '复制答复与来源', 'copy');
@@ -62,13 +67,19 @@ function renderAnswer(data) {
   if (!sources.length) copy.textContent = '复制答复';
   const original = copy.textContent;
   body.append(answer);
+  if (insight) {
+    const explanation = node('section', '', 'insight');
+    explanation.append(node('h3', 'AI 解读'), node('p', insight, 'text'));
+    body.append(explanation);
+  }
   if (sources.length) body.append(node('h3', '参考来源与查询入口'), linkList(sources));
   if (candidates.length) body.append(node('h3', '联网检索线索，待核对', 'pending'), linkList(candidates));
   // 未经核实的搜索线索不随答复复制，保留演示和 AI 标识。
   const text = [
     demo ? '【内部演示·内容待复核】' : '',
-    data.ai ? '【AI 生成，请核对原文】' : '',
+    data.ai === true && !insight ? '【AI 生成，请核对原文】' : '',
     data.answer,
+    insight ? '【AI 解读，请核对原文】\n' + insight : '',
     ...sources.map(s => (s.title || '查询入口') + ' ' + s.url)
   ].filter(Boolean).join('\n');
   let timer;
@@ -116,7 +127,7 @@ function renderQuestions() {
   const container = byId('questions');
   container.replaceChildren();
   if (!list.length) {
-    const msg = !items.length ? '暂无可展示的常见问题。' : '没有匹配的常见问题，可点击上方“查询”或查看查询入口。';
+    const msg = !items.length ? '暂无可展示的常见问题。' : '没有匹配的常见问题，可在上方提交问题或查看查询入口。';
     container.append(node('p', msg, 'empty'));
   }
   for (const item of list) {
@@ -160,20 +171,58 @@ function updateFilters() {
   byId('summary').textContent = describe(values);
 }
 
-function clearAnswer() {
-  requestId++;
-  result.hidden = true;
-  if (!ready) return;
-  byId('notice').textContent = '';
-  submitButton.disabled = false;
-  submitButton.textContent = '查询';
+function setBusy(busy) {
+  submitButton.disabled = busy || !ready;
+  submitLabel.textContent = busy ? (isAI() ? '整理中' : '检索中') : (isAI() ? 'AI 搜索' : '搜索');
+  form.setAttribute('aria-busy', String(busy));
 }
 
+function updateMode() {
+  form.dataset.mode = isAI() ? 'ai' : 'normal';
+  byId('service').textContent = !isAI() ? '在本地招生资料中检索'
+    : !ready ? '正在检查 AI 服务…'
+    : aiAvailable ? 'DeepSeek 根据招生资料整理答复，请核对来源'
+    : 'AI 服务未启用，当前仅返回本地检索结果';
+  question.placeholder = isAI() ? '强基计划适合谁？' : '2025 年浙大甘肃投档线';
+  setBusy(false);
+}
+
+function clearAnswer() {
+  requestId++;
+  activeRequest?.abort();
+  activeRequest = undefined;
+  result.hidden = true;
+  byId('result-question').textContent = '';
+  byId('answer').replaceChildren();
+  byId('reason').textContent = '';
+  if (!ready) return;
+  byId('notice').textContent = '';
+  setBusy(false);
+}
+
+for (const radio of form.elements.namedItem('mode')) {
+  radio.addEventListener('change', () => {
+    clearAnswer();
+    updateMode();
+  });
+}
 byId('close').addEventListener('click', () => {
   clearAnswer();
   question.focus();
 });
 byId('reset').addEventListener('click', () => {
+  // id="reset" 会覆盖表单的同名方法。
+  HTMLFormElement.prototype.reset.call(form);
+  category = '';
+  question.setCustomValidity('');
+  filters.open = false;
+  clearAnswer();
+  updateMode();
+  updateFilters();
+  renderCategory();
+  question.focus();
+});
+byId('clear-filters').addEventListener('click', () => {
   for (const key of filterKeys) form.elements.namedItem(key).value = '';
   updateFilters();
   clearAnswer();
@@ -194,7 +243,9 @@ question.addEventListener('input', () => {
 });
 
 async function request(url, options = {}) {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(45000) });
+  const timeout = AbortSignal.timeout(45000);
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+  const response = await fetch(url, { ...options, signal });
   if (!response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('服务暂不可用，请稍后再试。');
   }
@@ -210,26 +261,31 @@ function showError(err) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (!ready || activeRequest) return;
   if (!question.value.trim()) {
     question.setCustomValidity('请先输入问题。');
     question.reportValidity();
     return;
   }
   const id = ++requestId;
+  activeRequest = new AbortController();
   result.hidden = true;
-  submitButton.disabled = true;
-  submitButton.textContent = '查询中';
-  byId('notice').textContent = '正在检索，请稍候…';
+  setBusy(true);
+  byId('notice').textContent = isAI() && aiAvailable ? '正在检索资料并整理答复…' : '正在检索本地资料…';
   const params = Object.fromEntries(new FormData(form));
   params.question = params.question.trim();
   try {
     const data = await request('/api/ask', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params),
+      signal: activeRequest.signal
     });
     if (requestId !== id) return;
     byId('notice').textContent = '';
     byId('kind').textContent = data.kind;
-    byId('ai').hidden = !data.ai;
+    byId('ai').hidden = data.ai !== true;
+    byId('ai').textContent = data.insight ? '含 AI 解读，请核对原文' : 'AI 生成，请核对原文';
+    byId('reason').hidden = !data.notice;
+    byId('reason').textContent = data.notice || '';
     byId('result-question').textContent = params.question;
     byId('conditions').textContent = describe(params);
     byId('answer').replaceChildren(renderAnswer(data));
@@ -240,8 +296,8 @@ form.addEventListener('submit', async event => {
     if (requestId === id) showError(err);
   } finally {
     if (requestId === id) {
-      submitButton.disabled = false;
-      submitButton.textContent = '查询';
+      activeRequest = undefined;
+      setBusy(false);
     }
   }
 });
@@ -265,12 +321,11 @@ async function init() {
     items = data.items;
     byId('links').append(linkList(validLinks(data.links)));
     if (data.footer) setupFooter(data.footer);
-    const service = [data.ai && 'AI 辅助', data.search && '联网检索'].filter(Boolean);
-    if (service.length) byId('service').textContent = '本页已启用' + service.join('与') + '。';
+    aiAvailable = data.ai === true;
     setupCategories();
     byId('notice').textContent = '';
     ready = true;
-    submitButton.disabled = false;
+    updateMode();
   } catch (err) {
     showError(err);
   }

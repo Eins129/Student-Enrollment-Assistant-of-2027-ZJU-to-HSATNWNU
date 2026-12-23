@@ -1,5 +1,6 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
+import {parseEnv} from 'node:util';
 import {createEngine} from './engine.mjs';
 
 const files=new Map([
@@ -10,7 +11,8 @@ const files=new Map([
 
 function validBody(b){
   return b && typeof b.question==='string' && b.question.trim().length>0 && b.question.length<=200 &&
-    Object.keys(b).every(k=>['question','year','subject','track','group'].includes(k)&&typeof b[k]==='string') &&
+    Object.keys(b).every(k=>['question','year','subject','track','group','mode'].includes(k)&&typeof b[k]==='string') &&
+    (b.mode===undefined || ['normal','ai'].includes(b.mode)) &&
     (!b.year||/^20\d{2}$/.test(b.year)) && (!b.subject||['物理','历史'].includes(b.subject)) &&
     (!b.track||['普通类','高校专项','国家专项'].includes(b.track)) && (!b.group||/^\d{1,5}$/.test(b.group));
 }
@@ -61,16 +63,31 @@ export function buildServer(env=process.env,engine=createEngine(env)){
       let body;
       try{ body=JSON.parse(Buffer.concat(parts).toString('utf8')); }
       catch{return error(400,'请求格式有误。');}
-      if(!validBody(body))return error(400,'请填写 1 至 200 字的问题，检查年份、科目、计划类型与专业组编号。');
-      return json(200,await engine.ask(body));
+      if(!validBody(body))return error(400,'请填写 1 至 200 字的问题，并检查搜索模式与筛选条件。');
+      const controller=new AbortController();
+      res.once('close',()=>{ if(!res.writableFinished) controller.abort(); });
+      const data=await engine.ask(body,controller.signal);
+      if(!res.destroyed) return json(200,data);
     }catch{return error(500,'服务暂不可用，请直接查询省考试院或学校本科招生网。');}
   });
   app.requestTimeout=15000;
   app.headersTimeout=10000;
   return app;
 }
+// 只为本机启动读取这三个选项，不能由 .env 改写监听地址或发布模式。
+function startupEnv(){
+  const env={...process.env};
+  if(env.SITE_MODE==='public') return env;
+  try {
+    const local=parseEnv(readFileSync(new URL('./.env',import.meta.url),'utf8'));
+    for(const name of ['ENABLE_AI','ENABLE_SEARCH','DEEPSEEK_API_KEY']) env[name]??=local[name];
+  } catch(error) {
+    if(error.code!=='ENOENT') throw error;
+  }
+  return env;
+}
 if(import.meta.main){
   const port=Number(process.env.PORT||3000);
   const host=process.env.SITE_MODE==='public'?(process.env.HOST||'127.0.0.1'):'127.0.0.1';
-  buildServer().listen(port,host,()=>console.log('服务已启动 http://'+host+':'+port));
+  buildServer(startupEnv()).listen(port,host,()=>console.log('服务已启动 http://'+host+':'+port));
 }

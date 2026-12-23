@@ -99,66 +99,55 @@ node server.mjs
 
 院校代码和组号用字符串保留前导零。`subject` 填“物理”或“历史”，`track` 填“普通类”“国家专项”或“高校专项”。当前例程只支持浙江大学在甘肃同一年度、科目、计划类型及组号下的唯一常规记录。出现多院校代码、批次、再选科目、征集轮次或同组多专业时，先给网页、索引键和筛选条件扩充相应字段，再录数据。组级录取分也不能当作每个专业的录取分。
 
-## 四　问答接口和 DeepSeek 联网
+## 四　正常搜索和 AI 搜索
 
-### 网页请求经过哪些步骤
+### 如何预览
 
-`public/index.html`、`style.css`、`app.js` 提供页面。`server.mjs` 收取同源请求，`engine.mjs` 负责问答。所有资料在启动时读入内存。小规模原型用关键词和条件查表即可，无需 GPU 或单独的向量数据库。
+运行 `node server.mjs`，或在 VS Code 命令面板中选择「任务: 运行任务」，再选「启动招生问答预览」。在浏览器打开 [本地问答页](http://127.0.0.1:3000)。配置和资料在启动时读取，修改后请重启服务。
 
-| 路径 | 功能 |
-| --- | --- |
-| `GET /api/health` | 服务存活检查，正常得到 `{"ok":true}` |
-| `GET /api/faq` | 获取可见 FAQ、常用官网入口、模式及功能开关 |
-| `POST /api/ask` | JSON 提问。返回 `kind`、`answer`、`sources`，可附 `candidates` 和 `ai` |
+- **正常搜索**默认选中。只使用本地资料，输入“2025 年浙大甘肃投档线”即可查看本地表格中的分数与来源。
+- **AI 搜索**保留已输入的问题和筛选条件。切换后需再次点击搜索。试问“每月生活费怎么估算？”，查看 DeepSeek 整理的答复。查询已收录的分数或政策时，原始答复保持不变，另列 AI 解读。使用前请核对原文。
+- **重置**会取消当前请求，清空问题、答复、分类和筛选条件，恢复正常搜索。已经发往外部服务的请求仍可能计费。
 
-另开 PowerShell 测试 API。网页请求同一地址，家长不需要注册 DeepSeek。
+### 在新电脑启用 DeepSeek
 
-```powershell
-$body = @{question='2025年浙大在甘肃投档线是多少？'} | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/ask' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | ConvertTo-Json -Depth 5
-```
-
-问题最长 200 字。额外字段 `year`、`subject`、`track`、`group` 都是可选字符串，如 `{"question":"投档线","year":"2026","subject":"物理","track":"国家专项","group":"001"}`。此处组号仅展示输入格式，不表示实际招生计划。
-
-推荐回答顺序如下。
-
-1. 识别敏感信息、心理危机、个人录取结果等，固定提示并转到适当渠道，避免调用模型。
-2. 确认年份、计划类型、首选科目和专业组。文字与选择矛盾时追问。明确的数量请求只允许来自结构化记录。
-3. 命中标准问题直接返回。政策查指定年度的文件。生活或学习经验可在组内调用模型改写。
-4. 未命中时，给出**缺少什么、去哪里、点哪一栏、何时可查、仍缺资料联系谁**。若允许联网，可补充候选链接供组员核验。
-
-可直接使用的缺失答复示例为“暂未核实该年度浙江大学在甘肃这一专业组的投档线。录取期间请从甘肃省教育考试院官网进入综合管理平台，选择考生入口，打开投档线查询。查未填报的专业组时，请备好院校代码和专业组代码。若入口已关闭，请查看当年查询公告或联系招生办。”
-
-### 打开本机联网测试
-
-1. 在[DeepSeek 开放平台](https://platform.deepseek.com/)创建独立项目密钥，确认余额和预算。仅使用获准交给服务商处理的非敏感公开材料。无须把密钥发给组员或写入网页。
-2. 停止原进程，复制一份本地环境配置。在同一个目录执行下列命令。已有 `.env` 时直接编辑，避免覆盖。
+本机演示可使用 [DeepSeek 开放平台](https://platform.deepseek.com/) 的密钥。已配置的电脑无需重复操作。在项目根目录运行以下命令。
 
 ```powershell
 if (!(Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 notepad .env
 ```
 
-3. 删除对应配置行开头的注释符，填入真实密钥后保存，勿保留尖括号。公开版配置项本机演示时留空。
+在 `.env` 中设置以下三个选项。仅把密钥值填在最后一个等号后面。不要将密钥放进前端代码、`.env.example`、截图、聊天或 Git。
 
 ```dotenv
-ENABLE_SEARCH=1
 ENABLE_AI=1
-DEEPSEEK_API_KEY=<仅在自己的电脑填写>
+ENABLE_SEARCH=1
+DEEPSEEK_API_KEY=
 ```
 
-4. 运行 `node --env-file=.env server.mjs` 并刷新。先输入“浙大转专业要看什么通知”，看是否有独立标注的候选链接。再输入“生活费一个月怎么安排”，测试低风险改写。没有模型标识时可能是网络、余额、限额、内容过滤或返回格式导致回退，不能把固定答复当成调用成功。可在平台用量页交叉核对。
-5. 停止后用 `node server.mjs` 按默认离线模式重启，或显式将两个开关设为 `0`。若系统环境中还配置了同名变量，应先核对它们，Node 已有环境变量优先。
+重新运行 `node server.mjs`。本机启动自动读取项目根目录的 `.env`，已有进程环境变量优先。`ENABLE_SEARCH=0` 只关闭官网检索，`ENABLE_AI=0` 关闭两种外部调用。未配置密钥时，正常搜索仍然可用。公开模式和 Docker 公开服务继续禁用外部调用。
 
-[独立 Search 和 Fetch](https://api-docs.deepseek.com/zh-cn/guides/search/) 与[模型调用](https://api-docs.deepseek.com/zh-cn/)共用服务端 Bearer 鉴权。这里选了后端控制检索范围的方式。模型也支持[自主联网工具](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)，招生数字查询不建议让模型自主决定采用哪个页面。
+### 接口约定
 
-| 接口 | 怎么用 | 样例状态 |
-| --- | --- | --- |
-| `POST https://api.deepseek.com/v1/tools/search` | 按主题词与年份构造检索式，`query` 中添加 `site:zdzsc.zju.edu.cn OR site:www.ganseea.cn`，再按精确域名过滤结果 | 已写入。只显示待核对标题与链接，结果为空继续给固定入口 |
-| `POST https://api.deepseek.com/v1/tools/fetch` | 取候选页正文，核对文件名、年度、适用范围和页内依据。图片表格需单独识别复核 | 后续扩展，当前由组员打开原文复核 |
-| `POST https://api.deepseek.com/chat/completions` | `deepseek-flash`，关闭思考，设置 `safety_check.level=high`、`response_format.type=json_object`，模型仅收到标准问法和选中的固定片段 | 已写入。仅限本地演示的部分经验类问法，原始家长问题不传给模型 |
+| 路径 | 功能 |
+| --- | --- |
+| `GET /api/health` | 存活检查，返回 `{"ok":true}` |
+| `GET /api/faq` | 返回可见问答和官网入口。`mode` 表示部署环境，`ai` 和 `search` 表示本机功能配置，不代表上游服务一定可用 |
+| `POST /api/ask` | `mode` 可选 `normal` 或 `ai`，省略时按 `normal` 处理。问题为 1 到 200 字，可选筛选字段有 `year`、`subject`、`track`、`group`，均为字符串 |
 
-当前 `engine.mjs` 设每进程每天最多尝试调用 100 次，重启会重置，不能替代服务商侧预算控制。单次外部请求超时设为 10 秒。按[当前计费页](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)示例，独立文字 Search 和 Fetch 分别为每千次成功请求 5 元。若有 1000 次搜索和 1000 次模型改写，每次模型按高峰未命中缓存输入 2000 tokens、输出 300 tokens，合计约 5 + 4 + 2.4 = 11.4 元。独立 Fetch 另计。这里只估算接口费用，不含服务器和域名，实际以用量账单为准。
+在另一个 PowerShell 窗口测试 AI 搜索。
+
+```powershell
+$body = @{mode='ai';question='每月生活费怎么估算？'} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/ask' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | ConvertTo-Json -Depth 5
+```
+
+答复始终含 `kind`、`answer`、`sources`。仅当模型返回内容通过格式和基本内容检查时才有 `ai: true`。生活、学习等可改写条目在 `answer` 显示拟答，固定资料的补充解读在 `insight` 显示。接口失败时保留本地结果，并通过 `notice` 提示。隐私、紧急求助、个人录取结果和冲突条件等情形直接给本地提示。请勿输入真实个人信息。
+
+后端调用 [DeepSeek 对话接口](https://api-docs.deepseek.com/zh-cn/) 的 `deepseek-flash` 模型，只发送匹配的标准问法和整理好的资料。部分问题还会通过 [Search 接口](https://api-docs.deepseek.com/zh-cn/guides/search/) 检索官网，使用固定主题词和招生年份。两个接口都不发送用户的原始自由输入。官网候选链接 `candidates` 独立显示，仅供人工核验，不作为模型上下文，也不随答复复制。
+
+单次外部请求超时为 18 秒。每个服务进程每天最多尝试调用 100 次，模型和官网检索分别计数，重启后计数重置。请在服务商侧设置预算并核对[当前计费标准](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
 
 ### 档案增多后的扩展方法
 
@@ -283,4 +272,4 @@ curl -fsS https://ask.example.com/api/health
 
 招生季每天巡查考试院和招生网，非高峰可每周核对。收集未命中的**主题和次数**，避免记录家长原话。发布新年度资料时复制新条目、复核旧版到期日、关闭失效答案。下一届交接主办方账号、域名和服务器续费日期、密钥轮换方法、审核清单、最近可回滚版本和维护联系人。
 
-**验证范围**　当前样例已验证本机查询、浏览器展示、离线回退和模拟接口测试。没有采购云资源、提交备案、推送仓库或上线。真实 DeepSeek 账单和响应、Actions 云端执行、Docker 镜像构建、HTTPS 签发及手机端兼容性需分别在获准环境验证。
+**验证范围**　本机测试覆盖双模式查询、浏览器展示、模型与检索接口、错误回退。测试套件使用模拟服务，无需真实密钥。公开部署、域名和生产环境仍需单独验证。

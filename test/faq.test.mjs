@@ -90,33 +90,135 @@ test('公开版拒绝缺乏有效审批的发布，且不注入密钥',async()=>
   assert.doesNotMatch(JSON.stringify(e.meta()),/test-only|test-fixture/);
   assert.doesNotMatch((await e.ask({question:'2025年甘肃浙大投档线'})).answer,/656/);
 });
-test('联网只交出固定关键词，线索不作为答复证据，剔除仿冒链接',async()=>{
-  let sent='';
+const living=sample.faq.find(f=>f.id==='L01');
+const rewritten='先算餐费，再列交通和日用品。';
+function completion(answer=rewritten,id='L01'){
+  const content=JSON.stringify({id,answer});
+  return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content}}]})};
+}
+test('有密钥时，缺省和正常搜索都只查本地资料',async()=>{
+  let calls=0;
+  const e=createEngine(on,sample,async()=>{calls++;return completion()});
+  assert.equal(e.meta().ai,true);
+  assert.doesNotMatch(JSON.stringify(e.meta()),/test-only/);
+  for(const params of [{},{mode:'normal'}]){
+    for(const question of [living.question,'每月生活费','转专业细则','2025年浙大在甘肃的录取分数线']){
+      const result=await e.ask({question,...params});
+      assert.equal(result.answer,(await ask({question})).answer);
+      assert(!result.ai&&!result.candidates);
+    }
+  }
+  assert.equal(calls,0);
+});
+test('AI 搜索先处理隐私、危机和条件冲突，不向外部服务发送请求',async()=>{
+  let calls=0;
+  const e=createEngine(on,sample,async()=>{calls++;return completion()});
+  for(const [question,expected] of [
+    ['我的身份证和生活费信息',/请删除/],
+    ['孩子说不想活了，想转专业',/紧急救援/],
+    ['2025和2024年甘肃浙大投档线',/每次查询一个/]
+  ]){
+    const result=await e.ask({question,mode:'ai'});
+    assert.match(result.answer,expected);assert(!result.ai);
+  }
+  assert.equal(calls,0);
+});
+test('AI 联网只交出固定关键词，线索不作为答复证据，剔除仿冒链接',async()=>{
+  const sent=[];
   const e=createEngine(on,sample,async(url,options)=>{
-    sent=url+' '+options.body;
+    sent.push(url+' '+options.body);
+    if(url.endsWith('/chat/completions'))return completion('请查目标学院细则。','P04');
     return {ok:true,json:async()=>({results:[
       {title:'待核候选',url:'https://www.ganseea.cn/example'},
       {title:'不应保留',url:'https://www.ganseea.cn.invalid/'},
       {title:'不应保留',url:'https://www.ganseea.cn@invalid.example/'}
     ]})};
   });
-  const r=await e.ask({question:'某某同学想问关于转专业的细则'});
-  assert.equal(r.candidates.length,1);assert.doesNotMatch(r.answer,/待核候选/);
-  assert.match(sent,/v1\/tools\/search/);assert.doesNotMatch(sent,/某某同学/);
+  const r=await e.ask({question:'某某同学想问关于转专业的细则',mode:'ai'});
+  assert.deepEqual(r.candidates,[{title:'待核候选',url:'https://www.ganseea.cn/example'}]);
+  assert.doesNotMatch(JSON.stringify([r.answer,r.sources]),/待核候选/);
+  assert.match(sent.join(' '),/v1\/tools\/search/);assert.doesNotMatch(sent.join(' '),/某某同学/);
 });
-test('模型仅在组内改写选中的经验条目，失败回原文',async()=>{
-  let body='';
+test('AI 搜索支持标准问法和关键词，不传递姓名或向前端泄露密钥',async()=>{
+  const sent=[];
   const e=createEngine(on,sample,async(url,options)=>{
-    body=options.body;
-    return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({id:'L01',answer:'先算餐费，再列交通和日用品。'})}}]})};
+    sent.push({url,options});
+    return completion();
   });
-  const r=await e.ask({question:'小明说生活费怎么计算'});
-  assert(r.ai);assert.doesNotMatch(body,/小明/);assert.match(body,/L01/);
-  const down=createEngine(on,sample,async()=>{throw Error('模拟网络故障')});
-  const fallback=await down.ask({question:'每月生活费'});assert(!fallback.ai);assert.match(fallback.answer,/日用品/);
+  for(const question of ['小明说生活费怎么计算',living.question]){
+    const r=await e.ask({question,mode:'ai'});
+    assert.equal(r.ai,true);assert.equal(r.answer,rewritten);
+    assert.deepEqual(r.sources,(await ask({question})).sources);
+    assert.doesNotMatch(JSON.stringify(r),/test-only/);
+  }
+  assert.equal(sent.length,2);
+  for(const {url,options} of sent){
+    assert.equal(url,'https://api.deepseek.com/chat/completions');
+    assert.equal(new Headers(options.headers).get('Authorization'),'Bearer test-only');
+    assert.match(options.body,/L01/);assert.doesNotMatch(options.body,/小明|test-only/);
+  }
+});
+test('AI 未配置、请求失败或返回内容不合规时提示回退，不暴露上游错误',async()=>{
+  const offline=createEngine({},sample);
+  assert(!offline.meta().ai);
+  const cases=[
+    offline,
+    createEngine(on,sample,async()=>{throw Error('模拟网络故障 test-only')}),
+    createEngine(on,sample,async()=>({ok:false,status:401,statusText:'test-only'})),
+    createEngine(on,sample,async()=>completion('请访问 https://example.org')),
+    createEngine(on,sample,async()=>completion('不相关的答案','H02'))
+  ];
+  for(const engine of cases){
+    const r=await engine.ask({mode:'ai',question:living.question});
+    assert(!r.ai);assert.equal(r.answer,living.answer);
+    assert.ok(r.notice?.trim());assert.doesNotMatch(JSON.stringify(r),/模拟网络故障|test-only/);
+  }
+});
+test('分数、政策保留原文和来源，AI 只在独立字段补充解读',async()=>{
+  for(const [question,id] of [['2025 年浙大甘肃投档线','S01'],['2026年强基能不能转专业','P02']]){
+    const original=await ask({question});
+    const e=createEngine(on,sample,async()=>completion('请核对原表的适用范围。',id));
+    const r=await e.ask({question,mode:'ai'});
+    assert.equal(r.ai,true);
+    assert.equal(r.insight,'请核对原表的适用范围。');
+    assert.equal(r.answer,original.answer);
+    assert.deepEqual(r.sources,original.sources);
+    assert(!r.context&&!r.web);
+    const unsafe=createEngine(on,sample,async()=>completion('保证录取，最低分 999 分。',id));
+    const fallback=await unsafe.ask({question,mode:'ai'});
+    assert.equal(fallback.answer,original.answer);
+    assert(fallback.notice&&!fallback.insight&&!fallback.ai);
+  }
+});
+test('取消正在处理的 AI 问题会中止模型和官网请求',async()=>{
+  const controller=new AbortController();
+  const signals=[];
+  const e=createEngine(on,sample,async(_url,{signal})=>{
+    signals.push(signal);
+    return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+  });
+  const result=e.ask({question:'浙大转专业通知',mode:'ai'},controller.signal);
+  controller.abort();
+  assert.equal(signals.length,2);
+  assert(signals.every(signal=>signal.aborted));
+  assert(!(await result).ai);
+});
+test('同一引擎并发处理两种模式时，答复与模型调用彼此隔离',async()=>{
+  let calls=0;
+  const e=createEngine(on,sample,async()=>{calls++;return completion()});
+  const [ai,normal,defaultMode]=await Promise.all([
+    e.ask({question:living.question,mode:'ai'}),
+    e.ask({question:living.question,mode:'normal'}),
+    e.ask({question:living.question})
+  ]);
+  assert.equal(calls,1);assert.equal(ai.answer,rewritten);assert.equal(ai.ai,true);
+  for(const result of [normal,defaultMode]){
+    assert.equal(result.answer,living.answer);assert(!result.ai);
+  }
 });
 test('真实本地 HTTP 请求和错误处理',async t=>{
-  const server=buildServer({},createEngine({},sample));
+  let calls=0;
+  const server=buildServer(on,createEngine(on,sample,async()=>{calls++;return completion()}));
   server.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(()=>server.close());
   const base='http://127.0.0.1:'+server.address().port;
@@ -127,4 +229,12 @@ test('真实本地 HTTP 请求和错误处理',async t=>{
   assert.equal((await post({question:'a'.repeat(201)})).status,400);
   assert.equal((await post({question:'示例',group:'abc'})).status,400);
   assert.equal((await post({question:'试',url:'https://example.org/'})).status,400);
+  for(const mode of ['',null,1,'other','AI']){
+    assert.equal((await post({question:living.question,mode})).status,400);
+  }
+  assert.equal((await (await post({question:living.question,mode:'normal'})).json()).answer,living.answer);
+  assert.equal(calls,0);
+  const result=await (await post({question:living.question,mode:'ai'})).json();
+  assert.equal(result.ai,true);assert.equal(result.answer,rewritten);assert.equal(calls,1);
+  assert.doesNotMatch(JSON.stringify(result),/test-only/);
 });

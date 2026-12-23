@@ -19,43 +19,78 @@
       </svg>
       甘肃招生问答
     </div>
-    <div class="demo" id="demo" hidden>内部演示·内容待复核</div>
-    <a href="#sources" class="jump">查询入口 ↓</a>
+    <div class="demo" id="demo" hidden>内部演示 · 内容待复核</div>
+    <a href="#sources" class="jump">查询入口 <span aria-hidden="true">↓</span></a>
   </header>
   <main class="wrap">
     <section class="mast" aria-labelledby="title">
       <svg class="mountains" width="640" height="178" viewBox="0 0 640 178" aria-hidden="true">
-        <circle cx="452" cy="71" r="36" fill="#e8c88d"/>
-        <path d="m0 174 118-18 42-21 48-10 44-17 63-8 29 5 67-26 40 11 42-10 61-45 34 11 40-16 12 9v139H0" fill="#dfe6eb"/>
-        <path d="m5 178 187-23 72-29 48 2 56-19 32 2 51-21-16 13 18 8 50-19 47-2 45-25 45-5v118" fill="#c4d3dc"/>
-        <path d="m178 178 132-35 67-5 16-9 40-4 52-14 34 4 76-15 45 1v77" fill="#9db6cb"/>
-        <g fill="none" stroke="#6a91b0" stroke-width="1.2">
-          <path d="m360 142 78-12 20-4 20-9 47 6 82-13 33-2"/>
-          <path d="m391 149 45-10 23-8 19-7 55 8 65-13 42-4"/>
-          <path d="m416 154 42-15 22-8 57 12 58-12 45-9"/>
+        <circle cx="454" cy="67" r="38" fill="#efb35c"/>
+        <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M375 53h66m8 0h14M479 37h40m-31 7h55M220 83h62"/>
+        </g>
+        <path d="M88 178 244 94l41 3 38-22 45 12 39-29 51 20 35-14 70-37 41 16 36-16v151Z" fill="#c3d9e4"/>
+        <path d="M150 178 257 99l29-9 37 11 59-12 33 5 66-36 14 1 48 18 36-19 31-7 30-17v144Z" fill="#98bbd1"/>
+        <path d="m481 58 14 1 48 18-29-3-19-9-11 5-14-2-19 7Zm-195 32 37 11-28-3-8-3-18 5Z" fill="#e6f0f4"/>
+        <path d="M81 178 240 130l56-22 34 2 49-23 21-3 47 20 47-13 49-3 43-21 32-4 22-12v127Z" fill="#7099b8"/>
+        <path d="M275 178 413 122l33-6 53-17 42-3 36-13 23 1 40-13v107Z" fill="#477799"/>
+        <g fill="none" stroke="#335975" stroke-width="1.8" stroke-linecap="round">
+          <path d="M310 49q6-1 10 4 2-6 9-8m12-8q4 0 7 3 2-5 7-6m3 25q4 0 7 3 1-4 6-6"/>
         </g>
       </svg>
       <h1 id="title">想了解哪些报考信息？</h1>
-      <p class="subtitle">输入问题，或从下方的常见问题中选择。</p>
+      <p class="subtitle">查阅浙江大学在甘肃的招生资料</p>
       <form id="ask" autocomplete="off">
+        <div class="toolbar">
+          <div class="modes" role="radiogroup" aria-label="搜索模式">
+            <label>
+              <input type="radio" name="mode" value="normal" checked>
+              <span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" stroke-linecap="round"/>
+                </svg>
+                正常搜索
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="ai">
+              <span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3Z" fill="currentColor"/>
+                  <path d="M19 1v8m-4-4h8"/>
+                </svg>
+                AI 搜索
+              </span>
+            </label>
+          </div>
+          <p id="service" aria-live="polite">在本地招生资料中检索</p>
+          <button class="link-btn" id="reset" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7"/>
+            </svg>
+            重置
+          </button>
+        </div>
         <div class="searchbox">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-          </svg>
-          <input aria-label="你的问题" id="question" name="question" type="search" required maxlength="200" placeholder="例如，往年投档线在哪里查？" aria-describedby="privacy" enterkeyhint="search">
-          <button id="submit" type="submit" disabled>查询</button>
+          <input aria-label="你的问题" id="question" name="question" type="search" required maxlength="200" placeholder="2025 年浙大甘肃投档线" aria-describedby="privacy service" enterkeyhint="search">
+          <button id="submit" type="submit" disabled>
+            <span id="submit-label">搜索</span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+          </button>
         </div>
         <details id="filters">
-          <summary>查询分数或计划时可补充条件<span id="summary"></span></summary>
+          <summary>分数与计划筛选<span id="summary"></span></summary>
           <div class="fields">
             <label>招生年份<select name="year" id="year"><option value="">未指定</option></select></label>
             <label>首选科目<select name="subject"><option value="">未指定</option><option>物理</option><option>历史</option></select></label>
             <label>计划类型<select name="track"><option value="">未指定</option><option>普通类</option><option>国家专项</option><option>高校专项</option></select></label>
-            <label>专业组编号<input name="group" type="text" inputmode="numeric" pattern="[0-9]+" title="请填写数字，保留开头的零" placeholder="只填数字"></label>
-            <button type="button" id="reset" class="link-btn">清空条件</button>
+            <label>专业组编号<input name="group" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{1,5}" title="请填写一至五位数字，保留开头的零" placeholder="只填数字"></label>
+            <button type="button" id="clear-filters" class="link-btn">清空条件</button>
           </div>
         </details>
-        <p id="privacy">请勿输入姓名、电话、证件号、考生号、病史等个人信息。<span id="service"></span></p>
+        <p id="privacy">请勿输入姓名、电话、考生号等个人信息。</p>
       </form>
     </section>
 
@@ -65,6 +100,7 @@
       <div class="meta"><span id="kind"></span><strong id="ai" hidden>AI 生成，请核对原文</strong></div>
       <h2 id="result-question"></h2>
       <p id="conditions"></p>
+      <p id="reason" hidden></p>
       <div id="answer"></div>
     </section>
 

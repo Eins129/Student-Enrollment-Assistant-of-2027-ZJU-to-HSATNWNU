@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+API key.txt
 *.pem
 *.key
 *.p12
