@@ -1,6 +1,7 @@
 **
 !server.mjs
 !engine.mjs
+!deepseek.mjs
 !data/
 data/*
 !data/*.json
@@ -8,4 +9,5 @@ data/*
 public/*
 !public/index.html
 !public/app.js
+!public/match.mjs
 !public/style.css

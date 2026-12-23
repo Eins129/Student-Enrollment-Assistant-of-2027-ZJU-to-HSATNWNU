@@ -26,7 +26,7 @@ node server.mjs
 | 2027 年甘肃物理类国家专项投档线？ | 提醒补专业组。填完仍缺记录时，给出官方入口 |
 | 2026 年浙大强基能转专业吗？ | 返回当年简章的规定，附原文链接 |
 | 我们学校年级前十能稳上吗？ | 解释年级名次的局限，避免承诺 |
-| 每月生活费如何估算？ | 说明怎样分项计算。启用模型后可以用这个问法测试拟答 |
+| 每月生活费如何估算？ | 说明怎样分项计算。也可以问“平时一个月得花多少钱” |
 | 孩子说最近压力大怎么办？ | 提供固定的支持性建议和求助方向，不做诊断 |
 
 当前包有 25 条问答草稿、3 份甘肃历史投档汇总、1 条年度政策示例。具体专业组数据表留空。状态均未由招生组批准。资料中“额外的焚绝分享”含义待原作者确认，本版未编写该条答案。
@@ -35,7 +35,7 @@ node server.mjs
 
 可以把下面这段作为组内立项说明。
 
-> 拟建设甘肃招生咨询问答页，供回访人员检索，也可在审核后提供给家长。第一版只呈现经复核的公开资料、查询路径与咨询渠道。组内另测 DeepSeek 辅助拟答和官方资料检索。请确定主办单位、网站名称和域名、是否可使用校外服务器及 GitHub、内容终审人、纠错联系人和后续维护人。
+> 拟建设甘肃招生咨询问答页，供回访人员检索，也可在审核后提供给家长。第一版只呈现经复核的公开资料、查询路径与咨询渠道。组内另测 DeepSeek 多轮问答和联网检索。请确定主办单位、网站名称和域名、是否可使用校外服务器及 GitHub、内容终审人、纠错联系人和后续维护人。
 
 | 场景 | 实施方式 | 上线条件 |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ node server.mjs
 用 VS Code 打开项目目录，按下面的顺序维护 JSON。所有资料都是 UTF-8。注意保留英文双引号与逗号，末项后不加逗号。
 
 1. `data/sources.json` 是来源字典。新增唯一来源编号，如 `gsPlan2027`，值为含 `title` 和 `url` 的对象。网页只展示你维护的链接。加入前核验主办机构、正文、适用年度和公开权限。
-2. `data/faq.json` 每条一个意图。复制相似条目，换唯一 `id`，写一个标准问法、三至五个家长常用短语、一段可照读的答复、来源编号数组 `refs`。`fixed` 表示固定答复，`manual` 表示人工协助，`draftable` 仅限非政策经验拟答。需要特殊处理的规则还要更新 `engine.mjs` 和测试。
+2. `data/faq.json` 每条一个意图。复制相似条目，换唯一 `id`，写一个标准问法、三至五个家长常用短语、一段可照读的答复、来源编号数组 `refs`。`fixed` 表示固定答复，`manual` 表示人工协助，`draftable` 标记经验类条目。这些标记用于本地资料管理，不限定 AI 问答范围。需要特殊处理的规则还要更新 `engine.mjs` 和测试。
 3. `data/scores.json` 仅录相同格式的校级历史投档表，一年一行。`year` 是招生年，`published` 是网页发布日期。遇到新表头换一套映射，不能把新数据硬填旧列。
 4. `data/records.json` 预留专业组精确数据。初始为空数组。支持的指标为 `投档线`、`录取分`、`计划人数`，一项一行。下方仅展示字段，空值须用获准公开的真实数据补齐后再放入文件，禁止直接把模板当数据。
 5. `data/policies.json` 演示按年份查“强基转专业”，以[2026 年强基简章](https://zdzsc.zju.edu.cn/2026/0412/c87276a3150289/page.htm)为例。可复制添加其他年份。新增其他主题还需配置匹配规则。
@@ -99,26 +99,41 @@ node server.mjs
 
 院校代码和组号用字符串保留前导零。`subject` 填“物理”或“历史”，`track` 填“普通类”“国家专项”或“高校专项”。当前例程只支持浙江大学在甘肃同一年度、科目、计划类型及组号下的唯一常规记录。出现多院校代码、批次、再选科目、征集轮次或同组多专业时，先给网页、索引键和筛选条件扩充相应字段，再录数据。组级录取分也不能当作每个专业的录取分。
 
-## 四　正常搜索和 AI 搜索
+## 四　正常搜索和 AI 问答
 
 ### 如何预览
 
-运行 `node server.mjs`，或在 VS Code 命令面板中选择「任务: 运行任务」，再选「启动招生问答预览」。在浏览器打开 [本地问答页](http://127.0.0.1:3000)。配置和资料在启动时读取，修改后请重启服务。
+运行 `node server.mjs`，或按 `Ctrl+Shift+P` 在 VS Code 中选择「任务: 运行任务」→「启动招生问答预览」。打开 [本地问答页](http://127.0.0.1:3000)。修改程序、资料和配置后请重启服务并刷新页面。
 
-- **正常搜索**默认选中。只使用本地资料，输入“2025 年浙大甘肃投档线”即可查看本地表格中的分数与来源。
-- **AI 搜索**保留已输入的问题和筛选条件。切换后需再次点击搜索。试问“每月生活费怎么估算？”，查看 DeepSeek 整理的答复。查询已收录的分数或政策时，原始答复保持不变，另列 AI 解读。使用前请核对原文。
-- **重置**会取消当前请求，清空问题、答复、分类和筛选条件，恢复正常搜索。已经发往外部服务的请求仍可能计费。
+**正常搜索**默认选中，只用本地资料。输入时下方的相关问题会按匹配程度实时排序，点击问题可以展开原答复。也可按回车获取答复。试试下面几种问法。
+
+| 输入 | 预期结果 |
+| --- | --- |
+| 平时一个月得花多少钱 | 找到每月生活费的估算方法 |
+| 换专页 | 识别常见错别字，优先展示转专业的相关问题 |
+| 强基 转系 | 强基计划的转专业问题排在普通转专业问题前面 |
+| 投档 | 列出相关问法，可按分类缩小范围 |
+| 2025 年浙大甘肃投档线 | 查看对应年度的原表分数和来源 |
+
+浏览器与服务端共用 `public/match.mjs`。程序对比题目、常用关键词、分类与答复中的文字，参考同义表达、相邻词组和分散汉字。相似度只是排序依据。遇到含义不明的短句，先展示候选问题。年份、计划类型、科目和专业组等条件仍单独核对，不能凭相似度替换数据。
+
+**AI 问答**支持资料库以外的问题。可以问升学政策、备考安排和专业选择，也可以继续追问。按 Enter 发送、Shift+Enter 换行。回答会逐段显示。复杂问题可勾选「深度思考」。例如，先问“每天有四十分钟，如何安排三天的力学复习？”，再问“第二天只有十五分钟，怎么调整？”
+
+- 发送时，提问原文、已完成的本轮对话及匹配到的相关资料会交给 DeepSeek。请勿输入个人身份信息、联系方式、密码、内部文件或密钥。
+- 网站只在当前页面内存中保留对话。切换模式保留已完成的对话。点击「停止生成」会中止本轮输出，未完成的内容不进入下次追问。点击「重置」或刷新可清空本页对话，已发出的请求无法撤回。
+- AI 回答不受本地题库、院校或地区范围限制。选择 AI 模式后，即使匹配到本地资料也由模型回答。联网工具可用时，模型按需搜索或阅读链接，有引用时页面列出来源。请打开原文核实政策、年份、适用范围和数据。
+- 本机不设每日 AI 调用次数或额外的提问字数上限。服务商的上下文窗口、输出上限、速率、可用额度和服务规则仍适用。长对话每次会重发已完成的历史，请在服务商侧管理用量与预算。
 
 ### 在新电脑启用 DeepSeek
 
-本机演示可使用 [DeepSeek 开放平台](https://platform.deepseek.com/) 的密钥。已配置的电脑无需重复操作。在项目根目录运行以下命令。
+已配置的电脑无需重新填写。新电脑请在 [DeepSeek 开放平台](https://platform.deepseek.com/) 准备自己的密钥。在项目根目录运行以下命令。
 
 ```powershell
 if (!(Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 notepad .env
 ```
 
-在 `.env` 中设置以下三个选项。仅把密钥值填在最后一个等号后面。不要将密钥放进前端代码、`.env.example`、截图、聊天或 Git。
+在 `.env` 中设置以下三个选项。密钥只填在最后一个等号后。不要将密钥放进前端代码、`.env.example`、截图、聊天或 Git。
 
 ```dotenv
 ENABLE_AI=1
@@ -126,32 +141,30 @@ ENABLE_SEARCH=1
 DEEPSEEK_API_KEY=
 ```
 
-重新运行 `node server.mjs`。本机启动自动读取项目根目录的 `.env`，已有进程环境变量优先。`ENABLE_SEARCH=0` 只关闭官网检索，`ENABLE_AI=0` 关闭两种外部调用。未配置密钥时，正常搜索仍然可用。公开模式和 Docker 公开服务继续禁用外部调用。
+重新运行 `node server.mjs`。本机启动自动读取项目根目录的 `.env`，已有环境变量优先。`ENABLE_SEARCH=0` 可关闭模型的联网工具，`ENABLE_AI=0` 可关闭模型调用。缺少密钥时，正常搜索仍可用。公开模式和 Docker 公开服务继续禁用外部调用。
 
 ### 接口约定
 
 | 路径 | 功能 |
 | --- | --- |
-| `GET /api/health` | 存活检查，返回 `{"ok":true}` |
-| `GET /api/faq` | 返回可见问答和官网入口。`mode` 表示部署环境，`ai` 和 `search` 表示本机功能配置，不代表上游服务一定可用 |
-| `POST /api/ask` | `mode` 可选 `normal` 或 `ai`，省略时按 `normal` 处理。问题为 1 到 200 字，可选筛选字段有 `year`、`subject`、`track`、`group`，均为字符串 |
+| `GET /api/health` | 服务存活检查 |
+| `GET /api/faq` | 返回可见问答和常用查询入口。`mode` 表示部署环境，`ai` 和 `search` 为功能配置 |
+| `POST /api/ask` | 发送 JSON，`question` 为非空字符串。省略 `mode` 时默认为 `normal` |
 
-在另一个 PowerShell 窗口测试 AI 搜索。
+正常搜索允许 1 至 200 字，可选 `year`、`subject`、`track`、`group`，均为字符串。响应含 `kind`、`answer`、`sources` 和按相关性排序的 `related`。明确的模糊匹配会附上 `matchedQuestion`。
+
+AI 问答指定 `mode: "ai"`，可选 `thinking` 布尔值和 `history` 数组。历史由成对的 `user` 和 `assistant` 消息组成，每条只含 `role` 和 `content`。当前问题只放在 `question`。本机 HTTP 请求体上限为 8 MiB，含对话历史。可在另一个 PowerShell 窗口试用。
 
 ```powershell
-$body = @{mode='ai';question='每月生活费怎么估算？'} | ConvertTo-Json
+$body = @{mode='ai';question='请用一个例子讲解平行志愿。';history=@();thinking=$false} | ConvertTo-Json -Depth 5
 Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/ask' -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | ConvertTo-Json -Depth 5
 ```
 
-答复始终含 `kind`、`answer`、`sources`。仅当模型返回内容通过格式和基本内容检查时才有 `ai: true`。生活、学习等可改写条目在 `answer` 显示拟答，固定资料的补充解读在 `insight` 显示。接口失败时保留本地结果，并通过 `notice` 提示。隐私、紧急求助、个人录取结果和冲突条件等情形直接给本地提示。请勿输入真实个人信息。
-
-后端调用 [DeepSeek 对话接口](https://api-docs.deepseek.com/zh-cn/) 的 `deepseek-flash` 模型，只发送匹配的标准问法和整理好的资料。部分问题还会通过 [Search 接口](https://api-docs.deepseek.com/zh-cn/guides/search/) 检索官网，使用固定主题词和招生年份。两个接口都不发送用户的原始自由输入。官网候选链接 `candidates` 独立显示，仅供人工核验，不作为模型上下文，也不随答复复制。
-
-单次外部请求超时为 18 秒。每个服务进程每天最多尝试调用 100 次，模型和官网检索分别计数，重启后计数重置。请在服务商侧设置预算并核对[当前计费标准](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
+默认返回 JSON。设置请求头 `Accept: application/x-ndjson` 可接收逐行 JSON，`delta` 为新增文本，`result` 为完整结果。只有模型实际返回答案时才会有 `ai: true`。失败会显示 `notice` 或 `error`，并在合适时显示本地结果。后端通过 `deepseek.mjs` 调用 [DeepSeek 对话接口](https://api-docs.deepseek.com/zh-cn/)，模型为 `deepseek-flash`。详见[联网工具说明](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)和[计费标准](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
 
 ### 档案增多后的扩展方法
 
-如果后续积累大量简章和学院通知，可按下列步骤加入检索增强生成（RAG）。本样例已经演示把命中的一条 FAQ 注入模型，尚未提供整库 OCR、向量索引或面对公众的自由生成。
+如果后续积累大量简章和学院通知，可按下列步骤加入检索增强生成（RAG）。本样例已可将明确匹配的本地问答或记录作为模型参考，尚未提供整库 OCR、向量索引或面对公众的自由生成。
 
 1. 将获准使用的 HTML、PDF 或 Word 按文件标题、小标题、完整条款切段。先试每段 300 至 600 字，遇到表格保留列头和注释，按行拆出数字。图片扫描件由两人核对小数点、代码、科类和年份。
 2. 每段带 `id、title、source_url、year、published、province、track、topic、locator、text、status、validUntil`。正文版本变动时重建索引，旧版只用于历史查询。采用 SQLite 或 PostgreSQL，按招生年度、类型和有效期过滤后，再用切词后的关键词或向量检索。要用向量检索时另选经批准的嵌入模型。
@@ -178,7 +191,7 @@ Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/ask' -ContentType
 
 ```powershell
 git init -b main
-git add .github .gitignore .dockerignore .env.example Caddyfile Dockerfile compose.yaml engine.mjs server.mjs data public test README.md
+git add .github .gitignore .gitattributes .vscode .dockerignore .env.example Caddyfile Dockerfile compose.yaml deepseek.mjs engine.mjs server.mjs data public test README.md
 git status --short
 git commit -m "建立甘肃招生回访问答样例"
 git remote add origin https://github.com/ORG/gs-faq.git

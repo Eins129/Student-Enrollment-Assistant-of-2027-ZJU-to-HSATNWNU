@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>甘肃招生问答</title>
   <link rel="stylesheet" href="/style.css">
-  <script defer src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="bar wrap">
@@ -39,10 +39,10 @@
         </g>
       </svg>
       <h1 id="title">想了解哪些报考信息？</h1>
-      <p class="subtitle">查阅浙江大学在甘肃的招生资料</p>
+      <p id="subtitle" class="subtitle">查阅浙江大学在甘肃的招生资料</p>
       <form id="ask" autocomplete="off">
         <div class="toolbar">
-          <div class="modes" role="radiogroup" aria-label="搜索模式">
+          <div class="modes" role="radiogroup" aria-label="问答模式">
             <label>
               <input type="radio" name="mode" value="normal" checked>
               <span>
@@ -59,7 +59,7 @@
                   <path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3Z" fill="currentColor"/>
                   <path d="M19 1v8m-4-4h8"/>
                 </svg>
-                AI 搜索
+                AI 问答
               </span>
             </label>
           </div>
@@ -71,7 +71,7 @@
             重置
           </button>
         </div>
-        <div class="searchbox">
+        <div class="searchbox" id="local-search">
           <input aria-label="你的问题" id="question" name="question" type="search" required maxlength="200" placeholder="2025 年浙大甘肃投档线" aria-describedby="privacy service" enterkeyhint="search">
           <button id="submit" type="submit" disabled>
             <span id="submit-label">搜索</span>
@@ -91,6 +91,32 @@
           </div>
         </details>
         <p id="privacy">请勿输入姓名、电话、考生号等个人信息。</p>
+        <div id="chat" hidden>
+          <div id="suggestions">
+            <p>试试这样问</p>
+            <div class="prompts">
+              <button type="button"><strong>备考规划</strong><span>如何安排一周的数学复习？</span></button>
+              <button type="button"><strong>专业选择</strong><span>计算机和软件工程有什么区别？</span></button>
+              <button type="button"><strong>政策解读</strong><span>能举例解释平行志愿吗？</span></button>
+            </div>
+          </div>
+          <div id="messages" role="region" aria-label="本次对话" tabindex="0" hidden></div>
+          <div class="composer">
+            <textarea id="chat-input" rows="2" aria-label="向 AI 提问" aria-describedby="chat-privacy" placeholder="输入你的问题，可以连续追问…" required disabled></textarea>
+            <div class="actions">
+              <label class="thinking"><input type="checkbox" id="thinking"><span>深度思考</span></label>
+              <span class="shortcut">Enter 发送，Shift + Enter 换行</span>
+              <span id="chat-status" role="status"></span>
+              <button id="send" type="submit" disabled>发送
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20V4m-7 7 7-7 7 7"/>
+                </svg>
+              </button>
+              <button id="stop" type="button" hidden><span aria-hidden="true"></span>停止生成</button>
+            </div>
+          </div>
+          <p id="chat-privacy">提问和本轮对话将发送给 DeepSeek，请勿输入个人隐私。<span>重置或刷新可清空本页对话。</span></p>
+        </div>
       </form>
     </section>
 
@@ -99,12 +125,13 @@
       <button id="close" type="button" class="link-btn">收起答复 ↑</button>
       <div class="meta"><span id="kind"></span><strong id="ai" hidden>AI 生成，请核对原文</strong></div>
       <h2 id="result-question"></h2>
+      <p id="matched" hidden></p>
       <p id="conditions"></p>
       <p id="reason" hidden></p>
       <div id="answer"></div>
     </section>
 
-    <div class="columns">
+    <div id="resources" class="columns">
       <section id="faq" aria-labelledby="faq-heading">
         <div class="section-heading">
           <h2 id="faq-heading">常见问题</h2>
@@ -112,7 +139,7 @@
           <button type="button" id="all" class="link-btn" hidden>显示全部</button>
         </div>
         <div id="categories" role="group" aria-label="选择问题分类"></div>
-        <div id="questions"></div>
+        <ol id="questions"></ol>
       </section>
       <aside id="sources" aria-labelledby="source-heading">
         <h2 id="source-heading">查询入口</h2>
