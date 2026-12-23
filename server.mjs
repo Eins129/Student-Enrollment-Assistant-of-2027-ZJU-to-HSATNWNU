@@ -3,15 +3,25 @@ import {readFileSync} from 'node:fs';
 import {parseEnv} from 'node:util';
 import {createEngine} from './engine.mjs';
 
+const header=readFileSync(new URL('./public/header.html',import.meta.url),'utf8');
 const files=new Map([
   ['/', ['index.html','text/html']],
+  ['/ask', ['ask.html','text/html']],
+  ['/campus.js', ['campus.js','text/javascript']],
+  ['/campus.css', ['campus.css','text/css']],
+  ['/art/zju.svg', ['art/zju.svg','image/svg+xml']],
+  ['/art/qizhen.png', ['art/qizhen.png','image/png']],
   ['/admissions', ['admissions.html','text/html']],
   ['/admissions.js', ['admissions.js','text/javascript']],
   ['/admissions.css', ['admissions.css','text/css']],
   ['/app.js', ['app.js','text/javascript']],
   ['/match.mjs', ['match.mjs','text/javascript']],
   ['/style.css', ['style.css','text/css']]
-].map(([path,[name,type]])=>[path,[readFileSync(new URL('./public/'+name,import.meta.url)),type]]));
+].map(([path,[name,type]])=>{
+  const bytes=readFileSync(new URL('./public/'+name,import.meta.url));
+  const content=type==='text/html'?bytes.toString('utf8').replace('<!--site-header-->',header):bytes;
+  return [path,[content,type]];
+}));
 
 function validHistory(history){
   return Array.isArray(history) && history.length%2===0 && history.every((m,i)=>
@@ -56,8 +66,10 @@ export function buildServer(env=process.env,engine=createEngine(env)){
         if(req.url==='/api/admissions')return json(200,engine.admissions());
         if(files.has(req.url)){
           const [content,type]=files.get(req.url);
-          res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});
-          return res.end(content);
+          const image=type.startsWith('image/');
+          if(image)res.setHeader('Cache-Control','private, max-age=3600');
+          res.writeHead(200,{'Content-Type':image?type:type+'; charset=utf-8'});
+          return res.end(demo && type==='text/html'?content.replace('id="demo" hidden','id="demo"'):content);
         }
       }
       if(req.url!=='/api/ask'||req.method!=='POST')return error(404,'未找到此接口。');

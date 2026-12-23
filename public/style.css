@@ -24,28 +24,15 @@ a { color: var(--blue); text-decoration: none; }
 a:hover, .link-btn:hover { text-decoration: underline; text-underline-offset: .24em; }
 :focus-visible { outline: 3px solid #ba7821; outline-offset: 3px; }
 .wrap { width: min(92%, 1050px); margin-inline: auto; }
-.bar, .identity, .searchbox, .section-heading, .meta, #categories { display: flex; align-items: center; }
-.bar { gap: 10px; padding: 17px 0; flex-wrap: wrap; }
-.identity { font-size: 17px; font-weight: 750; gap: 9px; letter-spacing: .03em; }
-.jump { font-size: 14px; margin-left: auto; }
-.demo { font-size: 12px; color: #804708; background: #f8ecd6; padding: 3px 9px; border-radius: 5px; }
-.home { scroll-padding-top: 90px; }
-.home-header { position: sticky; top: 0; z-index: 3; background: var(--paper); box-shadow: 0 1px #102e5012; }
-.home-header .bar { padding-block: 16px; }
-.home-header .identity { color: var(--ink); }
-.home-header .identity:hover { text-decoration: none; }
-.home-header .jump { margin-left: 0; }
-.admissions-nav { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 7px 12px; border-radius: 8px; color: var(--blue); background: #e5eff7; font-size: 14px; font-weight: 650; white-space: nowrap; }
-.admissions-nav:hover { background: #d6e7f5; text-decoration: none; }
+.searchbox, .section-heading, .meta, #categories { display: flex; align-items: center; }
 .admissions-card { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; background: var(--ink); color: #fff; border-radius: 9px; padding: 13px 14px; margin: 14px 0 6px; }
 .admissions-card strong { font-size: 15px; }
 .admissions-card span { color: #d2e5f4; font-size: 13px; margin-top: 3px; }
-.admissions-card svg { grid-area: 1 / 2 / 3 / 3; color: #f4c484; }
+.admissions-card svg:not(.hall) { grid-area: 1 / 2 / 3 / 3; color: #f4c484; }
 .admissions-card:hover { background: var(--blue); text-decoration: none; }
 .admissions-more { display: inline-block; font-size: 14px; font-weight: 600; padding: 10px 0 2px; }
 .admissions-more::after { content: " →"; }
 .mast { isolation: isolate; position: relative; overflow: hidden; padding: 24px 12px 12px; background: linear-gradient(115deg, #eaf3f8, #dfedf4); border: 1px solid #d7e4ed; border-radius: 18px; }
-.mountains { position: absolute; z-index: -1; top: 22px; width: 330px; height: auto; right: -54px; opacity: .7; pointer-events: none; }
 h1, .subtitle { margin-left: 8px; }
 h1 { font: 700 clamp(23px, 5.7vw, 36px)/1.35 "Songti SC", "STSong", "SimSun", serif; letter-spacing: .015em; }
 .subtitle { font-size: 14px; margin-top: 6px; color: #344e63; }
@@ -84,7 +71,7 @@ h1 { font: 700 clamp(23px, 5.7vw, 36px)/1.35 "Songti SC", "STSong", "SimSun", se
 .result:focus { outline: 0; }
 .meta { flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
 #kind, .tag { color: var(--blue); }
-#ai, .pending { color: var(--accent); }
+#answer-ai, .pending { color: var(--accent); }
 #close { float: right; margin-left: 12px; padding: 0; }
 #conditions { color: var(--muted); font-size: 14px; margin-top: 4px; }
 #reason { font-size: 14px; color: #754710; background: #fcf4e5; border-radius: 6px; margin-top: 12px; padding: 9px 12px; }
@@ -138,13 +125,6 @@ footer { padding: 20px 0 32px; border-top: 1px solid var(--line); overflow-wrap:
 footer .links { display: flex; flex-wrap: wrap; gap: 12px; }
 footer .links a { font-size: 13px; }
 @media (max-width: 579px) {
-  .home { scroll-padding-top: 108px; }
-  .home-header .bar { gap: 6px 10px; padding-block: 10px; }
-  .home-header .demo { order: 1; margin-left: 0; }
-  .home-header .jump { display: inline; order: 2; margin-left: auto; }
-  .home-header .bar:has(.demo:not([hidden])) { display: grid; grid-template-columns: 1fr auto; }
-  .home-header .demo, .home-header .identity { justify-self: start; }
-  .admissions-nav { padding-inline: 9px; }
   #categories { gap: 6px; }
   #categories button { font-size: 13px; padding-inline: 10px; }
   #subcategories { gap: 2px; }
@@ -158,24 +138,14 @@ footer .links a { font-size: 13px; }
   #categories button { padding-inline: clamp(4px, 9vw - 28.5px, 10px); }
 }
 @media (max-width: 420px) {
-  .bar { gap: 5px; }
-  .identity { gap: 5px; font-size: 16px; }
-  .identity svg { width: 24px; }
-  .demo { margin-left: auto; padding-inline: 6px; }
-  .jump { display: none; }
   .searchbox input::placeholder { font-size: 13px; }
-  .mountains { opacity: .5; right: -74px; }
   .modes span { padding-inline: 8px; }
 }
 @media (max-width: 360px) {
   .modes span svg { display: none; }
-  .mountains { right: -104px; }
 }
 @media (min-width: 580px) {
-  .bar { gap: 20px; padding: 23px 0; }
-  .identity { font-size: 19px; }
   .mast { padding: 30px 26px 25px; }
-  .mountains { opacity: .87; top: 24px; right: -65px; width: 464px; }
   #ask { padding: 16px 20px 12px; margin-top: 22px; }
   .toolbar { gap: 8px 16px; }
   .modes span { font-size: 15px; padding-inline: 16px; gap: 8px; }
@@ -194,7 +164,6 @@ footer .links a { font-size: 13px; }
 @media (min-width: 840px) {
   .columns { grid-template-columns: minmax(0, 1fr) 29%; gap: 5%; }
   .mast { padding: 34px 34px 30px; }
-  .mountains { opacity: 1; right: 0; top: 0; width: min(640px, 66%); }
   .subtitle { font-size: 16px; }
   #ask { padding: 18px 24px 12px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
   .toolbar, .searchbox { grid-column: 1 / -1; }
@@ -210,7 +179,6 @@ footer .links a { font-size: 13px; }
   h2 { font-size: 23px; }
 }
 @media (min-width: 840px) and (max-width: 1010px) {
-  .home #sources { padding: 15px; }
   .admissions-card { padding-inline: 11px; }
   .admissions-card strong { grid-column: 1 / -1; }
   .admissions-card svg { grid-area: 2 / 2; }

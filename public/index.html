@@ -1,170 +1,47 @@
 <!doctype html>
-<html lang="zh-CN" class="home">
+<html lang="zh-CN" class="landing">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="referrer" content="no-referrer">
-  <title>甘肃招生问答</title>
+  <meta name="theme-color" content="#072454">
+  <meta name="description" content="为甘肃考生和家长提供浙江大学本科报考政策查询、历年招生数据和 AI 升学咨询。">
+  <title>浙江大学甘肃招生智能辅助平台</title>
+  <link rel="preload" href="/art/qizhen.png" as="image" fetchpriority="high">
   <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/campus.css">
+  <script type="module" src="/campus.js"></script>
 </head>
 <body>
-  <header class="home-header">
-    <nav class="bar wrap" aria-label="站内导航">
-      <a class="identity" href="#title" aria-label="甘肃招生问答，返回顶部">
-        <svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <path d="M2 5.5C8 5.5 12 7 16 10V28C12 25.5 8 24 2 24ZM30 5.5C24 5.5 20 7 16 10V28C20 25.5 24 24 30 24Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="m3 20 4.6-5 3.2 3.4 3.5-4.2 5.7 5.3L29 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="22" cy="5" r="3.7" fill="#bc7924"/>
-        </svg>
-        甘肃招生问答
-      </a>
-      <div class="demo" id="demo" hidden>内部演示 · 内容待复核</div>
-      <a class="admissions-nav" href="/admissions">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 4v16h18M8 15v-4m5 4V5m5 10V8"/>
-        </svg>
-        历年招生
-      </a>
-      <a href="#sources" class="jump">查询入口 <span aria-hidden="true">↓</span></a>
-    </nav>
-  </header>
-  <main class="wrap">
-    <section class="mast" aria-labelledby="title">
-      <svg class="mountains" width="640" height="178" viewBox="0 0 640 178" aria-hidden="true">
-        <circle cx="454" cy="67" r="38" fill="#efb35c"/>
-        <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-          <path d="M375 53h66m8 0h14M479 37h40m-31 7h55M220 83h62"/>
-        </g>
-        <path d="M88 178 244 94l41 3 38-22 45 12 39-29 51 20 35-14 70-37 41 16 36-16v151Z" fill="#c3d9e4"/>
-        <path d="M150 178 257 99l29-9 37 11 59-12 33 5 66-36 14 1 48 18 36-19 31-7 30-17v144Z" fill="#98bbd1"/>
-        <path d="m481 58 14 1 48 18-29-3-19-9-11 5-14-2-19 7Zm-195 32 37 11-28-3-8-3-18 5Z" fill="#e6f0f4"/>
-        <path d="M81 178 240 130l56-22 34 2 49-23 21-3 47 20 47-13 49-3 43-21 32-4 22-12v127Z" fill="#7099b8"/>
-        <path d="M275 178 413 122l33-6 53-17 42-3 36-13 23 1 40-13v107Z" fill="#477799"/>
-        <g fill="none" stroke="#335975" stroke-width="1.8" stroke-linecap="round">
-          <path d="M310 49q6-1 10 4 2-6 9-8m12-8q4 0 7 3 2-5 7-6m3 25q4 0 7 3 1-4 6-6"/>
-        </g>
-      </svg>
-      <h1 id="title">想了解哪些报考信息？</h1>
-      <p id="subtitle" class="subtitle">查阅浙江大学在甘肃的招生资料</p>
-      <form id="ask" autocomplete="off">
-        <div class="toolbar">
-          <div class="modes" role="radiogroup" aria-label="问答模式">
-            <label>
-              <input type="radio" name="mode" value="normal" checked>
-              <span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" stroke-linecap="round"/>
-                </svg>
-                正常搜索
-              </span>
-            </label>
-            <label>
-              <input type="radio" name="mode" value="ai">
-              <span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3Z" fill="currentColor"/>
-                  <path d="M19 1v8m-4-4h8"/>
-                </svg>
-                AI 问答
-              </span>
-            </label>
-          </div>
-          <p id="service" aria-live="polite">在本地招生资料中检索</p>
-          <button class="link-btn" id="reset" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7"/>
-            </svg>
-            重置
-          </button>
-        </div>
-        <div class="searchbox" id="local-search">
-          <input aria-label="你的问题" id="question" name="question" type="search" required maxlength="200" placeholder="2026 年浙大在甘肃多少分？" aria-describedby="privacy service" enterkeyhint="search">
-          <button id="submit" type="submit" disabled>
-            <span id="submit-label">搜索</span>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 12h16m-7-7 7 7-7 7"/>
-            </svg>
-          </button>
-        </div>
-        <details id="filters">
-          <summary>分数与计划筛选<span id="summary"></span></summary>
-          <div class="fields">
-            <label>招生年份<select name="year" id="year"><option value="">未指定</option></select></label>
-            <label>首选科目<select name="subject"><option value="">未指定</option><option>物理</option><option>历史</option></select></label>
-            <label>计划类型<select name="track"><option value="">未指定</option><option>普通类</option><option>国家专项</option><option>高校专项</option></select></label>
-            <label>专业组编号<input name="group" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{1,5}" title="请填写一至五位数字，保留开头的零" placeholder="只填数字"></label>
-            <button type="button" id="clear-filters" class="link-btn">清空条件</button>
-          </div>
-        </details>
-        <p id="privacy">请勿输入姓名、电话、考生号等个人信息。</p>
-        <div id="chat" hidden>
-          <div id="suggestions">
-            <p>试试这样问</p>
-            <div class="prompts">
-              <button type="button"><strong>备考规划</strong><span>如何安排一周的数学复习？</span></button>
-              <button type="button"><strong>专业选择</strong><span>计算机和软件工程有什么区别？</span></button>
-              <button type="button"><strong>政策解读</strong><span>能举例解释平行志愿吗？</span></button>
-            </div>
-          </div>
-          <div id="messages" role="region" aria-label="本次对话" tabindex="0" hidden></div>
-          <p id="chat-feedback" class="sr-only" role="status" aria-atomic="true"></p>
-          <div class="composer">
-            <textarea id="chat-input" rows="2" aria-label="向 AI 提问" aria-describedby="subtitle chat-privacy" placeholder="输入你的问题，可以连续追问…" required disabled></textarea>
-            <div class="actions">
-              <label class="thinking"><input type="checkbox" id="thinking"><span>深度思考</span></label>
-              <span class="shortcut">Enter 发送，Shift + Enter 换行</span>
-              <span id="chat-status" role="status"></span>
-              <button id="send" type="submit" disabled>发送
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 20V4m-7 7 7-7 7 7"/>
-                </svg>
-              </button>
-              <button id="stop" type="button" hidden><span aria-hidden="true"></span>停止生成</button>
-            </div>
-          </div>
-          <p id="chat-privacy">使用 AI 问答时，提问和本轮对话将发送给 DeepSeek，请勿输入个人信息。<span>重置或刷新可清空本页对话。</span></p>
-        </div>
-      </form>
-    </section>
-
-    <p id="notice" class="notice" role="status"></p>
-    <section id="result" class="result" tabindex="-1" aria-labelledby="result-question" hidden>
-      <button id="close" type="button" class="link-btn">收起答复 ↑</button>
-      <div class="meta"><span id="kind"></span><strong id="ai" hidden>AI 生成，请核对原文</strong></div>
-      <h2 id="result-question"></h2>
-      <p id="matched" hidden></p>
-      <p id="conditions"></p>
-      <p id="reason" hidden></p>
-      <div id="answer"></div>
-    </section>
-
-    <div id="resources" class="columns">
-      <section id="faq" aria-labelledby="faq-heading">
-        <div class="section-heading">
-          <h2 id="faq-heading">常见问题</h2>
-          <span id="count" aria-live="polite"></span>
-          <button type="button" id="all" class="link-btn" hidden>显示全部</button>
-        </div>
-        <div id="categories" role="group" aria-label="选择问题大类"></div>
-        <div id="subcategories" role="group" aria-label="选择细分主题" hidden></div>
-        <ol id="questions"></ol>
-      </section>
-      <aside id="sources" aria-labelledby="source-heading">
-        <h2 id="source-heading">查询入口</h2>
-        <a class="admissions-card" href="/admissions">
-          <strong>浙江大学在甘肃历年招生</strong>
-          <span>查看历年分数与招生计划</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 12h16m-7-7 7 7-7 7"/>
-          </svg>
+  <!--site-header-->
+  <div class="campus-night" aria-hidden="true">
+    <div class="night-sky"></div>
+    <div class="lantern"><canvas id="frame"></canvas><canvas id="light"></canvas></div>
+  </div>
+  <main class="welcome">
+    <div class="welcome-copy">
+      <p class="motto">求是创新</p>
+      <h1><span>浙江大学甘肃招生</span><span>智能辅助平台</span></h1>
+      <p class="introduction">为甘肃考生和家长提供浙江大学本科招生政策解读、<br>历年分数与专业计划查询，以及 AI 升学和备考咨询。</p>
+      <div class="welcome-links">
+        <a class="go" href="/ask">进入招生问答
+          <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
         </a>
-        <div id="links"></div>
-        <p class="note">核对招生数据时，请留意招生年份、科目和专业组。投档线与专业录取分数是不同的统计口径。</p>
-      </aside>
+        <a href="/admissions">
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V6m5 10V9"/></svg>
+          历年招生
+        </a>
+      </div>
     </div>
   </main>
-  <footer class="wrap">招生政策与数据请以当年学校和考试院发布的正式文件为准。</footer>
+  <footer class="welcome-base">
+    <div>
+      <span id="demo" hidden>内部演示 · 内容待复核</span>
+      <span>招生政策与数据以当年官方发布为准</span>
+    </div>
+    <button type="button" class="lamp-control" aria-label="灿若星辰灯" aria-pressed="true" title="熄灭灿若星辰灯">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4c1.2 6 2.7 7.6 8 9-5.5 1.3-7 3-8 9-1-6-2.7-7.7-8-9 5.4-1.4 7-3 8-9ZM19 1v6m-3-3h6"/></svg>
+      灿若星辰灯 <span class="switch" aria-hidden="true"></span>
+    </button>
+  </footer>
 </body>
 </html>

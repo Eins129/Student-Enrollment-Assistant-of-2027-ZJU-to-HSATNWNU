@@ -18,6 +18,13 @@
       "problemMatcher": []
     },
     {
+      "label": "检查启动页语法",
+      "type": "process",
+      "command": "node",
+      "args": ["--check", "public/campus.js"],
+      "problemMatcher": []
+    },
+    {
       "label": "检查历年招生页语法",
       "type": "process",
       "command": "node",
@@ -34,7 +41,7 @@
     {
       "label": "提交前检查",
       "dependsOrder": "sequence",
-      "dependsOn": ["检查前端语法", "检查历年招生页语法", "运行问答测试"],
+      "dependsOn": ["检查前端语法", "检查启动页语法", "检查历年招生页语法", "运行问答测试"],
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
     }

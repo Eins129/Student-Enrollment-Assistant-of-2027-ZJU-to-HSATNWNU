@@ -255,6 +255,7 @@ function setBusy(busy) {
 
 function updateMode() {
   const ai = isAI();
+  document.title = (ai ? 'AI 问答' : '招生问答') + ' · 浙江大学甘肃招生智能辅助平台';
   form.dataset.mode = ai ? 'ai' : 'normal';
   byId('title').textContent = ai ? '想问哪些升学问题？' : '想了解哪些报考信息？';
   byId('subtitle').textContent = ai ? '可以咨询招生政策、专业选择、备考方法和校园生活' : '查阅浙江大学在甘肃的招生资料';
@@ -293,9 +294,20 @@ function clearAnswer() {
 for (const radio of form.elements.namedItem('mode')) {
   radio.addEventListener('change', () => {
     clearAnswer();
+    history.replaceState(null, '', isAI() ? '/ask#ai' : '/ask');
+    window.dispatchEvent(new Event('modechange'));
     updateMode();
   });
 }
+function readMode() {
+  const mode = location.hash === '#ai' ? 'ai' : 'normal';
+  if (mode === form.elements.namedItem('mode').value) return;
+  clearAnswer();
+  form.elements.namedItem('mode').value = mode;
+  updateMode();
+}
+window.addEventListener('hashchange', readMode);
+window.addEventListener('pageshow', readMode);
 byId('close').addEventListener('click', () => {
   clearAnswer();
   question.focus();
@@ -379,7 +391,7 @@ form.addEventListener('submit', async event => {
     if (requestId !== id) return;
     byId('notice').textContent = '';
     byId('kind').textContent = data.kind;
-    byId('ai').hidden = data.ai !== true;
+    byId('answer-ai').hidden = data.ai !== true;
     byId('reason').hidden = !data.notice;
     byId('reason').textContent = data.notice || '';
     byId('matched').hidden = !data.matchedQuestion;
@@ -573,6 +585,7 @@ async function init() {
     setupCategories();
     byId('notice').textContent = '';
     ready = true;
+    form.elements.namedItem('mode').value = location.hash === '#ai' ? 'ai' : 'normal';
     updateMode();
   } catch (err) {
     showError(err);

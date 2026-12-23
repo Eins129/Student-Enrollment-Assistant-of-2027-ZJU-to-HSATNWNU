@@ -68,7 +68,7 @@ test('全部可见 FAQ 的标准问法都能提交给模型',async()=>{
 });
 
 test('问答页面不展示用途限制横幅、系统规则或 token 预算',()=>{
-  for(const file of ['index.html','app.js']){
+  for(const file of ['index.html','ask.html','app.js','campus.js']){
     const source=readFileSync(new URL('../public/'+file,import.meta.url),'utf8');
     const hint=source.match(/chat-scope|2500\s*tokens?|不提供学术研究|通用代码生成服务|\[\[OUT_OF_SCOPE\]\]/i);
     assert.equal(hint?.[0],undefined,file);

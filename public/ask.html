@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN" class="home inside">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>招生问答 · 浙江大学甘肃招生智能辅助平台</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/campus.css">
+  <script type="module" src="/campus.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <!--site-header-->
+  <div class="skyline" aria-hidden="true"></div>
+  <main class="wrap">
+    <section class="mast" aria-labelledby="title">
+      <p class="section-name">招生咨询 · 甘肃<span id="demo" hidden>内部演示 · 内容待复核</span></p>
+      <h1 id="title">想了解哪些报考信息？</h1>
+      <p id="subtitle" class="subtitle">查阅浙江大学在甘肃的招生资料</p>
+      <form id="ask" autocomplete="off">
+        <div class="toolbar">
+          <div class="modes" role="radiogroup" aria-label="问答模式">
+            <label>
+              <input type="radio" name="mode" value="normal" checked>
+              <span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5" stroke-linecap="round"/>
+                </svg>
+                正常搜索
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="ai">
+              <span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3Z" fill="currentColor"/>
+                  <path d="M19 1v8m-4-4h8"/>
+                </svg>
+                AI 问答
+              </span>
+            </label>
+          </div>
+          <p id="service" aria-live="polite">在本地招生资料中检索</p>
+          <button class="link-btn" id="reset" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7"/>
+            </svg>
+            重置
+          </button>
+        </div>
+        <div class="searchbox" id="local-search">
+          <input aria-label="你的问题" id="question" name="question" type="search" required maxlength="200" placeholder="2026 年浙大在甘肃多少分？" aria-describedby="privacy service" enterkeyhint="search">
+          <button id="submit" type="submit" disabled>
+            <span id="submit-label">搜索</span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+        <details id="filters">
+          <summary>分数与计划筛选<span id="summary"></span></summary>
+          <div class="fields">
+            <label>招生年份<select name="year" id="year"><option value="">未指定</option></select></label>
+            <label>首选科目<select name="subject"><option value="">未指定</option><option>物理</option><option>历史</option></select></label>
+            <label>计划类型<select name="track"><option value="">未指定</option><option>普通类</option><option>国家专项</option><option>高校专项</option></select></label>
+            <label>专业组编号<input name="group" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{1,5}" title="请填写一至五位数字，保留开头的零" placeholder="只填数字"></label>
+            <button type="button" id="clear-filters" class="link-btn">清空条件</button>
+          </div>
+        </details>
+        <p id="privacy">请勿输入姓名、电话、考生号等个人信息。</p>
+        <div id="chat" hidden>
+          <div id="suggestions">
+            <p>试试这样问</p>
+            <div class="prompts">
+              <button type="button"><strong>备考规划</strong><span>如何安排一周的数学复习？</span></button>
+              <button type="button"><strong>专业选择</strong><span>计算机和软件工程有什么区别？</span></button>
+              <button type="button"><strong>政策解读</strong><span>能举例解释平行志愿吗？</span></button>
+            </div>
+          </div>
+          <div id="messages" role="region" aria-label="本次对话" tabindex="0" hidden></div>
+          <p id="chat-feedback" class="sr-only" role="status" aria-atomic="true"></p>
+          <div class="composer">
+            <textarea id="chat-input" rows="2" aria-label="向 AI 提问" aria-describedby="subtitle chat-privacy" placeholder="输入你的问题，可以连续追问…" required disabled></textarea>
+            <div class="actions">
+              <label class="thinking"><input type="checkbox" id="thinking"><span>深度思考</span></label>
+              <span class="shortcut">Enter 发送，Shift + Enter 换行</span>
+              <span id="chat-status" role="status"></span>
+              <button id="send" type="submit" disabled>发送
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20V4m-7 7 7-7 7 7"/>
+                </svg>
+              </button>
+              <button id="stop" type="button" hidden><span aria-hidden="true"></span>停止生成</button>
+            </div>
+          </div>
+          <p id="chat-privacy">使用 AI 问答时，提问和本轮对话将发送给 DeepSeek，请勿输入个人信息。<span>重置或刷新可清空本页对话。</span></p>
+        </div>
+      </form>
+    </section>
+
+    <p id="notice" class="notice" role="status"></p>
+    <section id="result" class="result" tabindex="-1" aria-labelledby="result-question" hidden>
+      <button id="close" type="button" class="link-btn">收起答复 ↑</button>
+      <div class="meta"><span id="kind"></span><strong id="answer-ai" hidden>AI 生成，请核对原文</strong></div>
+      <h2 id="result-question"></h2>
+      <p id="matched" hidden></p>
+      <p id="conditions"></p>
+      <p id="reason" hidden></p>
+      <div id="answer"></div>
+    </section>
+
+    <div id="resources" class="columns">
+      <section id="faq" aria-labelledby="faq-heading">
+        <div class="section-heading">
+          <h2 id="faq-heading">常见问题</h2>
+          <span id="count" aria-live="polite"></span>
+          <button type="button" id="all" class="link-btn" hidden>显示全部</button>
+        </div>
+        <div id="categories" role="group" aria-label="选择问题大类"></div>
+        <div id="subcategories" role="group" aria-label="选择细分主题" hidden></div>
+        <ol id="questions"></ol>
+      </section>
+      <aside id="sources" aria-labelledby="source-heading">
+        <h2 id="source-heading">查询入口</h2>
+        <a class="admissions-card" href="/admissions">
+          <!-- 求是大讲堂的屋脊、檐口和柱廊剪影 -->
+          <svg class="hall" width="152" height="83" viewBox="0 0 152 83" fill="none" aria-hidden="true">
+            <circle cx="65" cy="37" r="30" fill="#ffdd99" opacity=".56"/>
+            <path fill="#143765" stroke="#ffe5ac" d="M5 33Q25 39 47 10h58Q127 39 147 33l-9 6H13Z"/>
+            <path stroke="#ffe4ad" stroke-width="1.8" d="M44 6l3 4h58l3-4M13 38h125M19 42h114M17 72h118M12 75h128M6 78h140M1 81h150"/>
+            <path fill="#123761" d="M18 43h115v28H18z"/>
+            <path stroke="#f8d598" stroke-width="3" d="M22 42v30m17-30v30m18-30v30m19-30v30m19-30v30m18-30v30m17-30v30"/>
+            <path stroke="#ffe4ad" stroke-width=".8" d="M28 38l27-27M44 38l18-27M59 38l10-27M76 38V11M93 38l-10-27M108 38L90 11M124 38L97 11M16 47h120"/>
+            <path stroke="#ffdf9a" fill="#143765" d="M63 41h26v9H63z"/>
+          </svg>
+          <strong>浙江大学在甘肃历年招生</strong>
+          <span>查看历年分数与招生计划</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
+          </svg>
+        </a>
+        <div id="links"></div>
+        <p class="note">核对招生数据时，请留意招生年份、科目和专业组。投档线与专业录取分数是不同的统计口径。</p>
+      </aside>
+    </div>
+  </main>
+  <button type="button" class="up-link" aria-label="返回顶部" title="返回顶部" hidden>
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 21V8m-6 6 6-6 6 6"/></svg>
+  </button>
+  <footer class="wrap">招生政策与数据请以当年学校和考试院发布的正式文件为准。</footer>
+</body>
+</html>

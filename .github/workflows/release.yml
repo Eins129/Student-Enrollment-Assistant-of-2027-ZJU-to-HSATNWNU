@@ -20,6 +20,7 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - run: node --check public/app.js
+      - run: node --check public/campus.js
       - run: node --check public/admissions.js
       - run: node --test
 
@@ -39,6 +40,8 @@ jobs:
           tar -czf gs-faq.tar.gz -- server.mjs engine.mjs ai-policy.mjs deepseek.mjs admissions.mjs data/*.json \
             public/admissions.html public/admissions.js public/admissions.css \
             public/index.html public/style.css public/app.js public/match.mjs \
+            public/ask.html public/header.html public/campus.css public/campus.js \
+            public/art/zju.svg public/art/qizhen.png \
             Dockerfile .dockerignore compose.yaml Caddyfile .env.example
           sha256sum gs-faq.tar.gz > gs-faq.tar.gz.sha256
           sha256sum -c gs-faq.tar.gz.sha256

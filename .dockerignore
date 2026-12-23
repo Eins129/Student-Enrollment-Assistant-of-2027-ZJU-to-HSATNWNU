@@ -10,6 +10,14 @@ data/*
 !public/
 public/*
 !public/index.html
+!public/ask.html
+!public/header.html
+!public/campus.js
+!public/campus.css
+!public/art/
+public/art/*
+!public/art/zju.svg
+!public/art/qizhen.png
 !public/app.js
 !public/match.mjs
 !public/style.css

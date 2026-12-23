@@ -1,12 +1,9 @@
 .wrap { width: min(93%, 1140px); }
-.back { margin-left: auto; font-size: 14px; }
-.identity { color: var(--ink); }
 .mast { padding: 26px; }
 .mast h1, .mast .subtitle { margin-left: 0; }
-.mast .mountains { width: 570px; top: auto; right: -15px; bottom: 0; opacity: .94; }
-nav { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
-nav a, #export { background: white; border: 1px solid #c3d4de; color: var(--blue); padding: 6px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; }
-nav a:hover, #export:hover { background: var(--ink); color: white; text-decoration: none; }
+.mast nav { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.mast nav a, #export { background: white; border: 1px solid #c3d4de; color: var(--blue); padding: 6px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; }
+.mast nav a:hover, #export:hover { background: var(--ink); color: white; text-decoration: none; }
 section[id] { margin: 34px auto 42px; scroll-margin-top: 14px; }
 .section-heading { flex-wrap: wrap; gap: 10px; }
 .origin { background: #f7eddd; color: #85520e; border-radius: 5px; padding: 1px 8px; font-size: 12px; }
@@ -44,15 +41,13 @@ td.source a + a { margin-left: 12px; }
 section[id] .footnote { margin-top: 14px; font-size: 13px; }
 @media (max-width: 920px) {
   .controls { grid-template-columns: repeat(3, minmax(0,1fr)); }
-  .mast .mountains { width: 45%; }
 }
 @media (max-width: 680px) {
   .bar .demo { order: 3; }
   .mast { padding: 17px 12px 13px; }
-  .mast .mountains { opacity: .32; width: 65%; }
   .mast h1 { font-size: clamp(21px, 5.9vw, 28px); }
-  nav { gap: 5px; margin-top: 14px; }
-  nav a, #export { padding: 7px 8px; font-size: 12px; }
+  .mast nav { gap: 5px; margin-top: 14px; }
+  .mast nav a, #export { padding: 7px 8px; font-size: 12px; }
   section[id] { margin: 24px auto 32px; }
   .controls { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 12px; }
   .controls label:nth-child(5) { grid-column: span 2; }
