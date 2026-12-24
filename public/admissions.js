@@ -78,6 +78,24 @@ function programInfo(r){
   return info;
 }
 
+// 分数卡和表格中的组号使用同一组精确筛选条件。
+function planLink(row,cardLabel){
+  const link=node('a',cardLabel || row.group+' →');
+  link.href='#majors-'+row.year;
+  link.setAttribute('aria-label',cardLabel
+    ? cardLabel+'，查看对应的专业计划'
+    : row.year+' 年 '+row.school+' '+row.group+' 组专业计划');
+  link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();
+    history.pushState(null,'',link.href);
+    showMajors(String(row.year),row);
+    el('majors').scrollIntoView();
+    el('term').focus({preventScroll:true});
+  });
+  return link;
+}
+
 function table(id, title, rows, columns, scale=0) {
   const host=el(id);
   host.replaceChildren();
@@ -108,17 +126,7 @@ function table(id, title, rows, columns, scale=0) {
       }else if(key==='source'){
         cell.append(refLink(row.source,row.columns?'校方原表':'分数'));
       }else if(id==='group-table' && key==='group' && row.selectable){
-        const link=node('a',row.group+' →');
-        link.href='#majors-'+row.year;
-        link.setAttribute('aria-label',row.year+' 年 '+row.school+' '+row.group+' 组专业计划');
-        link.addEventListener('click',event=>{
-          event.preventDefault();
-          history.pushState(null,'',link.href);
-          showMajors(String(row.year),row);
-          el('majors').scrollIntoView();
-          el('term').focus({preventScroll:true});
-        });
-        cell.append(link);
+        cell.append(planLink(row));
       }else if(key==='track' && row.track){
         const badge=node('span',row.track);
         badge.className='track-tag';
@@ -245,7 +253,10 @@ function setupGroups(groups,majors){
       const card=node('div');
       card.className='highlight';
       const name=r.school==='浙江大学'?'浙大':'浙大医学院';
-      card.append(node('p',[r.year,name,r.subject,r.group+' 组'].join(' · ')));
+      const title=node('p');
+      const label=[r.year,name,r.subject,r.group+' 组'].join(' · ');
+      title.append(majors.has(groupKey(r)) ? planLink(r,label) : label);
+      card.append(title);
       const line=node('div');
       line.append(node('strong',r.min),node('span','分'),node('span','参考位次 '+r.rank));
       card.append(line);

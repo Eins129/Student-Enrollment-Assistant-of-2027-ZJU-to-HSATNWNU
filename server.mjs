@@ -9,6 +9,20 @@ const files=new Map([
   ['/ask', ['ask.html','text/html']],
   ['/campus.js', ['campus.js','text/javascript']],
   ['/campus.css', ['campus.css','text/css']],
+  ['/lakeside.css', ['lakeside.css','text/css']],
+  ['/lakeside.js', ['lakeside.js','text/javascript']],
+  ['/theme.js', ['theme.js','text/javascript']],
+  ['/interior.css', ['interior.css','text/css']],
+  ['/scenery.js', ['scenery.js','text/javascript']],
+  ['/art/qizhen-day.png', ['art/qizhen-day.png','image/png']],
+  ['/art/qizhen-dusk.png', ['art/qizhen-dusk.png','image/png']],
+  ['/art/shore.webp', ['art/shore.webp','image/webp']],
+  ['/art/lotus.webp', ['art/lotus.webp','image/webp']],
+  ['/art/library.webp', ['art/library.webp','image/webp']],
+  ['/fonts/sans-sc.woff2', ['fonts/sans-sc.woff2','font/woff2']],
+  ['/fonts/serif-sc.woff2', ['fonts/serif-sc.woff2','font/woff2']],
+  ['/fonts/OFL-sans.txt', ['fonts/OFL-sans.txt','text/plain']],
+  ['/fonts/OFL-serif.txt', ['fonts/OFL-serif.txt','text/plain']],
   ['/art/zju.svg', ['art/zju.svg','image/svg+xml']],
   ['/art/qizhen.png', ['art/qizhen.png','image/png']],
   ['/admissions', ['admissions.html','text/html']],
@@ -66,9 +80,9 @@ export function buildServer(env=process.env,engine=createEngine(env)){
         if(req.url==='/api/admissions')return json(200,engine.admissions());
         if(files.has(req.url)){
           const [content,type]=files.get(req.url);
-          const image=type.startsWith('image/');
-          if(image)res.setHeader('Cache-Control','private, max-age=3600');
-          res.writeHead(200,{'Content-Type':image?type:type+'; charset=utf-8'});
+          const binary=type.startsWith('image/')||type.startsWith('font/');
+          if(binary)res.setHeader('Cache-Control','private, max-age=3600');
+          res.writeHead(200,{'Content-Type':binary?type:type+'; charset=utf-8'});
           return res.end(demo && type==='text/html'?content.replace('id="demo" hidden','id="demo"'):content);
         }
       }

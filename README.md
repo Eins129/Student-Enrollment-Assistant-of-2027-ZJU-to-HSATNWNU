@@ -1,6 +1,6 @@
 # 浙江大学甘肃招生智能辅助平台实施指南
 
-2026 年 12 月 23 日　｜　UI加装1.0　｜　适用于组内开发、资料复核和上线筹备
+2026 年 12 月 24 日　｜　UI加装2.0　｜　适用于组内开发、资料复核和上线筹备
 
 **第一次演示只需一台电脑。** 先让组员能在家长回访时迅速查到答复和出处。公开网页使用审核通过的内容。等主办方明确对外 AI 服务的登记、标识和审核安排后，再考虑将自由问答开放给家长。
 
@@ -113,12 +113,30 @@ node server.mjs
 
 ## 四　正常搜索和 AI 问答
 
-### UI加装1.0
+### UI加装2.0
 
-[启动页](http://127.0.0.1:3000/)提供功能简介、星辰灯开关和站内导航。可以将[正常搜索](http://127.0.0.1:3000/ask)、[AI 问答](http://127.0.0.1:3000/ask#ai)或[历年招生](http://127.0.0.1:3000/admissions)直接加入书签。窄屏用右上角菜单切换。问答页切换模式保留当前对话。跨页导航可使用浏览器的视图过渡，系统启用减少动态效果时停用动效。
+[首页](http://127.0.0.1:3000/)右下方的昼夜开关可用鼠标、触摸或键盘操作。北京时间 06:00 切至日景，18:00 切至夜景。手动切换会保留至下一个时间分界。星辰灯的光晕随夜景亮起。网页中的每日亮灯是展示效果，实际点灯时间以校方安排为准。
 
-- `public/header.html` 为三个页面共用导航。由 `server.mjs` 从允许的静态文件清单加载，使用本地服务预览。
-- `public/campus.css` 管理主题和动效，`public/campus.js` 管理导航、星辰灯与返回顶部。灯的经纬层数、尺寸及光色是结合[中国青年报配图](https://news.youth.cn/jsxw/202111/t20211126_13326986.htm)和[亮灯近景](https://www.sohu.com/a/503569435_121124319)的艺术化处理。校园暮景图由 AI 生成，融合浙大校园元素，不能用于实地定位。
+- [正常搜索](http://127.0.0.1:3000/ask)、[AI 问答](http://127.0.0.1:3000/ask#ai)和[历年招生](http://127.0.0.1:3000/admissions)均支持直达。切换问答模式时保留当前会话。分数卡可跳到对应的专业计划。
+- 内页打开「校园画卷」，通过缩略图或方向键切换作品。最后一幅为 1.0 版封面。窄屏下画卷入口缩成图片图标。
+- `public/theme.js` 在首次绘制前选取场景。`public/lakeside.css` 按各自底图中的实灯位置定位光晕，`public/lakeside.js` 绘制树叶、光束、行人、涟漪和夜空微光。标签页隐藏时暂停，设备开启「减少动态效果」时不播放。照片本身保持原始比例。
+- `public/campus.css` 和 `public/campus.js` 负责共用排版、导航与跨页过渡，`public/interior.css` 和 `public/scenery.js` 负责内页样式与画卷。标题使用 Noto Serif SC，正文和按钮采用 Noto Sans SC。[中文字体子集与许可](public/fonts/README.md)随仓库保存。
+
+#### 图像来源与使用范围
+
+两张封面均使用[浙江大学官网多媒体栏目](https://www.zju.edu.cn/english/_t874/multimedia/list.htm)中的实拍原图，保留画面里已有的星辰灯。网页没有单独绘制灯具。暮色原图中灯未亮，网页只在原有灯头上叠加光效。[中国青年报亮灯现场图](https://news.youth.cn/jsxw/202111/t20211126_13326986.htm)可供对照。
+
+| 路径 | 内容与来源 |
+| --- | --- |
+| `public/art/qizhen-day.png` | 启真湖荷塘日景，[浙大官网，视频作者瞿心昱](https://www.zju.edu.cn/english/_t874/2025/0929/c19948a3087292/page.htm) · [原图](https://www.zju.edu.cn/_upload/article/images/82/86/190ba63742df83742d9828c0008b/c1a4fd8d-a14e-4642-98c6-c58172da5529.png) |
+| `public/art/qizhen-dusk.png` | [紫金港暮色](https://www.zju.edu.cn/english/2023/1120/c19948a2828659/page.htm) · [原图](https://www.zju.edu.cn/_upload/article/images/ed/09/58b4b0514ed1bc83f5b7f8d34fc7/80a6b745-483a-42fb-a329-0d4a2664e2e3.png) |
+| `public/art/shore.webp` | 湖畔晴光，依照紫金港暮色原图中的小剧场、星辰灯和月牙楼绘制 |
+| `public/art/lotus.webp` | 荷风入画，参考[浙大官网校区风光](https://www.zju.edu.cn/english/visiting/list.psp)的[湖畔实景](https://www.zju.edu.cn/_upload/article/images/07/3e/c14e505e43f79669b79967127323/e30678d5-787b-4d4c-b2ea-1e6a185f49cf.jpg) |
+| `public/art/library.webp` | 书香浙里，参考[光影浙大 · 紫金港图书馆](https://www.zju.edu.cn/2018/0312/c32764a1513468/pagem.htm) |
+| `public/art/qizhen.png` | 1.0 版校园暮景，保留原有艺术构图 |
+
+三幅新插画以照片中的建筑轮廓和尺度为依据，由 AI 辅助绘制，局部景物与透视存在艺术处理。校园照片、校名校标、插画仅用于本项目内部演示，对外发布前请另行确认使用许可和校方审核要求。
+
 - `public/art/zju.svg` 为[浙江大学官网](https://www.zju.edu.cn/xxbs/list.htm)原版[白色校标与校名组合](https://www.zju.edu.cn/_upload/tpl/0b/bf/3007/template3007/static/media/mlogo.66388675484ae2a807b2ad65b1d31ca9.svg)。配色参照[浙大标识页](https://www.zju.edu.cn/english/mission_vision/list.htm)。本项目仍是内部演示，对外发布前请与学校确认校标、名称和内容的使用范围。
 
 ### 如何预览

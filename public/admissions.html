@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>历年招生 · 浙江大学甘肃招生智能辅助平台</title>
+  <meta name="theme-color" content="#04234e">
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/admissions.css">
   <link rel="stylesheet" href="/campus.css">
+  <link rel="stylesheet" href="/interior.css">
   <script type="module" src="/campus.js"></script>
+  <script type="module" src="/scenery.js"></script>
   <script type="module" src="/admissions.js"></script>
 </head>
 <body>
@@ -20,7 +24,15 @@
       <h1>浙江大学在甘肃历年招生</h1>
       <p class="subtitle" id="summary-text" role="status">正在读取历年招生资料…</p>
       <nav aria-label="页内导航">
-        <a href="#groups">录取分数与位次</a><a href="#majors">专业计划与学费</a><a href="#scores">历年校方原表</a>
+        <a href="#groups">
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V8"/></svg>录取分数与位次
+        </a>
+        <a href="#majors">
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zm10 1v14M5 9h3m-3 4h3m8-4h3m-3 4h3"/></svg>专业计划与学费
+        </a>
+        <a href="#scores">
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-18 5h18M10 10v10"/></svg>历年校方原表
+        </a>
       </nav>
     </section>
     <section id="groups" hidden>
@@ -29,7 +41,7 @@
         <div id="group-years" role="group" aria-label="选择专业组年份"></div>
       </div>
       <div id="highlights" aria-live="polite"></div>
-      <p>先看招生单位和科类，再核对普通类与专项。下表为各组最低分，位次供参考。点击组号可查看对应的专业计划。</p>
+      <p>请核对招生单位、科类和计划类型。表中列出各组最低分，位次供参考。点击带链接的分数卡或组号查看专业计划。</p>
       <div class="sheet" id="group-table"></div>
       <div id="group-notes"></div>
     </section>
@@ -47,13 +59,17 @@
         <label>计划类型<select id="track"></select></label>
         <label>招生单位<select id="school"></select></label>
         <label>专业、方向或组号<input id="term" type="search" autocomplete="off" placeholder="如 软件工程、临床、005"></label>
-        <button type="button" class="link-btn" id="reset-table">重置</button>
+        <button type="button" class="link-btn" id="reset-table">
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7"/></svg>重置
+        </button>
       </div>
       <div id="distribution" class="sheet"></div>
       <div class="details-title">
         <h3 id="hits" aria-live="polite"></h3>
         <label class="sort-label">排序<select id="sort"><option value="">默认顺序</option><option value="plan">计划人数从多到少</option><option value="min">专业最低分从高到低</option><option value="rank">专业位次从前到后</option><option value="tuition">学费从低到高</option></select></label>
-        <button type="button" id="export">下载明细 CSV ↓</button>
+        <button type="button" id="export">
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg>下载明细 CSV
+        </button>
       </div>
       <div class="sheet" id="major-table"></div>
       <p class="footnote">资料来自百度高考、GaokaoCompass 等公开汇总。核对当年计划可前往<a href="https://www.ganseea.cn/" target="_blank" rel="noopener noreferrer">甘肃省教育考试院 ↗</a>。</p>

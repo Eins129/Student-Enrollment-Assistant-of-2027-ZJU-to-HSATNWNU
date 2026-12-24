@@ -6,9 +6,13 @@
   <meta name="color-scheme" content="light">
   <meta name="referrer" content="no-referrer">
   <title>招生问答 · 浙江大学甘肃招生智能辅助平台</title>
+  <meta name="theme-color" content="#04234e">
+  <script src="/theme.js"></script>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/campus.css">
+  <link rel="stylesheet" href="/interior.css">
   <script type="module" src="/campus.js"></script>
+  <script type="module" src="/scenery.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -60,7 +64,10 @@
           </button>
         </div>
         <details id="filters">
-          <summary>分数与计划筛选<span id="summary"></span></summary>
+          <summary>
+            <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+            分数与计划筛选<span id="summary"></span>
+          </summary>
           <div class="fields">
             <label>招生年份<select name="year" id="year"><option value="">未指定</option></select></label>
             <label>首选科目<select name="subject"><option value="">未指定</option><option>物理</option><option>历史</option></select></label>
@@ -74,9 +81,18 @@
           <div id="suggestions">
             <p>试试这样问</p>
             <div class="prompts">
-              <button type="button"><strong>备考规划</strong><span>如何安排一周的数学复习？</span></button>
-              <button type="button"><strong>专业选择</strong><span>计算机和软件工程有什么区别？</span></button>
-              <button type="button"><strong>政策解读</strong><span>能举例解释平行志愿吗？</span></button>
+              <button type="button">
+                <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>
+                <strong>备考规划</strong><span>如何安排一周的数学复习？</span>
+              </button>
+              <button type="button">
+                <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m17 7-3 7-7 3 3-7zm-7 3 4 4"/></svg>
+                <strong>专业选择</strong><span>计算机和软件工程有什么区别？</span>
+              </button>
+              <button type="button">
+                <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13a2 2 0 0 1 2 2v3h-4m0 10V5a2 2 0 1 1 4 0M6 3a2 2 0 0 0-2 2v11m13 2a3 3 0 0 1-6 0v-2H2v2a3 3 0 0 0 3 3h9M8 8h5m-5 4h4"/></svg>
+                <strong>政策解读</strong><span>能举例解释平行志愿吗？</span>
+              </button>
             </div>
           </div>
           <div id="messages" role="region" aria-label="本次对话" tabindex="0" hidden></div>
@@ -84,12 +100,15 @@
           <div class="composer">
             <textarea id="chat-input" rows="2" aria-label="向 AI 提问" aria-describedby="subtitle chat-privacy" placeholder="输入你的问题，可以连续追问…" required disabled></textarea>
             <div class="actions">
-              <label class="thinking"><input type="checkbox" id="thinking"><span>深度思考</span></label>
+              <label class="thinking">
+                <input type="checkbox" id="thinking">
+                <span>深度思考</span>
+              </label>
               <span class="shortcut">Enter 发送，Shift + Enter 换行</span>
               <span id="chat-status" role="status"></span>
               <button id="send" type="submit" disabled>发送
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 20V4m-7 7 7-7 7 7"/>
+                  <path d="M3 9 21 3l-6 18-3-9L3 9zm9 3 9-9"/>
                 </svg>
               </button>
               <button id="stop" type="button" hidden><span aria-hidden="true"></span>停止生成</button>

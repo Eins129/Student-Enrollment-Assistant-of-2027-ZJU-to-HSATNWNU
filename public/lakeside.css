@@ -1,0 +1,220 @@
+/* 启真湖畔。以同一个画框给建筑、湖面、近岸灯座定位。 */
+.landing {
+  --shell:min(86%,1480px);
+  --title:#072f5e;
+  --text:#153c5d;
+  --trim:#885113;
+  --cta:#063e77;
+  --on-cta:white;
+  --button-bg:#faffffad;
+  --edge:#2f6188a6;
+  --sky:#d9f0ff;
+  --change:.88s;
+  background:var(--sky);
+  color:var(--text);
+}
+.landing[data-scene=night] {
+  --title:#fffdf7;
+  --text:#eff7ff;
+  --trim:#ffe0a4;
+  --cta:#ffdf9e;
+  --on-cta:#0a3156;
+  --button-bg:#061e4b8c;
+  --edge:#e2f6ffb0;
+  --sky:#061d47;
+}
+.landing body {
+  min-height:100svh;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  isolation:isolate;
+  position:relative;
+}
+.panorama { position:absolute; z-index:-1; inset:0; pointer-events:none; overflow:hidden; background:var(--sky); }
+.lake,#breeze,.panorama::before,.panorama::after { position:absolute; inset:0; width:100%; height:100%; }
+.lake { isolation:isolate; }
+.panorama::before,.panorama::after { content:""; z-index:1; }
+.panorama::before {
+  background:linear-gradient(180deg,#eaf7fff2,#eaf8ffbd 9%,transparent 22%),
+    linear-gradient(90deg,#f4fcfff5,#ecf8ffeb 20%,#eff9ffaf 38%,transparent 55%);
+  mask-image:linear-gradient(black 53%,#000c 69%,transparent 91%);
+}
+.panorama::after { background:linear-gradient(0deg,#031b3af5 0%,#062948ac 7%,transparent 19%); }
+[data-scene=night] .panorama::before {
+  background:linear-gradient(90deg,#03163699,#03183757 35%,transparent 55%),linear-gradient(#03183682,transparent 18%);
+}
+.view { position:absolute; top:49%; left:57.5%; }
+.view img { display:block; width:100%; height:auto; }
+/* 星辰灯在两张原图中本来就有。让它成为两个机位对齐的锚点。 */
+.morning {
+  --x:60.21%; --y:44.17%;
+  width:max(107%,145svh); transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)));
+  mask-image:linear-gradient(transparent,black 13%,black 88%,transparent);
+}
+.evening {
+  --x:34.45%; --y:48.67%; --glow:10%;
+  width:68%; transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)));
+  mask-image:linear-gradient(90deg,transparent,black 28%),linear-gradient(transparent,black 25%,black 74%,transparent);
+  mask-composite:intersect;
+  opacity:0;
+}
+.evening img { filter:brightness(.91) saturate(1.24); }
+[data-scene=night] .morning { opacity:0; }
+[data-scene=night] .evening { opacity:1; }
+.lake::before,.lake::after {
+  position:absolute; content:""; inset:-8%; z-index:-1;
+  background:center/cover url("/art/qizhen-day.png");
+  filter:blur(35px);
+}
+.lake::after {
+  background-image:linear-gradient(90deg,#011c45 4%,#061d4be6 39%,#06214e55 75%),url("/art/qizhen-dusk.png");
+  filter:blur(45px) saturate(1.5); opacity:0;
+}
+[data-scene=night] .lake::after { opacity:1; }
+/* 只改变实拍灯头周围的光照，不添加球体、灯杆或网架。 */
+.evening::after {
+  position:absolute; content:""; left:var(--x); top:var(--y);
+  transform:translate(-50%,-50%); width:var(--glow); aspect-ratio:1; opacity:0;
+  background:radial-gradient(closest-side,#fffdefff 0%,#fffbe8d8 16%,#ffda8190 21%,#fbbd4569 29%,#ffb53821 56%,transparent);
+  mix-blend-mode:screen;
+}
+[data-scene=night] .evening::after { opacity:1; }
+/* 日光下校标转为求是蓝，夜间用原白色校标。 */
+.landing .site-bar { min-height:clamp(82px,11.4svh,118px); }
+[data-scene=day] .campus-logo img {
+  filter:brightness(0) saturate(100%) invert(17%) sepia(90%) saturate(1634%) hue-rotate(191deg) brightness(90%);
+}
+[data-scene=day] .site-bar { border-color:#00396f38; color:var(--title); }
+[data-scene=day] :is(.site-head,.welcome) :focus-visible { outline-color:#915808; }
+@media(min-width:781px){
+  [data-scene=day] #site-links a { color:#082f54; font-weight:600; }
+  [data-scene=day] #site-links .external { background:#ffffff8f; border-color:#1e538b80; }
+  [data-scene=day] #site-links a:hover,[data-scene=day] #site-links a[aria-current] { color:#003e86; }
+  [data-scene=day] #site-links .external:hover { background:white; }
+  [data-scene=day] #site-links a::after { background:#095090; }
+}
+.welcome { align-self:center; padding:clamp(41px,6svh,98px) 0 clamp(80px,13svh,196px); }
+.welcome-copy { width:fit-content; }
+.motto { font-size:clamp(16px,1.22vw,21px); color:var(--trim); letter-spacing:.55em; gap:15px; }
+.motto::before,.motto::after { content:""; height:1px; width:52px; background:linear-gradient(90deg,transparent,currentColor); }
+.motto::after { transform:rotate(180deg); margin-left:-.55em; }
+.welcome h1 {
+  font:700 clamp(44px,min(4.65vw,8.35svh),82px)/1.35 var(--serif);
+  letter-spacing:.046em; margin:18px 0 24px -.035em; color:var(--title);
+}
+.welcome h1 span { display:block; }
+.introduction { font-size:clamp(16px,1.23vw,21px); letter-spacing:.02em; line-height:1.96; font-weight:450; }
+[data-scene=night] .welcome-copy { text-shadow:0 2px 14px #0116347a; }
+.welcome-links { gap:18px; margin-top:clamp(27px,4.2svh,58px); }
+.welcome-links a {
+  min-height:clamp(54px,4vw,64px); padding:0 clamp(20px,1.9vw,34px);
+  justify-content:center; gap:10px; border:1px solid var(--edge); border-radius:6px 19px;
+  background:var(--button-bg); backdrop-filter:blur(10px); color:var(--title);
+  line-height:1.5; font-weight:550; font-size:clamp(16px,1.17vw,20px);
+  box-shadow:0 4px 17px #10294a12; letter-spacing:.065em; text-shadow:none; text-decoration:none;
+}
+.welcome-links .go { gap:23px; border-color:transparent; background:var(--cta); color:var(--on-cta); }
+.welcome-links a:hover { transform:translateY(-3px); box-shadow:0 8px 22px #08285538; }
+.welcome-links .archives:hover { border-color:var(--title); }
+.welcome-links a:active { transform:translateY(0) scale(.985); }
+.go:hover svg { transform:translateX(5px); }
+.archives:hover svg { transform:rotate(-9deg); }
+
+/* 单个昼夜开关，星辰灯跟随照片同时切换。 */
+.welcome-base {
+  border-color:#f6faff52;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 20px;
+  font-size:13px; color:#fff; padding:14px 0 clamp(20px,3.4svh,42px); line-height:1.65;
+  text-shadow:0 1px 5px #001b40;
+}
+.credits { display:flex; align-items:center; gap:0 20px; flex-wrap:wrap; }
+.day-switch {
+  display:flex; align-items:center; justify-content:space-between; gap:6px; position:relative; isolation:isolate;
+  background:#041e3ea1; border:1px solid #ffffff7a; border-radius:40px; color:white;
+  min-height:44px; width:156px; padding:0 16px; font-weight:500; font-size:14px; backdrop-filter:blur(12px);
+}
+.day-switch::before {
+  content:""; position:absolute; inset:4px 50% 4px 4px; z-index:-1;
+  border-radius:40px; background:#fff4d9; box-shadow:0 2px 8px #03192e3d;
+}
+.day-switch[aria-checked=true]::before { transform:translateX(100%); }
+.day-switch[aria-checked=false] > :nth-child(-n+2),.day-switch[aria-checked=true] > :nth-last-child(-n+2) { color:#09345e; }
+.day-switch .moon { margin-left:auto; }
+.day-switch:hover { border-color:var(--gold); }
+.day-switch:active { transform:scale(.98); }
+@media(prefers-reduced-motion:no-preference){
+  .landing,.panorama,.view,.lake::after,.campus-logo img,.welcome h1,.motto,.site-bar {
+    transition:color .5s,background-color var(--change),opacity var(--change),filter .6s,border-color .5s;
+  }
+  .evening::after { transition:opacity .68s ease; }
+  .day-switch::before,.day-switch,.day-switch > *,.welcome-links a,.welcome-links svg {
+    transition:transform .28s var(--ease),background-color .3s,border-color .3s,color .3s,box-shadow .35s;
+  }
+}
+
+@media(max-width:1100px){
+  .landing { --shell:90%; }
+  .welcome h1 { font-size:5.05vw; }
+  .introduction { font-size:15px; }
+  .welcome-links a { font-size:15px; min-height:50px; padding-inline:19px; }
+  .welcome-base { font-size:12px; }
+  .credits { flex-direction:column; align-items:start; }
+}
+@media(max-height:680px) and (min-width:781px){
+  .landing .site-bar { min-height:70px; }
+  .welcome { padding-block:24px 48px; }
+  .welcome h1 { font-size:min(4.75vw,9svh); margin-block:11px 16px; }
+  .welcome-links { margin-top:20px; }
+  .welcome-base { padding-block:9px 16px; }
+}
+@media(max-width:780px),(max-aspect-ratio:11/10){
+  .landing { --shell:88%; --space:clamp(213px,33svh,465px); }
+  .landing .site-bar { min-height:clamp(68px,8.6svh,96px); }
+  .panorama { background:linear-gradient(163deg,var(--sky),#f9fcff 43%,#a4cee3 54%,#103458 85%); }
+  [data-scene=night] .panorama { background:linear-gradient(160deg,#021533,#0a2e67 47%,#072451 67%); }
+  .lake {
+    height:min(58%,calc(100% - 256px)); top:auto; bottom:12px; overflow:hidden;
+    mask-image:linear-gradient(transparent,#000 29%,#000 92%,transparent);
+  }
+  .view { top:51%; }
+  .morning { left:58%; width:clamp(108%,74svh,170%); }
+  .evening { left:29%; width:115%; mask-image:linear-gradient(transparent,#000 18%,#000 85%,transparent); }
+  .panorama::before,[data-scene=night] .panorama::before { background:none; }
+  .panorama::after { background:linear-gradient(0deg,#031e3e 0,#031e3ed9 48px,transparent 123px); }
+  .welcome { align-self:start; padding:clamp(23px,4.3svh,74px) 0 var(--space); }
+  .motto { font-size:15px; gap:11px; }
+  .motto::before,.motto::after { width:35px; }
+  .welcome h1 { font-size:clamp(30px,9.25vw,54px); line-height:1.4; margin:11px 0 16px -.03em; }
+  .introduction { max-width:29em; font-size:clamp(14px,3.75vw,17px); line-height:1.85; text-wrap:balance; }
+  .introduction br { display:none; }
+  .welcome-links { gap:12px; margin-top:22px; }
+  .welcome-links a { min-height:46px; padding:0 16px; font-size:14px; gap:7px; border-radius:5px 15px; }
+  .welcome-links .go { gap:13px; }
+  .welcome-links .go svg { width:23px; }
+  .welcome-base { border-top:none; flex-direction:row; justify-content:space-between; gap:5px; width:94%; padding:5px 0 max(12px,env(safe-area-inset-bottom)); }
+  .credits { flex-direction:column; gap:2px; font-size:11px; }
+  .day-switch { width:134px; font-size:13px; padding-inline:13px; gap:4px; }
+  .day-switch svg { width:16px; }
+  .filing { text-align:center; }
+}
+@media(max-width:780px) and (max-height:745px){
+  .landing { --space:clamp(134px,calc(100svh - 434px),230px); }
+  .landing .site-bar { min-height:60px; }
+  .welcome { padding-top:15px; }
+  .welcome h1 { margin-block:6px 10px; font-size:min(9.2vw,36px); }
+  .introduction { font-size:14px; }
+  .welcome-links { margin-top:15px; }
+  .welcome-base { gap:4px; padding-bottom:7px; }
+}
+@media(max-width:370px){
+  .welcome-links a { font-size:13px; padding-inline:12px; }
+  .credits { font-size:10px; gap:0 5px; }
+  .day-switch { width:120px; font-size:12px; padding-inline:10px; }
+}
+
+@media(max-height:650px) and (max-width:780px) {
+  .lake { bottom:19px; height:52%; }
+  .view { top:54%; }
+  .introduction { font-size:13px; }
+  .welcome { padding-top:10px; }
+}

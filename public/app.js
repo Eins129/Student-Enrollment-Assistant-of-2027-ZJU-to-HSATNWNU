@@ -20,6 +20,13 @@ for (let y = currentYear + 1; y >= 2017; y--) {
 const topics = [
   ['', '全部'], ['S', '在甘招生'], ['P', '专业与培养'], ['H', '高中备考'], ['UL', '择校与校园']
 ];
+const topicIcons = {
+  '': 'M4 4h6v6H4z m10 0h6v6h-6z M4 14h6v6H4z m10 0h6v6h-6z',
+  S: 'M3 6h18v13H3z M3 6l9 8 9-8',
+  P: 'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7',
+  H: 'M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1z M12 6v14',
+  UL: 'M2 9l10-6 10 6z M5 12v5m5-5v5m4-5v5m5-5v5 M3 20h18'
+};
 let items = [];
 let topic = '';
 let category = '';
@@ -123,8 +130,13 @@ function renderAnswer(data, admissions = '') {
     try {
       await navigator.clipboard.writeText(text);
       copy.textContent = '已复制';
-      timer = setTimeout(() => { copy.textContent = original; }, 2200);
+      copy.classList.add('copied');
+      timer = setTimeout(() => {
+        copy.textContent = original;
+        copy.classList.remove('copied');
+      }, 2200);
     } catch {
+      copy.classList.remove('copied');
       let manual = body.querySelector('textarea');
       if (!manual) {
         manual = node('textarea');
@@ -218,7 +230,16 @@ function selectTopic(value) {
 function setupCategories() {
   for (const [prefixes, label] of topics) {
     if (!prefixes || items.some(item => prefixes.includes(item.id[0]))) {
-      byId('categories').append(categoryButton(prefixes, label, selectTopic));
+      const button = categoryButton(prefixes, label, selectTopic);
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('class', 'pen');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(icon.namespaceURI, 'path');
+      path.setAttribute('d', topicIcons[prefixes]);
+      icon.append(path);
+      button.prepend(icon);
+      byId('categories').append(button);
     }
   }
   selectTopic('');
@@ -258,7 +279,7 @@ function updateMode() {
   document.title = (ai ? 'AI 问答' : '招生问答') + ' · 浙江大学甘肃招生智能辅助平台';
   form.dataset.mode = ai ? 'ai' : 'normal';
   byId('title').textContent = ai ? '想问哪些升学问题？' : '想了解哪些报考信息？';
-  byId('subtitle').textContent = ai ? '可以咨询招生政策、专业选择、备考方法和校园生活' : '查阅浙江大学在甘肃的招生资料';
+  byId('subtitle').textContent = ai ? '咨询招生政策、专业选择、备考和校园生活' : '查阅浙江大学在甘肃的招生资料';
   byId('chat-feedback').textContent = '';
   byId('service').textContent = !ai ? '输入关键词或大致问法，按相关性查找'
     : !ready ? '正在检查 AI 服务…'

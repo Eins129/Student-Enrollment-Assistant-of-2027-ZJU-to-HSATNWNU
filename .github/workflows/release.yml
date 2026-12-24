@@ -22,6 +22,9 @@ jobs:
       - run: node --check public/app.js
       - run: node --check public/campus.js
       - run: node --check public/admissions.js
+      - run: node --check public/lakeside.js
+      - run: node --check public/theme.js
+      - run: node --check public/scenery.js
       - run: node --test
 
   release:
@@ -42,6 +45,9 @@ jobs:
             public/index.html public/style.css public/app.js public/match.mjs \
             public/ask.html public/header.html public/campus.css public/campus.js \
             public/art/zju.svg public/art/qizhen.png \
+            public/lakeside.css public/lakeside.js public/theme.js public/interior.css public/scenery.js \
+            public/art/qizhen-day.png public/art/qizhen-dusk.png public/art/shore.webp public/art/lotus.webp public/art/library.webp \
+            public/fonts/sans-sc.woff2 public/fonts/serif-sc.woff2 public/fonts/OFL-sans.txt public/fonts/OFL-serif.txt \
             Dockerfile .dockerignore compose.yaml Caddyfile .env.example
           sha256sum gs-faq.tar.gz > gs-faq.tar.gz.sha256
           sha256sum -c gs-faq.tar.gz.sha256

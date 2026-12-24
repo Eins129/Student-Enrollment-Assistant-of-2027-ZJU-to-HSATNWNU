@@ -1,0 +1,476 @@
+/* 内页阅读区。根据当前问答模式与招生页切换校园风景。 */
+.inside {
+  --lake:#0d6967;
+  --deep:#04234e;
+  --glow:#0b477d;
+  --art:url("/art/shore.webp");
+  --paper:#f5f8fb;
+}
+.home:has(#ask[data-mode=ai]) {
+  --deep:#063640;
+  --glow:#0a6466;
+  --art:url("/art/lotus.webp");
+  --paper:#f3f8f7;
+}
+.records { --art:url("/art/library.webp"); }
+.inside .skyline {
+  height:335px;
+  overflow:hidden;
+  background:radial-gradient(ellipse 53% 130% at 33% 100%,var(--glow),var(--deep));
+}
+.inside .skyline::before {
+  content:"";
+  position:absolute;
+  inset:0 max(0px,50% - 875px) 0 auto;
+  width:clamp(750px,65vw,825px);
+  mask-image:linear-gradient(90deg,transparent,#000 39%);
+  /* 只裁边。建筑和灯架始终按画作自身宽高比等比显示。 */
+  background:linear-gradient(#031c3be3 0%,#041d3fa1 20%,transparent 43%,transparent 78%,#001d3f4d),var(--art) center 80% / cover;
+}
+.records .skyline::before, .home:has(#ask[data-mode=ai]) .skyline::before {
+  width:clamp(680px,68vw,875px);
+  background-position:center,center 52%;
+}
+.home:has(#ask[data-mode=ai]) .skyline::before {
+  background-image:linear-gradient(#062d3ae6,#062d3a9e 20%,transparent 54%),var(--art);
+}
+.inside .skyline::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent 20%,var(--deep) 30%,transparent 69%);
+  opacity:.47;
+}
+.ink-lines {
+  position:absolute;
+  width:70%;
+  height:50%;
+  bottom:0;
+  left:0;
+  z-index:1;
+  color:var(--gold);
+  opacity:.24;
+}
+.inside .section-name { min-height:34px; }
+.inside .mast { padding-top:30px; }
+.inside .mast h1 { margin-top:5px; font-weight:700; letter-spacing:.04em; }
+.inside .subtitle { color:#edf5ff; letter-spacing:.025em; }
+.inside h2, .entry .label, .prompts strong { font-family:var(--serif); font-weight:700; }
+.inside h2:not(#result-question)::before {
+  width:13px;
+  height:1em;
+  border-radius:2px 2px 0 0;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);
+  background:linear-gradient(#e6b76c 0 15%,transparent 15% 23%,var(--blue) 23%);
+  vertical-align:-.12em;
+}
+.pen {
+  width:18px;
+  height:18px;
+  flex:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  fill:none;
+}
+.open-scenes, .records .mast nav a, #reset-table, #export, #categories button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.open-scenes {
+  align-self:center;
+  margin-left:10px;
+  padding:5px 11px;
+  font-size:12px;
+  letter-spacing:.04em;
+  color:white;
+  border-radius:99px;
+  border:1px solid #ffffff63;
+  background:#ffffff0d;
+  backdrop-filter:blur(6px);
+}
+.open-scenes .pen, .records .mast nav .pen { color:var(--gold); }
+.open-scenes:hover, .records .mast nav a:hover { background:#fff4d6; color:#193b60; }
+.open-scenes:hover .pen, .records .mast nav a:hover .pen { color:#85520e; }
+
+/* 原图画卷 */
+:root:has(.gallery[open]) { overflow:hidden; }
+.gallery {
+  width:min(90vw,1320px);
+  max-width:none;
+  max-height:96dvh;
+  padding:0;
+  border:1px solid #ffffff4d;
+  background:var(--deep);
+  color:white;
+  border-radius:20px;
+  box-shadow:0 16px 80px #00102c88;
+}
+.gallery::backdrop { background:#020d20da; }
+.gallery > img { display:block; width:100%; height:min(49vw,max(100px,94dvh - 190px)); object-fit:contain; background:#01152b; }
+.gallery .caption { display:flex; align-items:center; justify-content:center; gap:28px; padding:13px 0; text-align:center; }
+.gallery strong { font:700 20px/1.4 var(--serif); letter-spacing:.14em; }
+.gallery .caption > div { min-width:142px; }
+.gallery small { display:block; margin-top:4px; color:#cfdae5; font-size:12px; }
+.gallery small a { margin-left:10px; padding:4px 0; color:var(--gold); }
+.gallery .caption button, .gallery .dismiss {
+  width:42px;
+  height:42px;
+  font-size:20px;
+  line-height:1;
+  background:#05203ab3;
+  border:1px solid #fff7;
+  border-radius:50%;
+}
+.gallery button:hover { color:var(--gold); border-color:currentColor; }
+.gallery .dismiss { position:absolute; top:12px; right:12px; font-size:25px; }
+.thumbnails {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  width:min(94%,440px);
+  margin:0 auto 14px;
+  gap:8px;
+}
+.thumbnails button {
+  padding:3px;
+  border-radius:8px;
+  border:1px solid transparent;
+  line-height:1.7;
+  color:#e3eefa;
+  font-size:12px;
+}
+.thumbnails button[aria-pressed=true] {
+  color:var(--gold);
+  border-color:currentColor;
+  background:#ffffff0b;
+}
+.thumbnails img { display:block; width:100%; aspect-ratio:2; object-fit:cover; margin-bottom:3px; border-radius:5px; }
+@media(max-height:510px) {
+  .gallery > img { height:max(100px,94dvh - 133px); }
+  .thumbnails img { display:none; }
+}
+
+/* 资料检索与答复 */
+#ask { margin-top:28px; box-shadow:0 14px 34px #06345f0d,0 2px 5px #072c4c10; }
+#ask[data-mode=ai] { --action:var(--lake); }
+.modes { padding:4px; border-radius:30px; background:#eef2f7; }
+.modes span { border-radius:30px; }
+.modes input:checked + span svg { color:#ffdf9a; }
+.modes input:checked + span, #submit, #send, #export, #group-years button[aria-pressed=true] {
+  background:linear-gradient(116deg,#0d559c,#013977);
+  box-shadow:0 3px 7px #0234631e;
+  color:white;
+}
+#reset, #reset-table { border-radius:8px; padding-inline:8px; min-height:38px; }
+#reset:hover, #reset-table:hover { color:var(--blue); background:#edf4fb; text-decoration:none; }
+.searchbox { padding-left:12px; border-color:#b5cadf; background:#fbfdff; }
+.searchbox input { caret-color:var(--blue); }
+#submit, #send, #export { border-radius:9px; }
+#submit svg, #send svg, #export .pen { color:var(--gold); }
+#filters summary { display:flex; gap:7px; align-items:center; flex-wrap:wrap; list-style:none; min-height:40px; }
+#filters summary::-webkit-details-marker { display:none; }
+#filters summary::after {
+  content:"";
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  width:6px;
+  height:6px;
+  margin:0 2px 4px;
+  transform:rotate(45deg);
+}
+#filters[open] summary::after { transform:translateY(3px) rotate(225deg); }
+#summary:not(:empty) { order:1; margin:0; color:var(--lake); }
+#categories button { border-radius:10px; min-height:41px; }
+#categories [aria-pressed=true] { background:#073f7d; border-color:#073f7d; }
+#categories [aria-pressed=true] .pen { color:var(--gold); }
+#categories .pen { color:#486988; }
+#questions, .home #sources, .sheet, .result { box-shadow:0 6px 24px #092d5005; }
+.tag { color:#456988; }
+.entry .label { font-size:17px; letter-spacing:.01em; }
+.entry summary { align-items:center; }
+.entry summary::after, .entry[open] summary::after {
+  content:"";
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:linear-gradient(currentColor,currentColor) center / 12px 1.5px no-repeat,
+    linear-gradient(currentColor,currentColor) center / 1.5px 12px no-repeat,#eff5fb;
+}
+.entry[open] summary::after, .entry summary:hover::after {
+  background-color:#073f7d;
+  color:white;
+}
+.entry[open] .reply { padding:0 0 23px; }
+.match-info { font-family:var(--sans,sans-serif); letter-spacing:0; }
+.reply .text { line-height:1.95; }
+.reply .links a, .admissions-more { color:var(--lake); }
+.copy { display:inline-flex; align-items:center; gap:9px; color:#204b70; border-radius:20px; }
+.copy::before {
+  content:"";
+  width:8px;
+  height:10px;
+  border:1.5px solid currentColor;
+  border-radius:2px;
+  box-shadow:-3px -3px 0 -1px #e6eef5,-3px -3px 0 0;
+  margin:2px 0 0 2px;
+}
+.copy.copied { background:#deefea; color:#155b48; }
+.copy.copied::before {
+  width:6px;
+  height:10px;
+  border-width:0 2px 2px 0;
+  border-radius:0;
+  box-shadow:none;
+  margin-top:-2px;
+  transform:rotate(45deg);
+}
+.admissions-card, .admissions-card:hover {
+  grid-template-columns:auto 1fr;
+  align-content:center;
+  gap:6px;
+  min-height:112px;
+  background:linear-gradient(110deg,#072754 4%,#0c477f 65%,#40678b);
+}
+.admissions-card .hall { height:65%; opacity:.52; right:-18px; }
+.admissions-card strong { grid-column:1 / -1; font:700 16px/1.6 var(--serif); letter-spacing:.01em; }
+.admissions-card span { color:#e1f0ff; margin:0; }
+.admissions-card svg:not(.hall) { grid-area:2 / 2; }
+aside .links a { font-size:14px; gap:8px; text-wrap:pretty; }
+
+/* 莲塘的青绿色延续到 AI 输入与建议。 */
+#ask[data-mode=ai] .modes input:checked + span, #send {
+  background:linear-gradient(116deg,#147978,#075453);
+}
+#ask[data-mode=ai] .modes, .user-question { background:#e9f4f1; }
+#ask[data-mode=ai] .modes label:hover input:not(:checked) + span { background:#d6e9e4; }
+.prompts button {
+  --tint:#185592;
+  --wash:#eff5fc;
+  --edge:#d9e6f6;
+  border:1px solid var(--edge);
+  background:linear-gradient(110deg,var(--wash),#ffffffa8),var(--wash);
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:14px;
+  padding:16px 18px;
+}
+.prompts button:nth-child(2) { --tint:#14665f; --wash:#eaf6f2; --edge:#cfe8df; }
+.prompts button:nth-child(3) { --tint:#835526; --wash:#fff4df; --edge:#f4e3c8; }
+.prompts .pen { float:left; width:20px; height:20px; color:var(--tint); margin:3px 9px 0 0; }
+.prompts strong { color:var(--tint); margin-bottom:7px; font-size:17px; }
+.prompts strong::after { font:400 17px/1.6 var(--sans,sans-serif); }
+.prompts button::before, .highlight::before {
+  content:"";
+  position:absolute;
+  inset:30% -10% -7% 45%;
+  z-index:-1;
+  opacity:.11;
+  background:repeating-radial-gradient(ellipse 86% 54% at 100% 120%,transparent 0 7px,var(--tint) 8px 9px,transparent 10px 16px);
+  mask-image:linear-gradient(-30deg,#000,transparent 78%);
+}
+.prompts button:hover { border-color:var(--tint); }
+.composer { padding:15px; border-color:#b2cfcc; }
+.composer:focus-within { border-color:var(--lake); box-shadow:0 0 0 3px #0b746516; }
+.thinking { padding:6px 11px; border:1px solid #cedddc; border-radius:24px; min-height:36px; }
+.thinking:has(:checked) { border-color:var(--lake); background:#e9f4f1; }
+.thinking:has(:focus-visible) { outline:3px solid #cf8d28; outline-offset:2px; }
+.thinking input:focus-visible { outline:none; }
+#stop { background:#8a4c34; }
+#chat-input { caret-color:var(--lake); }
+.home .chat-resources #sources h2 { font-size:20px; margin-bottom:14px; }
+.chat-resources .admissions-card { background:linear-gradient(115deg,#073841,#17686a 70%,#458985); }
+.chat-resources aside .links a { color:#285962; }
+.chat-resources aside .links a::after { color:#497f80; }
+
+/* 招生档案 */
+.records .mast nav { gap:10px; }
+.records .mast nav a { min-height:41px; }
+.records .skyline { height:315px; }
+#group-years { border:1px solid #dae5f1; background:#ebf1f8; }
+#group-years button { padding-block:6px; font-variant-numeric:tabular-nums; }
+.highlight {
+  --tint:#154f8c;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:linear-gradient(105deg,#fff,#edf5fd);
+}
+.highlight:nth-child(2) { --tint:#166861; background:linear-gradient(105deg,#fff,#eaf7f3); }
+.highlight:nth-child(3) { --tint:#85511b; background:linear-gradient(105deg,#fff,#fff5e5); }
+.highlight div { color:var(--tint); }
+.highlight strong { font-family:var(--serif); font-weight:700; letter-spacing:.02em; }
+.highlight a { color:inherit; text-decoration:none; }
+.highlight a::after { content:""; position:absolute; inset:0; }
+.highlight a::before {
+  content:"↗";
+  position:absolute;
+  top:15px;
+  right:15px;
+  width:24px;
+  height:24px;
+  text-align:center;
+  color:var(--tint);
+  font-weight:400;
+  line-height:24px;
+}
+.highlight:has(a:hover), .highlight:focus-within { border-color:var(--tint); box-shadow:0 5px 16px #002a490d; }
+.highlight a:hover::before { color:white; background:var(--tint); border-radius:50%; }
+.sheet { scrollbar-color:#b7cada #f5f8fc; }
+.records section[id] > p { text-wrap:pretty; }
+thead th { color:#1d4569; background:#e6eff8; }
+#group-table .group a { padding-inline:8px; border-radius:5px; }
+#group-table .group a:hover { text-decoration:none; background:#134c84; color:#fff; }
+.major button::before { font-family:var(--sans,sans-serif); color:#137569; }
+.controls { background:white; border:1px solid var(--line); }
+.details-title h3 { margin:0; font:700 18px/1.5 var(--serif); }
+#export { min-height:40px; }
+.up-link { outline-offset:4px; border-color:#c0d2e2; box-shadow:0 4px 12px #08284912; }
+.up-link:hover { background:var(--deep); color:var(--gold); }
+
+/* 宽屏、平板及手机 */
+@media(min-width:1720px) {
+  .inside .skyline::before { mask-image:linear-gradient(90deg,transparent,#000 39%,#000 86%,transparent); }
+}
+@media(min-width:900px) {
+  .chat-resources #sources { display:grid; grid-template-columns:29% auto; gap:0 32px; align-items:center; }
+  .chat-resources #source-heading { grid-column:1 / -1; }
+  .chat-resources .admissions-card { margin:0; max-width:none; }
+}
+@media(max-width:1050px) {
+  #categories { gap:6px; }
+  #categories button { gap:5px; padding-inline:10px; }
+  .admissions-card strong { font-size:15px; }
+  .home:not(:has(#ask[data-mode=ai])) .admissions-card .hall { opacity:.35; }
+}
+@media(min-width:731px) and (max-width:1030px) {
+  #groups .highlight p { font-size:13px; word-spacing:-.17em; }
+  .highlight { padding:12px; }
+  .highlight small { font-size:12px; }
+}
+@media(min-width:731px) and (max-width:800px) {
+  #groups .highlight p { font-size:12px; word-spacing:-.2em; }
+  .highlight { padding-inline:8px; }
+  .highlight small { font-size:11px; }
+}
+@media(max-width:930px) {
+  .inside .skyline::before, .records .skyline::before, .home:has(#ask[data-mode=ai]) .skyline::before { width:660px; }
+  .inside .skyline::after { background:linear-gradient(90deg,var(--deep) 26%,transparent 81%); opacity:.75; }
+  .inside .mast :is(h1,.subtitle,.section-name) { text-shadow:0 1px 5px #05213ba1; }
+  .open-scenes { background:#062a49aa; }
+  .records .mast nav { gap:6px; }
+  .records .mast nav a { padding-inline:10px; }
+  .highlight a::before { display:none; }
+  .highlight a { text-decoration:underline; text-underline-offset:3px; text-decoration-color:#8aa8af; }
+  .prompts button { padding:12px; }
+  .prompts strong { font-size:16px; }
+  .prompts .pen { width:18px; height:18px; margin-right:7px; }
+  .prompts span { font-size:13px; }
+}
+@media(max-width:840px) {
+  .inside .skyline { height:288px; }
+  .records .skyline { height:280px; }
+  .inside .mast { padding-top:18px; }
+  #ask { margin-top:24px; }
+  .entry .label { font-size:16px; }
+  .admissions-card .hall { height:87%; }
+  .chat-resources .admissions-card { max-width:none; }
+}
+@media(max-width:760px) {
+  .prompts button { padding:10px 12px; border-radius:9px; }
+  .prompts strong { font:600 14px/1.6 var(--sans,sans-serif); margin-right:10px; }
+  .prompts .pen { margin-top:2px; }
+  .composer { padding:10px; }
+  .records .mast nav .pen { display:none; }
+}
+@media(max-width:620px), (min-width:840px) and (max-width:980px) {
+  #categories .pen { display:none; }
+  #categories { display:grid; grid-template-columns:2.6fr 4.6fr 5.6fr 4.6fr 5.6fr; gap:4px; }
+  #categories button { padding-inline:0; font-size:clamp(12px,3.33vw,14px); }
+}
+@media(max-width:600px) {
+  .inside .mast { padding-top:14px; }
+  .inside .mast h1 { letter-spacing:.015em; }
+  /* 手机单独给建筑留出一段湖岸，不把楼身和灯压在标题下面。 */
+  .inside { --landscape:clamp(88px,27vw,132px); }
+  .inside .skyline { height:calc(245px + var(--landscape)); background:var(--deep); }
+  .inside .skyline::before, .records .skyline::before, .home:has(#ask[data-mode=ai]) .skyline::before {
+    inset:113px 0 0;
+    width:100%;
+    background:var(--art) center 60% / cover;
+    mask-image:linear-gradient(transparent,#000 46%);
+  }
+  .inside .skyline::after { background:linear-gradient(177deg,var(--deep) 141px,transparent 229px); opacity:1; }
+  .inside .subtitle { letter-spacing:0; }
+  .open-scenes { padding:6px 9px; gap:5px; margin-left:auto; }
+  .open-scenes .pen { width:16px; height:16px; }
+  .ink-lines { display:none; }
+  .gallery { width:95vw; border-radius:12px; }
+  .gallery .dismiss { width:36px; height:36px; top:7px; right:7px; }
+  .gallery strong { font-size:17px; }
+  .gallery .caption { padding:10px 0; gap:12px; }
+  .gallery > img { height:min(53vw,max(100px,94dvh - 184px)); }
+  .thumbnails { gap:3px; }
+  .thumbnails button { font-size:11px; }
+  #ask { margin-top:calc(23px + var(--landscape)); }
+  #reset { padding-inline:4px; }
+  #filters summary { font-size:13px; padding-bottom:7px; }
+  .searchbox { padding-left:5px; }
+  .entry .label { font-size:15px; }
+  #categories button { border-radius:8px; min-height:38px; }
+  .records .mast nav { gap:5px; margin-top:calc(11px + var(--landscape)); }
+  .records .mast nav a:not(:hover) { background:#08294ae8; }
+  .records .mast nav a { gap:0; padding-inline:clamp(5px,4vw - 7px,14px); min-height:38px; }
+  #group-years { max-width:none; }
+  .details-title h3 { font-size:15px; }
+  #export { font-size:13px; padding-inline:11px; }
+}
+@media(max-width:440px) {
+  .prompts .pen { display:none; }
+  .prompts button { padding-inline:9px; }
+  .prompts strong { font-size:13px; margin-right:6px; }
+  .entry .reply .text, .result .text, .turn .text { font-size:15px; }
+  .records .mast nav { margin-top:calc(19px + var(--landscape)); }
+  .records .mast nav a { flex:1 1 auto; font-size:clamp(11px,3.1vw,13px); }
+  .inside .section-name { gap:6px; letter-spacing:.075em; }
+  .inside .section-name::before { width:14px; }
+  .inside .section-name #demo { padding-left:7px; }
+  #summary:not(:empty) { width:100%; }
+  #chat-privacy, #privacy { font-size:12px; }
+}
+@media(max-width:390px) {
+  .open-scenes { width:36px; height:36px; flex:none; }
+  .open-scenes span, .inside .section-name::before { display:none; }
+}
+@media(max-width:360px) {
+  .records .mast nav a { padding-inline:3px; }
+  .inside .mast h1 { font-size:22px; }
+  .highlight { column-gap:2px; }
+  #groups .highlight p { word-spacing:-.2em; }
+}
+
+/* 轻交互 */
+@media(prefers-reduced-motion:no-preference) {
+  .home .skyline::before { animation:appear .48s ease-out both; }
+  .home:has(#ask[data-mode=ai]) .skyline::before { animation:arrive .48s var(--ease) both; }
+  .gallery[open] { animation:arrive .3s var(--ease) both; }
+  .gallery[open]::backdrop { animation:appear .22s both; }
+  .open-scenes,.gallery button,.highlight,.prompts button {
+    transition:color .25s,background-color .25s,border-color .25s,box-shadow .25s,transform .25s var(--ease);
+  }
+  #submit svg, #send svg, #export svg, #reset svg, #reset-table svg, .admissions-card svg, #filters summary::after, .up-link svg {
+    transition:transform .32s var(--ease);
+  }
+  #submit:hover svg, .admissions-card:hover svg:not(.hall) { transform:translateX(4px); }
+  #send:hover svg { transform:translate(2px,-2px); }
+  #export:hover svg { transform:translateY(2px); }
+  #reset:hover svg, #reset-table:hover svg { transform:rotate(-38deg); }
+  .up-link:hover svg { transform:translateY(-3px); }
+  .admissions-card:hover .hall { transform:translateX(-6px); }
+  .highlight:has(a:hover),.prompts button:hover { transform:translateY(-2px); }
+  #submit:active, #send:active, #export:active, .open-scenes:active { transform:scale(.98); }
+}
+#submit:hover, #send:hover, #export:hover { filter:brightness(1.13); }
