@@ -38,6 +38,7 @@ public/fonts/*
 !public/theme.js
 !public/interior.css
 !public/scenery.js
+!public/paintings.js
 !public/art/lotus.webp
 !public/art/library.webp
 !public/fonts/sans-sc.woff2

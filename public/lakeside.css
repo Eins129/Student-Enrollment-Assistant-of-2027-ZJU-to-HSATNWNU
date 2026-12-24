@@ -9,7 +9,6 @@
   --button-bg:#faffffad;
   --edge:#2f6188a6;
   --sky:#d9f0ff;
-  --change:.88s;
   background:var(--sky);
   color:var(--text);
 }
@@ -59,8 +58,9 @@
   background:linear-gradient(90deg,#031332dd,#031b3d99 34%,transparent 56%),
     linear-gradient(#0114349c,transparent 25%); opacity:0;
 }
-[data-scene=night] .panorama::before { opacity:0; }
-[data-scene=night] .panorama::after { opacity:1; }
+[data-scene=night] .panorama { --daylight:0; }
+.panorama::before { opacity:var(--daylight,1); }
+.panorama::after { opacity:calc(1 - var(--daylight,1)); }
 .landing body::after {
   content:""; position:absolute; pointer-events:none; inset:auto 0 0; height:max(115px,17svh);
   z-index:-1; background:linear-gradient(0deg,#041c3bfa,#05204199 45%,transparent);
@@ -73,7 +73,8 @@
 [data-scene=day] .site-bar { border-color:#00396f38; color:var(--title); }
 [data-scene=day] :is(.site-head,.welcome) :focus-visible { outline-color:#915808; }
 @media(min-width:781px){
-  [data-scene=day] #site-links a { color:#082f54; font-weight:600; }
+  .landing #site-links a { font-weight:600; }
+  [data-scene=day] #site-links a { color:#082f54; }
   [data-scene=day] #site-links .external { background:#ffffff8f; border-color:#1e538b80; }
   [data-scene=day] #site-links a:hover,[data-scene=day] #site-links a[aria-current] { color:#003e86; }
   [data-scene=day] #site-links .external:hover { background:white; }
@@ -90,7 +91,8 @@
 }
 .welcome h1 span { display:block; }
 .introduction { font-size:clamp(16px,1.23vw,21px); letter-spacing:.02em; line-height:1.96; font-weight:450; }
-[data-scene=night] .welcome-copy { text-shadow:0 2px 14px #0116347a; }
+[data-scene=night] .welcome-copy { text-shadow:0 2px 12px #0116348a; }
+[data-scene=day] .welcome h1 { text-shadow:0 1px 9px #f6fdff80; }
 .welcome-links { gap:18px; margin-top:clamp(27px,4.2svh,58px); }
 .welcome-links a {
   min-height:clamp(54px,4vw,64px); padding:0 clamp(20px,1.9vw,34px);
@@ -143,8 +145,8 @@
 .day-switch:hover { border-color:var(--gold); }
 .day-switch:active { transform:scale(.98); }
 @media(prefers-reduced-motion:no-preference){
-  .landing,.panorama::before,.panorama::after,.campus-logo img,.welcome h1,.motto,.site-bar {
-    transition:color .5s,background-color var(--change),opacity var(--change),filter .6s,border-color .5s;
+  .landing,.campus-logo img,.welcome h1,.motto,.site-bar {
+    transition:color .19s,background-color .5s,filter .22s,border-color .42s;
   }
   .day-switch:hover .sun { transform:rotate(45deg); }
   .day-switch:hover .moon { transform:rotate(-16deg); }

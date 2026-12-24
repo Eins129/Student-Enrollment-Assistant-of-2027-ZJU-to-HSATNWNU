@@ -20,6 +20,7 @@ const files=new Map([
   ['/lakeside.js', ['lakeside.js','text/javascript']],
   ['/theme.js', ['theme.js','text/javascript']],
   ['/interior.css', ['interior.css','text/css']],
+  ['/paintings.js', ['paintings.js','text/javascript']],
   ['/scenery.js', ['scenery.js','text/javascript']],
   ['/art/shore.webp', ['art/shore.webp','image/webp']],
   ['/art/lotus.webp', ['art/lotus.webp','image/webp']],

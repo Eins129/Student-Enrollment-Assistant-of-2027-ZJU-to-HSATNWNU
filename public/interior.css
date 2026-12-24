@@ -25,6 +25,12 @@
   --edge:#d5c5a9;
   --accent-ink:#79511a;
 }
+/* 外部 SVG 作为背景加载时，有些浏览器不会透传页面的减动偏好。 */
+@media(prefers-reduced-motion:reduce) {
+  .inside { --drawing:url("/art/ink-lake.svg#still"); }
+  .home:has(#ask[data-mode=ai]) { --drawing:url("/art/ink-lotus.svg#still"); }
+  .records { --drawing:url("/art/ink-ginkgo.svg#still"); }
+}
 /* 长卷持续停留在页边，白色阅读面板遮住中间部分。 */
 .inside body::before {
   content:"";
@@ -84,22 +90,31 @@
   #suggestions > p::after { transform:translateY(-55%); background-position:31px 30%; }
 }
 .inside .skyline {
+  --scene-y:80%;
   height:335px;
   overflow:hidden;
   background:radial-gradient(ellipse 53% 130% at 33% 100%,var(--glow),var(--deep));
 }
-.inside .skyline::before {
+.inside .skyline::before,.inside .skyline > .scene-fx {
   content:"";
   position:absolute;
   inset:0 max(0px,50% - 875px) 0 auto;
   width:clamp(750px,65vw,825px);
   mask-image:linear-gradient(90deg,transparent,#000 39%);
-  /* 只裁边。建筑和灯架始终按画作自身宽高比等比显示。 */
-  background:linear-gradient(#031c3be3 0%,#041d3fa1 20%,transparent 43%,transparent 78%,#001d3f4d),var(--art) center 80% / cover;
+  height:100%;
 }
-.records .skyline::before, .home:has(#ask[data-mode=ai]) .skyline::before {
-  width:clamp(680px,68vw,875px);
-  background-position:center,center 52%;
+.inside .skyline::before {
+  /* 只裁边。建筑和灯架始终按画作自身宽高比等比显示。 */
+  background:linear-gradient(#031c3be3 0%,#041d3fa1 20%,transparent 43%,transparent 78%,#001d3f4d),var(--art) center var(--scene-y) / cover;
+}
+:is(.records,.home:has(#ask[data-mode=ai])) .skyline { --scene-y:52%; }
+:is(.records,.home:has(#ask[data-mode=ai])) .skyline::before,
+:is(.records,.home:has(#ask[data-mode=ai])) .skyline > .scene-fx { width:clamp(680px,68vw,875px); }
+.scene-fx { pointer-events:none; display:block; }
+.inside .skyline > .scene-fx {
+  filter:opacity(.72);
+  mask-image:linear-gradient(90deg,transparent,#000 39%),linear-gradient(transparent 18%,#000 46%);
+  mask-composite:intersect;
 }
 .home:has(#ask[data-mode=ai]) .skyline::before {
   background-image:linear-gradient(#062d3ae6,#062d3a9e 20%,transparent 54%),var(--art);
@@ -183,7 +198,10 @@
   box-shadow:0 16px 80px #00102c88;
 }
 .gallery::backdrop { background:#020d20da; }
-.gallery > img { display:block; width:100%; height:min(49vw,max(100px,94dvh - 190px)); object-fit:contain; background:#01152b; }
+.gallery > img,.gallery > .scene-fx { display:block; width:100%; height:min(49vw,max(100px,94dvh - 190px)); }
+.gallery > img { object-fit:contain; background:#01152b; }
+.gallery > .scene-fx { position:absolute; top:0; left:0; }
+.gallery .dismiss { z-index:1; }
 .gallery .caption { display:flex; align-items:center; justify-content:center; gap:28px; padding:13px 0; text-align:center; }
 .gallery strong { font:700 20px/1.4 var(--serif); letter-spacing:.14em; }
 .gallery .caption > div { min-width:142px; }
@@ -222,7 +240,7 @@
 }
 .thumbnails img { display:block; width:100%; aspect-ratio:2; object-fit:cover; margin-bottom:3px; border-radius:5px; }
 @media(max-height:510px) {
-  .gallery > img { height:max(100px,94dvh - 133px); }
+  .gallery > img,.gallery > .scene-fx { height:max(100px,94dvh - 133px); }
   .thumbnails img { display:none; }
 }
 
@@ -473,7 +491,7 @@ thead th { color:#1d4569; background:#e6eff8; }
 
 /* 宽屏、平板及手机 */
 @media(min-width:1720px) {
-  .inside .skyline::before { mask-image:linear-gradient(90deg,transparent,#000 39%,#000 86%,transparent); }
+  .inside .skyline::before,.inside .skyline > .scene-fx { mask-image:linear-gradient(90deg,transparent,#000 39%,#000 86%,transparent); }
 }
 @media(min-width:900px) {
   .chat-resources #sources { display:grid; grid-template-columns:29% auto; gap:0 32px; align-items:center; }
@@ -497,7 +515,8 @@ thead th { color:#1d4569; background:#e6eff8; }
   .highlight small { font-size:11px; }
 }
 @media(max-width:930px) {
-  .inside .skyline::before, .records .skyline::before, .home:has(#ask[data-mode=ai]) .skyline::before { width:660px; }
+  :is(.inside,.records,.home:has(#ask[data-mode=ai])) .skyline::before,
+  :is(.inside,.records,.home:has(#ask[data-mode=ai])) .skyline > .scene-fx { width:660px; }
   .inside .skyline::after { background:linear-gradient(90deg,var(--deep) 26%,transparent 81%); opacity:.75; }
   .inside .mast :is(h1,.subtitle,.section-name) { text-shadow:0 1px 5px #05213ba1; }
   .open-scenes { background:#062a49aa; }
@@ -536,12 +555,15 @@ thead th { color:#1d4569; background:#e6eff8; }
   .inside .mast h1 { letter-spacing:.015em; }
   /* 手机单独给建筑留出一段湖岸，不把楼身和灯压在标题下面。 */
   .inside { --landscape:clamp(88px,27vw,132px); }
-  .inside .skyline { height:calc(245px + var(--landscape)); background:var(--deep); }
-  .inside .skyline::before, .records .skyline::before, .home:has(#ask[data-mode=ai]) .skyline::before {
+  :is(.inside,.home:has(#ask[data-mode=ai])) .skyline { --scene-y:60%; height:calc(245px + var(--landscape)); background:var(--deep); }
+  :is(.inside,.records,.home:has(#ask[data-mode=ai])) .skyline::before,
+  :is(.inside,.records,.home:has(#ask[data-mode=ai])) .skyline > .scene-fx {
     inset:113px 0 0;
-    width:100%;
-    background:var(--art) center 60% / cover;
+    width:100%; height:calc(100% - 113px);
     mask-image:linear-gradient(transparent,#000 46%);
+  }
+  :is(.inside,.home:has(#ask[data-mode=ai])) .skyline::before {
+    background:var(--art) center var(--scene-y) / cover;
   }
   .inside .skyline::after { background:linear-gradient(177deg,var(--deep) 141px,transparent 229px); opacity:1; }
   .inside .subtitle { letter-spacing:0; }
@@ -552,7 +574,7 @@ thead th { color:#1d4569; background:#e6eff8; }
   .gallery .dismiss { width:36px; height:36px; top:7px; right:7px; }
   .gallery strong { font-size:17px; }
   .gallery .caption { padding:10px 0; gap:12px; }
-  .gallery > img { height:min(53vw,max(100px,94dvh - 184px)); }
+  .gallery > img,.gallery > .scene-fx { height:min(53vw,max(100px,94dvh - 184px)); }
   .thumbnails { gap:3px; }
   .thumbnails button { font-size:11px; }
   #ask { margin-top:calc(23px + var(--landscape)); }
@@ -598,8 +620,8 @@ thead th { color:#1d4569; background:#e6eff8; }
   .thinking input, .highlight a::before, .entry summary::after, .composer {
     transition:border-color .24s,background-color .24s,box-shadow .24s,transform .24s var(--ease);
   }
-  .home .skyline::before { animation:appear .48s ease-out both; }
-  .home:has(#ask[data-mode=ai]) .skyline::before { animation:arrive .48s var(--ease) both; }
+  .home .skyline::before,.home .skyline > .scene-fx { animation:appear .48s ease-out both; }
+  .home:has(#ask[data-mode=ai]) .skyline::before,.home:has(#ask[data-mode=ai]) .skyline > .scene-fx { animation:arrive .48s var(--ease) both; }
   .gallery[open] { animation:arrive .3s var(--ease) both; }
   .gallery[open]::backdrop { animation:appear .22s both; }
   .open-scenes,.gallery button,.highlight,.prompts button {

@@ -1,4 +1,4 @@
-import {sky,lighting,egrets,glow,seed} from './sky.js';
+import {sky,lighting,egrets,glow,seed,smooth} from './sky.js';
 import {materials,campus} from './shoreline.js';
 import {reflect} from './water.js';
 import {drawLotus} from './lotus.js';
@@ -52,7 +52,8 @@ function nearBank(c,e) {
 async function start() {
   await art.decode();
   const scene=materials(art);
-  let next=0,last=-Infinity,frame;
+  let next=0,last=-Infinity,frame,mist;
+  const panorama=canvas.parentElement;
   function size() {
     const {width,height}=canvas.getBoundingClientRect();
     if(!width || !height)return;
@@ -81,6 +82,12 @@ async function start() {
       const e={...frame,still,time,phase:window.campusTime.sample(Date.now()),
         wind:.9+.17*Math.sin(time*.65)+.09*Math.sin(time*1.7)};
       lighting(e);
+      // 文案背后的雾色与天光同相变化，快速反转也从当前亮度接续。
+      const level=smooth(-.116,.116,e.altitude).toFixed(3);
+      if(level!==mist) {
+        panorama.style.setProperty('--daylight',level);
+        mist=level;
+      }
       sky(ctx,e);
       egrets(ctx,e);
       campus(ctx,e,scene);

@@ -65,19 +65,44 @@ function cloudLayer(high) {
   ctx.putImageData(frame,0,0);
   return layer;
 }
+// 保留高低两层云的纹理，按天光分档缓存染色，不在每一帧重算噪声。
 const clouds=[];
+function cloudAt(i,shade) {
+  const {base,canvas,ctx}=clouds[i];
+  const tint=rgb(shade);
+  if(clouds[i].tint!==tint) {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(base,0,0);
+    ctx.globalCompositeOperation='source-atop';
+    ctx.globalAlpha=.79;
+    ctx.fillStyle=tint;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='source-over';
+    clouds[i].tint=tint;
+  }
+  return canvas;
+}
 export function lighting(env) {
   const {phase,width:w,horizon:h,mobile}=env;
   const a=(phase-6)*Math.PI/12;
   const altitude=Math.sin(a);
-  const day=smooth(-.29,.32,altitude);
-  const warm=1-smooth(.015,.435,Math.abs(altitude+.015));
-  const bright=smooth(-.08,.78,altitude);
+  const day=smooth(-.325,.36,altitude);
+  const bright=smooth(-.03,.82,altitude);
   const sunset=phase>12;
-  const twilight=sunset ? [255,157,100] : [255,190,160];
-  const zenith=mix(mix([5,19,55],[62,154,226],day),[63,78,150],warm*.63);
-  const middle=mix(mix([13,57,118],[138,212,252],day),sunset?[236,130,124]:[242,178,176],warm*.72);
-  const edge=mix(mix([51,105,161],[255,249,220],day),twilight,warm);
+  const ember=smooth(-.32,.037,altitude)*(1-smooth(.06,.58,altitude));
+  const warm=smooth(-.4,-.018,altitude)*(1-smooth(.015,.63,altitude));
+  const blue=smooth(-.59,-.25,altitude)*(1-smooth(-.23,.09,altitude));
+  const twilight=sunset ? [255,163,91] : [255,201,151];
+  const noon=smooth(.41,1,altitude);
+  const highSky=mix([76,157,222],[44,140,219],noon);
+  const lowSky=mix([11,33,73],[4,15,46],smooth(-.4,-1,altitude));
+  const zenith=mix(mix(mix(lowSky,highSky,day),[51,75,147],warm*.51),[16,35,95],blue*.71);
+  const daylight=mix([165,213,239],[128,209,253],noon);
+  const middle=mix(mix(mix([11,48,99],daylight,day),sunset?[213,119,132]:[240,166,170],warm*.68),[81,87,158],blue*.79);
+  const edge=mix(mix(mix([42,94,148],[255,250,216],day),[231,133,146],blue*.89),twilight,warm);
+  const shade=mix(mix(mix([55,94,152],[253,254,255],day),[169,132,180],blue),[255,198,154],ember);
+  const lampPower=(1-smooth(-.162,.066,altitude))*(.93+.048*Math.sin((env.time||0)*1.47)+.021*Math.cos((env.time||0)*3.07));
   const orb=(offset,elevation)=>{
     const span=mobile?.28:.168;
     return {
@@ -86,7 +111,7 @@ export function lighting(env) {
       r:Math.min(w,h)*(mobile?.038:.047)
     };
   };
-  Object.assign(env,{day,warm,altitude,bright,zenith,middle,edge,
+  Object.assign(env,{day,warm,altitude,bright,zenith,middle,edge,blue,ember,shade,lampPower,
     lights:1-smooth(-.17,.09,altitude),
     sun:orb(0,altitude), moon:orb(Math.PI,-altitude)});
 }
@@ -119,6 +144,12 @@ export function sky(ctx,e) {
   ctx.fillStyle=gradient;
   ctx.fillRect(0,0,w,h+2);
   ctx.save();
+  if(e.ember>0 || e.blue>0){
+    const east=e.phase>12?.86:.48;
+    ctx.globalAlpha=e.ember*.81+e.blue*.18;
+    glow(ctx,w*east,h*.94,h*.78,[[0,'#ffedb6ef'],[.19,'#ffbd75bd'],[.55,'#ff857238'],[1,'#ff787600']]);
+    ctx.globalAlpha=1;
+  }
   const dark=1-smooth(-.58,-.03,altitude);
   if(dark>0) {
     for(const [x,y,r,s] of stars) {
@@ -157,7 +188,7 @@ export function sky(ctx,e) {
     ctx.rotate(.27+.08*Math.sin(time*.21));
     for(let i=0;i<6;i++) {
       ctx.rotate(.125+.035*Math.cos(time*.28+2*i));
-      ctx.globalAlpha=(.046+warm*.11)*(.71+.29*Math.cos(time*.71+4*i));
+      ctx.globalAlpha=smooth(.03,.3,altitude)*(.046+warm*.11)*(.71+.29*Math.cos(time*.71+4*i));
       ctx.beginPath();ctx.moveTo(-r*.42,0);ctx.lineTo(r*.42,0);
       ctx.lineTo((h-y)*.082,h-y);ctx.lineTo(-(h-y)*.062,h-y);ctx.fill();
     }
@@ -173,11 +204,18 @@ export function sky(ctx,e) {
     ctx.bezierCurveTo(x-r*.89,y+.13*r,x+.05*r,y+r*1.05,x+.845*r,y+.537*r);
     ctx.fill();
   }
-  if (!clouds.length) clouds.push(cloudLayer(true),cloudLayer(false));
+  if(!clouds.length) {
+    for(const high of [true,false]){
+      const base=cloudLayer(high),canvas=document.createElement('canvas');
+      canvas.width=base.width;canvas.height=base.height;
+      clouds.push({base,canvas,ctx:canvas.getContext('2d')});
+    }
+  }
   const size=Math.max(w,h*1.8);
-  clouds.forEach((layer,i)=>{
+  clouds.forEach((_,i)=>{
+    const layer=cloudAt(i,i ? mix(e.shade,[255,229,160],e.ember*.46) : e.shade);
     const dx=(time*(i?3.5:6.1))%size;
-    ctx.globalAlpha=(i?.11:.08)+day*(i?.62:.31)+warm*(i?.21:.09);
+    ctx.globalAlpha=(i?.21:.14)+day*(i?.53:.28)+e.blue*.085+warm*(i?.17:.085);
     const cy=(mobile ? .51 : .06)*h+i*h*(mobile?.235:.415);
     const ch=h*(mobile ? .245 : .46);
     for(let j=-1;j<1;j++)ctx.drawImage(layer,dx+j*size,cy,size+1,ch);
@@ -186,7 +224,7 @@ export function sky(ctx,e) {
   if(warm>0) {
     const veil=ctx.createLinearGradient(0,h*.27,0,h);
     veil.addColorStop(0,'#f89b7500');
-    veil.addColorStop(1,'#ffb36cac');
+    veil.addColorStop(1,'#ffb36c6c');
     ctx.globalAlpha=warm;
     ctx.fillStyle=veil;ctx.fillRect(0,0,w,h);
   }

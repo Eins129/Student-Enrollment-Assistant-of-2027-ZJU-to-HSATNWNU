@@ -35,10 +35,28 @@
   function save() {
     try { sessionStorage.setItem(key,JSON.stringify({epoch,anchor})); } catch {}
   }
+  // 只在手动切换时放慢晨昏。每个半天在日出或日落附近多分配一段时间，
+  // 然后反求时刻。正向、途中反转及跨过午夜时沿用同一条连续曲线。
+  function exposure(h) {
+    const n=Math.floor(h/12);
+    const k=Math.max(0,Math.min(1,(h-12*n-3.75)/4.5));
+    return h+5.5*(n+k*k*(3-2*k));
+  }
+  function interpolate(from,to,u) {
+    if(u<=0)return from;
+    if(u>=1)return to;
+    const aim=exposure(from)+(exposure(to)-exposure(from))*u*u*(3-2*u);
+    let lo=Math.min(from,to),hi=Math.max(from,to);
+    for(let i=0;i<27;i++) {
+      const m=(lo+hi)*.5;
+      if(exposure(m)<aim)lo=m;else hi=m;
+    }
+    return (lo+hi)*.5;
+  }
   function phase(now,still=reduce.matches) {
     if (transition && now < epoch) {
       const u = Math.max(0, 1 - (epoch-now)/duration);
-      return wrap(transition.from + (anchor-transition.from)*u*u*(3-2*u));
+      return wrap(interpolate(transition.from,anchor,u));
     }
     transition = null;
     return wrap(anchor + (still ? 0 : Math.max(0,now-epoch)*24/period));

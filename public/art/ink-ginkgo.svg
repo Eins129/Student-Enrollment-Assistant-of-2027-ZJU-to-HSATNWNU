@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none" id="still">
   <title>金叶疏窗</title>
+  <style>
+    #still:target .leaf { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .leaf { transform-origin: 5px 43px; animation: flutter 10s ease-in-out infinite; }
+      .leaf.tip { animation-delay: -.9s; }
+      .leaf.lower { animation-duration: 12s; animation-delay: -4s; }
+    }
+    @keyframes flutter {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-2.6deg); }
+      72% { transform: rotate(1.2deg); }
+    }
+  </style>
   <defs>
     <linearGradient id="autumn" x1=".7" y1="0" x2=".32" y2="1">
       <stop stop-color="#cc9337"/><stop offset=".68" stop-color="#dfb55d"/><stop offset="1" stop-color="#e9cb7d"/>
@@ -47,8 +60,8 @@
   <use href="#sprig" transform="translate(82 111) rotate(30) scale(.63)"/>
   <use href="#fan" transform="translate(148 87) rotate(55) scale(.64)"/>
   <use href="#sprig" transform="translate(40 129) rotate(211) scale(.83)"/>
-  <use href="#fan" transform="translate(90 149) rotate(150) scale(.54)"/>
-  <use href="#fan" transform="translate(128 173) rotate(137) scale(.73)"/>
+  <g transform="translate(90 149) rotate(150) scale(.54)"><use class="leaf" href="#fan"/></g>
+  <g transform="translate(128 173) rotate(137) scale(.73)"><use class="leaf tip" href="#fan"/></g>
   <use href="#fan" transform="translate(196 136) rotate(96) scale(.59)"/>
   <use href="#fan" transform="translate(39 277) rotate(-43) scale(.47)"/>
   <use href="#fan" transform="translate(78 393) rotate(135) scale(.31 .57)"/>
@@ -57,7 +70,7 @@
   <use href="#fan" transform="translate(1400 205) rotate(-118) scale(.39 .61)"/>
   <use href="#fan" transform="translate(1330 296) rotate(-36) scale(.41)"/>
   <use href="#sprig" transform="translate(1383 477) rotate(14) scale(1.07)"/>
-  <use href="#fan" transform="translate(1301 505) rotate(-31) scale(.69)"/>
+  <g transform="translate(1301 505) rotate(-31) scale(.69)"><use class="leaf lower" href="#fan"/></g>
   <use href="#fan" transform="translate(1282 535) rotate(-65) scale(.72)"/>
   <use href="#sprig" transform="translate(1372 555) rotate(174) scale(.92)"/>
   <use href="#fan" transform="translate(1286 577) rotate(148) scale(.76)"/>

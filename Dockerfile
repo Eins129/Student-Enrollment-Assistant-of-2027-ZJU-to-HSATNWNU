@@ -6,7 +6,7 @@ COPY public/index.html public/app.js public/match.mjs public/style.css ./public/
 COPY public/ask.html public/header.html public/campus.css public/campus.js ./public/
 COPY public/art/zju.svg public/art/qizhen.png ./public/art/
 COPY public/admissions.html public/admissions.js public/admissions.css ./public/
-COPY public/lakeside.css public/lakeside.js public/theme.js public/interior.css public/scenery.js ./public/
+COPY public/lakeside.css public/lakeside.js public/theme.js public/interior.css public/scenery.js public/paintings.js ./public/
 COPY public/sky.js public/shoreline.js public/water.js public/lotus.js ./public/
 COPY public/art/ink-lake.svg public/art/ink-lotus.svg public/art/ink-ginkgo.svg ./public/art/
 COPY public/art/shore.webp public/art/lotus.webp public/art/library.webp ./public/art/

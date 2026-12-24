@@ -4,6 +4,7 @@ import {once} from 'node:events';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {lighting} from '../public/sky.js';
+import {paintScene} from '../public/paintings.js';
 import {buildServer} from '../server.mjs';
 
 test('首页、问答和历年招生使用统一导航与本地素材，保留演示提示',async t=>{
@@ -27,7 +28,7 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
     assert.doesNotMatch(source,/<!--site-header-->|src="https?:/);
     if(path==='/')assert.ok(source.replace(/<[^>]+>/g,'').includes('浙江大学甘肃招生智能辅助平台'));
   }
-  for (const file of ['campus','theme','scenery']) await read('/'+file+'.js','text/javascript');
+  for (const file of ['campus','theme','scenery','paintings']) await read('/'+file+'.js','text/javascript');
   const home=await (await read('/','text/html')).text();
   assert.equal(home.match(/<button /g).length,2,'移动端菜单和一个昼夜切换开关');
   assert.match(home,/class="day-switch" role="switch"/);
@@ -46,9 +47,10 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
   const interior=await (await read('/interior.css','text/css')).text();
   for (const name of ['lake','ginkgo','lotus']) {
     const path='/art/ink-'+name+'.svg';
-    assert.ok(interior.includes(path),'内页使用 '+path);
+    assert.ok(interior.includes(path+'#still'),'内页提供静止的 '+path);
     const svg=await (await read(path,'image/svg+xml')).text();
     assert.match(svg,/<svg\b[^>]*viewBox=/);
+    assert.ok(svg.includes('id="still"') && svg.includes('#still:target'));
     assert.doesNotMatch(svg,/<script|\bonload\s*=|\bhref\s*=\s*["'](?!#)/i);
     for(const [,id] of svg.matchAll(/href="#([^"]+)"/g))assert.ok(svg.includes('id="'+id+'"'),path+' #'+id);
   }
@@ -137,13 +139,15 @@ test('手动切换立即响应，天色经过黄昏和次日清晨，到达目�
   assert.equal(c.checked,'true');
   assert.equal(c.scene,'day');
   assert.equal(c.advance(),10);
-  assert.equal(c.advance(1800),16);
+  const sunset=c.advance(1800);
+  assert.ok(sunset>17 && sunset<18);
   assert.equal(c.advance(1800),22);
   assert.equal(c.scene,'night');
   c.click();
   assert.equal(c.checked,'false');
   assert.equal(c.advance(),22);
-  assert.equal(c.advance(1800),4);
+  const sunrise=c.advance(1800);
+  assert.ok(sunrise>5 && sunrise<6);
   assert.equal(c.scene,'night');
   assert.equal(c.advance(1800),10);
   assert.equal(c.scene,'day');
@@ -228,5 +232,71 @@ test('天空、日月和岸灯使用同一时段，昼夜明暗互补，日落�
     assert.ok(noon.day>dusk.day && dusk.day>night.day);
     assert.ok(noon.lights<dusk.lights && dusk.lights<night.lights);
     assert.ok(dusk.warm>noon.warm && dusk.warm>night.warm);
+  }
+});
+
+test('昼夜切换为日出、日落留出时间，跨过午夜仍然连续',()=>{
+  for(const start of [0,5,6,10,12,17,18,22,23]){
+    const clock=lakeClock({hour:start});
+    let hour=clock.advance();
+    clock.click();
+    let twilight=0;
+    for(let k=0;k<120;k++){
+      const next=clock.advance(30);
+      const step=(next-hour+24)%24;
+      assert.ok(step>0 && step<.36,'手动切换每一帧向前平滑推进');
+      if(Math.abs(next%12-6)<1.25)twilight+=30;
+      hour=next;
+    }
+    if(start===10||start===22)assert.ok(twilight>820,'晨昏时段至少持续 820 毫秒');
+    assert.equal(hour,start>=6&&start<18?22:10);
+  }
+});
+
+test('星辰灯、暖霞与暮色分阶段出现，光照在午夜和正午都连续',()=>{
+  const at=(phase,time=0)=>{
+    const e={phase,time,width:1366,horizon:536,mobile:false};
+    lighting(e);
+    return e;
+  };
+  assert.equal(at(12).lampPower,0);
+  assert.ok(at(18).lampPower>0 && at(18).lampPower<at(18.7).lampPower);
+  assert.ok(at(19).blue>at(17.5).blue && at(17.5).ember>at(19).ember);
+  assert.notEqual(at(23,0).lampPower,at(23,1).lampPower);
+  for(let i=0;i<=2400;i++){
+    const now=at(i/100%24),before=at((i+2399)%2400/100);
+    assert.ok(now.lampPower>=0 && now.lampPower<=1);
+    for(const field of ['zenith','middle','edge','shade']){
+      assert.ok(now[field].every((v,k)=>Math.abs(v-before[field][k])<4));
+    }
+  }
+});
+
+test('四幅画的绘制可重现，时间推进后画面变化且画笔状态成对恢复',()=>{
+  function trace(index,time,gallery){
+    let depth=0;
+    const commands=[];
+    const pen={
+      save(){ depth++; },
+      restore(){ assert.ok(--depth>=0); },
+      createRadialGradient(){ return {addColorStop(){}}; },
+      createLinearGradient(){ return {addColorStop(){}}; }
+    };
+    for(const op of ['beginPath','moveTo','lineTo','closePath','clip','ellipse','fill','stroke',
+      'quadraticCurveTo','bezierCurveTo','fillRect','translate','scale','rotate','transform']){
+      pen[op]=(...args)=>{
+        assert.ok(args.every(Number.isFinite));
+        commands.push([op,...args]);
+      };
+    }
+    paintScene(pen,{index,time,width:1280,height:720,gallery});
+    assert.equal(depth,0);
+    assert.ok(commands.length>8);
+    return commands;
+  }
+  for(const index of [0,1,2,3]) for(const gallery of [true,false]){
+    const start=trace(index,0,gallery);
+    assert.deepEqual(trace(index,0,gallery),start);
+    assert.notDeepEqual(trace(index,4,gallery),start);
   }
 });

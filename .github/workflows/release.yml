@@ -29,6 +29,7 @@ jobs:
       - run: node --check public/lakeside.js
       - run: node --check public/theme.js
       - run: node --check public/scenery.js
+      - run: node --check public/paintings.js
       - run: node --test
 
   release:
@@ -49,7 +50,7 @@ jobs:
             public/index.html public/style.css public/app.js public/match.mjs \
             public/ask.html public/header.html public/campus.css public/campus.js \
             public/art/zju.svg public/art/qizhen.png \
-            public/lakeside.css public/lakeside.js public/theme.js public/interior.css public/scenery.js \
+            public/lakeside.css public/lakeside.js public/theme.js public/interior.css public/scenery.js public/paintings.js \
             public/sky.js public/shoreline.js public/water.js public/lotus.js \
             public/art/ink-lake.svg public/art/ink-lotus.svg public/art/ink-ginkgo.svg \
             public/art/shore.webp public/art/lotus.webp public/art/library.webp \

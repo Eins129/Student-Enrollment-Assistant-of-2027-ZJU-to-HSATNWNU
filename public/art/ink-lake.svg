@@ -1,5 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none" id="still">
   <title>湖山清远</title>
+  <style>
+    #still:target .willow { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .willow { animation: sway 9s ease-in-out infinite; }
+      .willow.mid { animation-delay: -.7s; }
+      .willow.long { animation-delay: -1.4s; animation-duration: 10s; }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(0deg); }
+      36% { transform: rotate(-1.7deg); }
+      76% { transform: rotate(.7deg); }
+    }
+  </style>
   <defs>
     <linearGradient id="far" x2="0" y2="1">
       <stop stop-color="#7babb9"/><stop offset="1" stop-color="#bddacd" stop-opacity="0"/>
@@ -37,9 +50,9 @@
   <!-- 上端柳丝与远空 -->
   <g opacity=".6">
     <path d="M-20 33Q65 92 198 49 91 89-20 45M-15 39Q20 95 93 104 21 102-15 45" fill="#316b86"/>
-    <use href="#twig" transform="translate(13 51) rotate(-5) scale(.83)"/>
-    <use href="#twig" transform="translate(62 65) rotate(2)"/>
-    <use href="#twig" transform="translate(100 67) rotate(-8) scale(.79)"/>
+    <g transform="translate(13 51) rotate(-5) scale(.83)"><use class="willow" href="#twig"/></g>
+    <g transform="translate(62 65) rotate(2)"><use class="willow mid" href="#twig"/></g>
+    <g transform="translate(100 67) rotate(-8) scale(.79)"><use class="willow long" href="#twig"/></g>
     <use href="#twig" transform="translate(122 66) rotate(-7) scale(.54)"/>
     <use href="#twig" transform="translate(162 60) rotate(-14) scale(.54)"/>
     <use href="#twig" transform="translate(41 92) rotate(10) scale(1.16)" opacity=".5"/>

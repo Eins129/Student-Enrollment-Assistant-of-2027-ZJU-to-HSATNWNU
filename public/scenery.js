@@ -1,4 +1,6 @@
-// 横幅只裁切实景插画。打开画卷后才加载其他作品与旧版封面。
+import {paintScene} from './paintings.js';
+
+// 横幅与画卷共用原图坐标。其他作品在首次打开画卷时才加载。
 const views = [
   {
     name:'湖畔晴光', url:'/art/shore.webp',
@@ -44,6 +46,7 @@ gallery.setAttribute('aria-label', '校园画卷');
 gallery.innerHTML = `
   <button class="dismiss" type="button" aria-label="关闭画卷" autofocus>×</button>
   <img alt="">
+  <canvas class="scene-fx" aria-hidden="true"></canvas>
   <div class="caption">
     <button type="button" aria-label="上一幅">←</button>
     <div aria-live="polite" aria-atomic="true">
@@ -63,6 +66,7 @@ function show(index) {
   const view = views[current];
   image.alt = view.alt;
   image.src = view.url;
+  refresh();
   gallery.querySelector('strong').textContent = view.name;
   gallery.querySelector('small span').textContent = view.source ? '校园插画' : '旧版封面 · 艺术想象';
   source.hidden = !view.source;
@@ -98,3 +102,85 @@ gallery.addEventListener('keydown', event => {
 gallery.addEventListener('click', event => {
   if (event.target === gallery) gallery.close();
 });
+
+// 页头和大画卷只需一个时钟。保留静态底图及其替代文本，动效不接收指针事件。
+const sky=document.querySelector('.skyline');
+const banner=document.createElement('canvas');
+banner.className='scene-fx';
+sky.append(banner);
+const detail=gallery.querySelector('canvas');
+const context=new Map([banner,detail].map(c=>[c,c.getContext('2d')]));
+const cover=new Image();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const search=document.querySelector('#ask');
+let visible=false, bannerIndex=-1, frameId=0, last=0, elapsed=0, target=null;
+
+function draw(now) {
+  const {ctx,canvas,index,width,height,zoom,x,y}=target;
+  const large=canvas===detail;
+  if(!last || now-last>=(large ? 39 : 48)) {
+    if(last)elapsed+=Math.min(.1,(now-last)/1000);
+    last=now;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(zoom,zoom);
+    ctx.beginPath();
+    ctx.rect(0,0,width,height);
+    ctx.clip();
+    paintScene(ctx,{index,time:elapsed,width,height,gallery:large});
+    ctx.restore();
+  }
+  frameId=requestAnimationFrame(draw);
+}
+
+function refresh() {
+  cancelAnimationFrame(frameId);
+  last=0;
+  if(reduce.matches) {
+    for(const [c,ctx] of context)ctx?.clearRect(0,0,c.width,c.height);
+    return;
+  }
+  if(document.hidden || (!gallery.open && !visible))return;
+  const large=gallery.open;
+  const canvas=large ? detail : banner;
+  const ctx=context.get(canvas);
+  if(!ctx)return;
+  const index=large ? current : bannerIndex;
+  const img=large ? image : cover;
+  const width=img.naturalWidth, height=img.naturalHeight;
+  if(!img.complete || !width || !height || !canvas.clientWidth || !canvas.clientHeight) {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    return;
+  }
+  const ratio=Math.min(devicePixelRatio||1,2,1720/canvas.clientWidth);
+  canvas.width=Math.round(canvas.clientWidth*ratio);
+  canvas.height=Math.round(canvas.clientHeight*ratio);
+  const fit=large ? Math.min : Math.max;
+  const zoom=fit(canvas.width/width,canvas.height/height);
+  const align=large ? .5 : parseFloat(getComputedStyle(sky).getPropertyValue('--scene-y'))/100;
+  target={canvas,ctx,width,height,index,zoom,x:(canvas.width-width*zoom)/2,y:(canvas.height-height*zoom)*align};
+  frameId=requestAnimationFrame(draw);
+}
+
+function updateCover(){
+  const index=search ? Number(search.dataset.mode==='ai') : 2;
+  if(bannerIndex===index)return;
+  bannerIndex=index;
+  cover.src=views[index].url;
+  refresh();
+}
+if(search)new MutationObserver(updateCover).observe(search,{attributes:true,attributeFilter:['data-mode']});
+const resize=new ResizeObserver(refresh);
+resize.observe(banner);
+resize.observe(detail);
+new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  if(!gallery.open)refresh();
+}).observe(sky);
+new MutationObserver(refresh).observe(gallery,{attributes:true,attributeFilter:['open']});
+for(const img of [image,cover])img.addEventListener('load',refresh);
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('pageshow',refresh);
+reduce.addEventListener('change',refresh);
+updateCover();

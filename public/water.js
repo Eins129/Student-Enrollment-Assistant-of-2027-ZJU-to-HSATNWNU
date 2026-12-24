@@ -1,89 +1,123 @@
-import {mix,smooth} from './sky.js';
+import {mix,smooth,clamp} from './sky.js';
 
-// 水面只取当帧天空与校园的辐照颜色。各波列的相位、法线及深度随时间推进，
-// 建筑、窗灯、行人与日月的反射都在同一块水面上实时计算。
+// 从当帧已经照亮的校园取色。镜面采样、透入水底的青色和波峰的碎光分开计算。
 const field=document.createElement('canvas'), lake=document.createElement('canvas');
 const sample=field.getContext('2d',{willReadFrequently:true,alpha:false});
 const output=lake.getContext('2d',{alpha:false});
-const sin=Float32Array.from({length:4096},(_,i)=>Math.sin(i*Math.PI/2048));
-const wave=v=>sin[(v*651.89865)&4095];
-let buffer;
+const sine=Float32Array.from({length:16384},(_,i)=>Math.sin(i*Math.PI/8192));
+const wave=radians=>sine[(radians*2607.5946)&16383];
+let buffer,disturbance;
+
+// 偶尔有水滴落下。只在波包经过的狭小区域内改变水面斜率，环纹会折射沿途的灯影。
+const drops=[[.38,.52,11.8,3.2],[.65,.25,14.7,8.1],[.471,.34,9.4,5.6],
+  [.557,.68,16.1,1.7],[.775,.135,12.2,3.1],[.24,.62,18.7,13.4]];
+function wakes(w,h,t) {
+  disturbance.fill(0);
+  for(const [u,v,period,delay] of drops) {
+    const age=(t+delay)%period;
+    if(age>3.4)continue;
+    const life=age/3.4;
+    const radius=(.034+.035*v)*w, height=radius*(.11+.12*v);
+    const strength=smooth(0,.12,life)*(1-life)**1.4;
+    const cx=w*u+life*w*.007,cy=v*h;
+    const start=Math.max(0,Math.floor(cx-radius)),end=Math.min(w,Math.ceil(cx+radius));
+    for(let y=Math.max(0,Math.floor(cy-height));y<Math.min(h,cy+height);y++) {
+      const z=(y-cy)/height;
+      for(let x=start;x<end;x++) {
+        const a=(x-cx)/radius;
+        const r=Math.sqrt(a*a+z*z);
+        const delta=r-life;
+        if(delta>.13||delta<-.48)continue;
+        const fade=smooth(.13,0,delta)*smooth(-.48,0,delta);
+        disturbance[y*w+x]+=1.43*strength*fade*wave(delta*42)*z/(r+.035);
+      }
+    }
+  }
+}
+
 export function reflect(ctx,env) {
-  const {width,height,horizon,time:t,day,warm,wind,sun,moon,scale,lights}=env;
+  const {width,height,horizon,time:t,day,warm,wind,sun,moon,scale,altitude}=env;
   const depth=height-horizon;
-  const w=Math.min(Math.ceil(width),920), h=Math.min(Math.ceil(depth),226);
+  const w=Math.max(2,Math.min(Math.ceil(ctx.canvas.width),1088));
+  const h=Math.max(2,Math.min(Math.ceil(depth*ctx.canvas.height/height),276));
   if (!buffer || w!==lake.width || h!==lake.height) {
     field.width=lake.width=w;
     field.height=lake.height=h;
     buffer=output.createImageData(w,h);
+    disturbance=new Float32Array(w*h);
   }
-  const camera=ctx.canvas;
-  const a=camera.height/height;
-  const extent=Math.min(depth*1.13,horizon);
-  sample.drawImage(camera,0,(horizon-extent)*a,camera.width,extent*a,0,0,w,h);
-  const source=sample.getImageData(0,0,w,h).data;
-  const data=buffer.data;
-  const distance=1/w;
-  const tint=mix(mix([4,38,79],[32,155,176],day),[114,88,120],warm*.78);
-  const lamp=(width-701*scale)/width;
+  const a=ctx.canvas.height/height;
+  const extent=Math.min(depth*1.04,horizon);
+  sample.drawImage(ctx.canvas,0,(horizon-extent)*a,ctx.canvas.width,extent*a,0,0,w,h);
+  const src=sample.getImageData(0,0,w,h).data;
+  const dst=buffer.data;
+  wakes(w,h,t);
+  const tint=mix(mix([3,36,71],[31,140,157],day),[129,97,121],warm*.65);
+  const lamp=1-701*scale/width;
   const sunX=sun.x/width, moonX=moon.x/width;
-  const sunGlow=smooth(-.16,.07,env.altitude);
-  const moonGlow=smooth(.08,-.26,env.altitude);
-  const ripple=.79+wind*.4;
-  // 对远处短波作透视压缩，近处宽波保留掠射光。
+  const sunGlow=smooth(-.12,.18,altitude),moonGlow=smooth(-.04,-.46,altitude);
+  const energy=env.lampPower;
+  const aspect=Math.min(1.35,Math.max(.46,width/depth*.219));
+  const stride=w*4;
+
+  // 由远及近。纵向取倒深度，压缩远岸波长，远处滤去小于采样间隔的细纹。
   for(let y=0,k=0;y<h;y++) {
-    const d=(y+.5)/h;
-    const z=1/(d+.33);
-    const v=1-d;
-    const fresnel=.91-.48*d;
-    const amount=(1.4+17*d)*ripple*h/226;
-    const phase=wave(z*52-t*1.9)+.38*wave(z*91+t*1.1);
-    const b=z*135+t*2.3;
-    const c=z*48-t*1.6;
-    const diagonal=z*316-t*3.45;
+    const d=(y+.5)/h, z=d/(.445+.555*d);
+    const xScale=aspect*(1.23-.4*d);
+    const fine=smooth(.08,.68,d);
+    const fresnel=.88-.56*d+.075*(1-d)**4;
+    const amount=(.002+.053*d**1.12)*(.55+wind*.46);
+    const chopX=w*amount*.169, chopY=h*amount;
+    const depthY=h-1-y;
+    const bankShade=1-.19*(1-smooth(0,.042,d));
+    const p0=z*80-t*1.13, p1=z*157+t*1.78, p2=z*248-t*2.34;
+    const p3=z*327-t*2.67,p4=z*431+t*3.51,p5=z*602-t*4.13;
+    const sway=wave(z*18-t*.64);
     for(let x=0;x<w;x++,k+=4) {
-      const u=x*distance;
-      const cross=wave(u*87-z*77+t*2.04+wave(t*.88-u*52));
-      const short=wave(diagonal+u*185+phase*3+wave(u*108+t)+cross);
-      const long=wave(u*47+c+wave(u*22+phase));
-      const chop=wave(u*102+b+long*1.8);
-      const slope=.44*phase+.49*chop+.44*long+.38*short+.35*cross;
-      const sx=Math.min(w-1,Math.max(0,x+amount*(.51*short+.34*long+.45*chop)))|0;
-      const sy=Math.min(h-1,Math.max(0,h*v+amount*slope))|0;
-      const from=(sy*w+sx)*4;
-      const fx=u-sunX+short*.008;
-      const mx=u-moonX+cross*.008;
-      const star=u-lamp+(long+.8*chop)*.007;
-      const spread=520-245*d;
-      const lightPath=sunGlow/(1+fx*fx*spread)+moonGlow/(1+mx*mx*spread);
-      const pool=lights/(1+star*star*(4900-2600*d));
-      const glint=Math.max(0,slope-.69)*Math.max(0,.68+chop*.65+short*.95);
-      const shine=glint*(11+day*27+(68+warm*142)*lightPath+pool*178);
-      const lampLight=pool*(12+18*d+20*glint);
-      const reflection=fresnel+.047*slope;
-      const hit=shine+lampLight;
-      data[k]=source[from]*reflection+tint[0]*(1-reflection)+hit;
-      data[k+1]=source[from+1]*reflection+tint[1]*(1-reflection)+hit*(.98-.24*warm)-lampLight*.22;
-      data[k+2]=source[from+2]*reflection+tint[2]*(1-reflection)+shine*(1-.58*warm)+lampLight*.42;
-      data[k+3]=255;
+      const u=(x+.5)/w, s=(u-.5)*xScale;
+      // 两支长涌承载迎风短波。不同方向的群速度产生细小的鞍部和消散的亮片。
+      const swell=wave(p0+13*s+1.4*wave(34*s+z*17+t*.63));
+      const cross=wave(p1-38*s+1.2*wave(18*s-z*25-t*.77));
+      const lee=wave(p2+65*s+1.7*swell+.57*cross);
+      const chop=wave(p3-116*s+1.46*cross+.83*wave(89*s+z*44+t));
+      const cap=wave(p4+182*s+1.12*lee+1.24*chop);
+      const silk=wave(p5-279*s+1.58*cap+.86*cross);
+      const gust=.81+.19*wave(23*s-z*12+t*.76+sway);
+      const drop=disturbance[y*w+x];
+      const nx=.33*swell-.32*cross+.45*lee-.41*chop+.3*cap-.22*fine*silk;
+      const ny=(.37*swell+.44*cross+.49*lee+.42*chop+(.2+.15*fine)*cap+.24*fine*silk)*gust+drop;
+
+      // 四邻点线性插值，避免栏杆和灯杆的细线在相邻帧间逐格跳动。
+      const sx=Math.max(0,Math.min(w-1.001,x+chopX*nx));
+      const sy=Math.max(0,Math.min(h-1.001,depthY+chopY*ny));
+      const ix=sx|0,iy=sy|0;
+      const fx=sx-ix,fy=sy-iy;
+      const src0=iy*stride+4*ix, src1=src0+stride;
+      const tl=(1-fx)*(1-fy), tr=fx*(1-fy), bl=(1-fx)*fy, br=fx*fy;
+      const r=src[src0]*tl+src[src0+4]*tr+src[src1]*bl+src[src1+4]*br;
+      const g=src[src0+1]*tl+src[src0+5]*tr+src[src1+1]*bl+src[src1+5]*br;
+      const b=src[src0+2]*tl+src[src0+6]*tr+src[src1+2]*bl+src[src1+6]*br;
+
+      // 光路随波面法线偏移，并从远岸向前景逐渐铺宽。
+      const lateral=u+nx*(.009+.018*d);
+      const ds=lateral-sunX,dm=lateral-moonX,dl=lateral-lamp;
+      const spread=1150-805*d;
+      const solar=sunGlow/(1+ds*ds*spread);
+      const lunar=moonGlow/(1+dm*dm*spread*1.62);
+      const lantern=energy/(1+dl*dl*(11600-9250*d));
+      const facet=clamp((ny-.29+.21*cap+.09*silk)*1.19);
+      const sheen=facet*facet*(.55+.45*lee*lee);
+      const skyLight=(solar*(95+warm*130)+lunar*88)*(.067+sheen);
+      const gold=lantern*(.38+smooth(.03,.46,d))*(14+sheen*193);
+      const glint=skyLight+sheen*(3+day*21)+Math.abs(drop)*34;
+      const mirror=(fresnel+.064*ny)*bankShade;
+      const deep=(1-mirror)*(.94+.075*ny);
+      dst[k]=r*mirror+tint[0]*deep+glint+gold;
+      dst[k+1]=g*mirror+tint[1]*deep+glint*(1-.18*warm)+gold*.759;
+      dst[k+2]=b*mirror+tint[2]*deep+glint*(1.06-.5*warm)+gold*.351;
+      dst[k+3]=255;
     }
   }
   output.putImageData(buffer,0,0);
   ctx.drawImage(lake,0,horizon,width,depth);
-  ctx.save();
-  for(const [i,[u,v]] of [[.36,.49],[.64,.19],[.14,.28],[.535,.645]].entries()){
-    const age=(t*.16+i*.347)%1.35;
-    const radius=(.02+.036*v)*width;
-    for(let n=0;n<3;n++){
-      const p=age-n*.139;
-      if(p<=0 || p>=1)continue;
-      ctx.globalAlpha=Math.sin(p*Math.PI)*.37*(1-n*.19);
-      ctx.strokeStyle=day>.55?'#ffffef':'#d1eafd';
-      ctx.lineWidth=.55+.62*v;
-      ctx.beginPath();
-      ctx.ellipse(u*width,v*depth+horizon,radius*p,radius*p*(.1+v*.13),0,0,Math.PI*2);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
 }
