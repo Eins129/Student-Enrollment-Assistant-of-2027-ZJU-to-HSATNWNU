@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {lighting} from '../public/sky.js';
 import {buildServer} from '../server.mjs';
 
 test('首页、问答和历年招生使用统一导航与本地素材，保留演示提示',async t=>{
@@ -26,17 +27,30 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
     assert.doesNotMatch(source,/<!--site-header-->|src="https?:/);
     if(path==='/')assert.ok(source.replace(/<[^>]+>/g,'').includes('浙江大学甘肃招生智能辅助平台'));
   }
-  for (const file of ['campus','lakeside','theme','scenery']) await read('/'+file+'.js','text/javascript');
-  for (const file of ['lakeside','interior']) await read('/'+file+'.css','text/css');
+  for (const file of ['campus','theme','scenery']) await read('/'+file+'.js','text/javascript');
   const home=await (await read('/','text/html')).text();
   assert.equal(home.match(/<button /g).length,2,'移动端菜单和一个昼夜切换开关');
   assert.match(home,/class="day-switch" role="switch"/);
-  assert.doesNotMatch(home,/lamp-control|id="frame"|id="light"/);
-  for (const period of ['day','dusk']) {
-    const path='/art/qizhen-'+period+'.png';
-    assert.ok(home.includes(path));
-    const img=Buffer.from(await (await read(path,'image/png')).arrayBuffer());
-    assert.equal(img.subarray(1,4).toString(),'PNG');
+  assert.match(home,/<canvas id="lake"/);
+  assert.match(home,/src="\/lakeside\.js"/);
+  assert.doesNotMatch(home,/lamp-control|id="(?:frame|light|breeze)"/);
+  const lake=await (await read('/lakeside.js','text/javascript')).text();
+  const css=await (await read('/lakeside.css','text/css')).text();
+  assert.doesNotMatch(home+lake+css,/qizhen-(?:day|dusk)\.png/);
+  for (const name of ['sky','shoreline','water','lotus']) {
+    const path='/'+name+'.js';
+    assert.ok(lake.includes(path),'首页导入 '+path);
+    const served=await (await read(path,'text/javascript')).text();
+    assert.equal(served,readFileSync(new URL('../public'+path,import.meta.url),'utf8'));
+  }
+  const interior=await (await read('/interior.css','text/css')).text();
+  for (const name of ['lake','ginkgo','lotus']) {
+    const path='/art/ink-'+name+'.svg';
+    assert.ok(interior.includes(path),'内页使用 '+path);
+    const svg=await (await read(path,'image/svg+xml')).text();
+    assert.match(svg,/<svg\b[^>]*viewBox=/);
+    assert.doesNotMatch(svg,/<script|\bonload\s*=|\bhref\s*=\s*["'](?!#)/i);
+    for(const [,id] of svg.matchAll(/href="#([^"]+)"/g))assert.ok(svg.includes('id="'+id+'"'),path+' #'+id);
   }
   for (const name of ['lotus','library','shore']) {
     const img=Buffer.from(await (await read('/art/'+name+'.webp','image/webp')).arrayBuffer());
@@ -53,47 +67,166 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
   assert.doesNotMatch(logo,/<script|onload=|href=/i);
   const bytes=Buffer.from(await (await read('/art/qizhen.png','image/png')).arrayBuffer());
   assert.equal(bytes.subarray(1,4).toString(),'PNG');
-  for(const file of ['/header.html','/public/index.html','/art/','/.env','/ai-policy.mjs']){
+  for(const file of ['/art/qizhen-day.png','/art/qizhen-dusk.png','/header.html','/public/index.html','/art/','/.env','/ai-policy.mjs']){
     assert.equal((await fetch(base+file)).status,404);
   }
 });
 
-test('北京时间早六点、晚六点自动切换，手动选择只覆盖当前时段',()=>{
-  const source=readFileSync(new URL('../public/theme.js',import.meta.url),'utf8');
-  const root={dataset:{},classList:{contains:s=>s==='landing'}};
-  const events={};
-  const bind=(name,cb)=>{events[name]=cb;};
-  const toggle={addEventListener:bind,setAttribute(name,v){this[name]=v;}};
-  const document={documentElement:root,addEventListener:bind,querySelector:s=>s==='.day-switch'?toggle:{}};
+// 在独立页面环境运行实际的主题脚本。推进毫秒数代替真实等待，跨页只共享会话存储。
+const theme=readFileSync(new URL('../public/theme.js',import.meta.url),'utf8');
+function lakeClock({hour=10,reduced=false}={}){
   const storage=new Map();
-  let now=Date.parse('2026-12-24T05:59:59+08:00');
-  let delay;
+  let now=Date.UTC(2026,11,24,hour-8);
   function load(){
-    runInNewContext(source,{
-      document,window:{addEventListener:bind},Date:{now:()=>now},
-      localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
-      setTimeout(fn,ms){events.tick=fn;delay=ms;}
+    const root={dataset:{},classList:{contains:s=>s==='landing'}};
+    const meta={};
+    const events={};
+    const bind=(name,cb)=>{events[name]=cb;};
+    const toggle={
+      'aria-checked':'false',
+      addEventListener:bind,
+      getAttribute(k){return this[k];},
+      setAttribute(k,v){this[k]=v;}
+    };
+    const document={documentElement:root,addEventListener:bind,querySelector:s=>s==='.day-switch'?toggle:meta};
+    const window=new EventTarget();
+    const motion=Object.assign(new EventTarget(),{matches:reduced});
+    runInNewContext(theme,{
+      document,window,Event,Date:{now:()=>now},
+      sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},
+      matchMedia:q=>{ assert.match(q,/prefers-reduced-motion:\s*reduce/); return motion; }
     });
     events.DOMContentLoaded();
+    return {
+      get scene(){return root.dataset.scene;},
+      get checked(){return toggle['aria-checked'];},
+      get color(){return meta.content;},
+      click(){events.click();},
+      reduce(value){
+        reduced=motion.matches=value;
+        motion.dispatchEvent(new Event('change'));
+      },
+      advance(ms=0){now+=ms;return window.campusTime.sample(now);},
+      restore(){window.dispatchEvent(Object.assign(new Event('pageshow'),{persisted:true}));},
+      reload:load
+    };
   }
-  load();
-  assert.equal(root.dataset.scene,'night');
-  assert.equal(delay,1000);
-  now+=delay;
-  events.tick();
-  assert.equal(root.dataset.scene,'day');
-  assert.equal(toggle['aria-checked'],'false');
-  events.click();
-  load();
-  assert.equal(root.dataset.scene,'night');
-  assert.equal(toggle['aria-checked'],'true');
-  events.click();
-  assert.equal(root.dataset.scene,'day');
-  assert.equal(delay,12*60*60*1000);
-  now+=delay;
-  events.tick();
-  assert.equal(root.dataset.scene,'night');
-  now+=delay;
-  events.visibilitychange();
-  assert.equal(root.dataset.scene,'day');
+  return load();
+}
+
+test('初次取北京时间，150 秒连续走过一昼夜，六点和十八点更新开关及主题色',()=>{
+  const c=lakeClock({hour:5});
+  const night=c.color;
+  assert.equal(c.scene,'night');
+  assert.equal(c.checked,'true');
+  assert.equal(c.advance(),5);
+  assert.equal(c.advance(6250),6);
+  assert.equal(c.scene,'day');
+  assert.equal(c.checked,'false');
+  assert.notEqual(c.color,night);
+  assert.equal(c.advance(75000),18);
+  assert.equal(c.scene,'night');
+  assert.equal(c.checked,'true');
+  assert.equal(c.color,night);
+  assert.equal(c.advance(68750),5);
+});
+
+test('手动切换立即响应，天色经过黄昏和次日清晨，到达目标后继续走时',()=>{
+  const c=lakeClock();
+  c.click();
+  assert.equal(c.checked,'true');
+  assert.equal(c.scene,'day');
+  assert.equal(c.advance(),10);
+  assert.equal(c.advance(1800),16);
+  assert.equal(c.advance(1800),22);
+  assert.equal(c.scene,'night');
+  c.click();
+  assert.equal(c.checked,'false');
+  assert.equal(c.advance(),22);
+  assert.equal(c.advance(1800),4);
+  assert.equal(c.scene,'night');
+  assert.equal(c.advance(1800),10);
+  assert.equal(c.scene,'day');
+  assert.equal(c.advance(6250),11);
+});
+
+test('尚未入夜时连续反转，从当前光照继续，不跳时、不被上一次切换覆盖',()=>{
+  const c=lakeClock();
+  c.click();
+  const before=c.advance(1200);
+  assert.ok(before>10 && before<18);
+  c.click();
+  assert.equal(c.checked,'false');
+  assert.equal(c.advance(),before);
+  const back=c.advance(500);
+  assert.ok(back>10 && back<before);
+  c.click();
+  assert.equal(c.checked,'true');
+  assert.equal(c.advance(),back);
+  assert.ok(c.advance(800)>back);
+  assert.equal(c.advance(2800),22);
+  assert.equal(c.scene,'night');
+  assert.equal(c.advance(6250),23);
+});
+
+test('同一标签页重新进入和从浏览器缓存恢复时使用最近一次选择及经过的时间',()=>{
+  const old=lakeClock();
+  old.advance(12500);
+  const current=old.reload();
+  assert.equal(current.advance(),12);
+  current.click();
+  assert.equal(current.advance(3600),22);
+  current.advance(6250);
+  old.restore();
+  assert.equal(old.scene,'night');
+  assert.equal(old.checked,'true');
+  assert.equal(old.advance(),23);
+  assert.equal(old.reload().advance(),23);
+});
+
+test('系统减少动态时天色保持静止，手动切换立即完成并保留选择',()=>{
+  const c=lakeClock({hour:12,reduced:true});
+  assert.equal(c.advance(75000),12);
+  assert.equal(c.scene,'day');
+  c.click();
+  assert.equal(c.checked,'true');
+  assert.equal(c.scene,'night');
+  assert.equal(c.advance(),22);
+  assert.equal(c.advance(75000),22);
+  assert.equal(c.reload().scene,'night');
+  c.click();
+  assert.equal(c.advance(),10);
+  assert.equal(c.scene,'day');
+});
+
+test('运行时启用减动会停在当前时段，关闭后继续计时，手动切换途中也可减动',()=>{
+  const c=lakeClock();
+  c.advance(25000);
+  c.reduce(true);
+  assert.equal(c.advance(37500),14);
+  c.reduce(false);
+  assert.equal(c.advance(6250),15);
+  c.click();
+  c.advance(300);
+  c.reduce(true);
+  assert.equal(c.advance(),22);
+  assert.equal(c.scene,'night');
+  assert.equal(c.checked,'true');
+  assert.equal(c.advance(75000),22);
+});
+
+test('天空、日月和岸灯使用同一时段，昼夜明暗互补，日落时灯光渐亮',()=>{
+  for(const mobile of [false,true]){
+    const at=phase=>{
+      const env={phase,width:mobile?390:1440,horizon:560,mobile};
+      lighting(env);
+      return env;
+    };
+    const noon=at(12), dusk=at(18), night=at(0);
+    assert.ok(noon.sun.y<noon.horizon && noon.moon.y>noon.horizon);
+    assert.ok(night.moon.y<night.horizon && night.sun.y>night.horizon);
+    assert.ok(noon.day>dusk.day && dusk.day>night.day);
+    assert.ok(noon.lights<dusk.lights && dusk.lights<night.lights);
+    assert.ok(dusk.warm>noon.warm && dusk.warm>night.warm);
+  }
 });

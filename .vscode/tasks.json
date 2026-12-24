@@ -46,6 +46,34 @@
       "problemMatcher": []
     },
     {
+      "label": "检查天光语法",
+      "type": "process",
+      "command": "node",
+      "args": ["--check", "public/sky.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "检查校园照明语法",
+      "type": "process",
+      "command": "node",
+      "args": ["--check", "public/shoreline.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "检查湖面倒影语法",
+      "type": "process",
+      "command": "node",
+      "args": ["--check", "public/water.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "检查荷塘动画语法",
+      "type": "process",
+      "command": "node",
+      "args": ["--check", "public/lotus.js"],
+      "problemMatcher": []
+    },
+    {
       "label": "检查校园图集语法",
       "type": "process",
       "command": "node",
@@ -62,7 +90,7 @@
     {
       "label": "提交前检查",
       "dependsOrder": "sequence",
-      "dependsOn": ["检查前端语法", "检查启动页语法", "检查历年招生页语法", "检查昼夜切换语法", "检查湖景动效语法", "检查校园图集语法", "运行问答测试"],
+      "dependsOn": ["检查前端语法", "检查启动页语法", "检查历年招生页语法", "检查昼夜切换语法", "检查湖景动效语法", "检查天光语法", "检查校园照明语法", "检查湖面倒影语法", "检查荷塘动画语法", "检查校园图集语法", "运行问答测试"],
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
     }

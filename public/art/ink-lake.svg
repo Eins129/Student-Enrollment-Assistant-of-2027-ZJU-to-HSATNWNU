@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none">
+  <title>湖山清远</title>
+  <defs>
+    <linearGradient id="far" x2="0" y2="1">
+      <stop stop-color="#7babb9"/><stop offset="1" stop-color="#bddacd" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".16" y2="1">
+      <stop stop-color="#2c719a"/><stop offset="1" stop-color="#86b8c9" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="reed" x2=".8" y2="1">
+      <stop stop-color="#27627d"/><stop offset="1" stop-color="#698e9f" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#dbe7e4" stop-opacity="0"/><stop offset="1" stop-color="#aed2db"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".25" y2="1">
+      <stop stop-color="#deb474"/><stop offset="1" stop-color="#f6d68f" stop-opacity=".16"/>
+    </linearGradient>
+    <path id="flight" d="M0 0q8-2 14 5 5-10 19-11-13 5-18 15l-2 1Q9 4 0 0" fill="#2a607f"/>
+    <path id="willow" d="M0 0Q16 6 9 45 11 17 0 0" fill="#317b81"/>
+    <g id="twig">
+      <path d="M0 0C15 52 2 75 7 122q1 14-3 35" stroke="#357c89" stroke-width="1.2"/>
+      <use href="#willow" transform="translate(6 23) rotate(-19) scale(1.2)"/>
+      <use href="#willow" transform="translate(8 39) rotate(17) scale(-.82 .82)"/>
+      <use href="#willow" transform="translate(7 61) rotate(-5)"/>
+      <use href="#willow" transform="translate(6 81) rotate(13) scale(-1 1)"/>
+      <use href="#willow" transform="translate(7 99) rotate(-12) scale(.78)"/>
+      <use href="#willow" transform="translate(8 124) rotate(15) scale(-.83 .83)"/>
+      <use href="#willow" transform="translate(6 148) rotate(9) scale(.76)"/>
+    </g>
+    <g id="reeds" fill="url(#reed)">
+      <path d="M0 0q-8-49-53-66Q-16-43 0 0M2 0q-1-62-28-88Q-6-55 2 0m5 0Q9-73 43-91 14-64 7 0m3 0q23-56 63-47Q34-51 10 0M6-4Q4-93-2-116 2-93 6-4"/>
+      <path d="M3 0Q-1-64-2-103" stroke="#5e777f"/>
+      <path d="M-2-100q3-18-2-34-5 13 2 34" fill="#9c8c50"/>
+    </g>
+  </defs>
+  <!-- 上端柳丝与远空 -->
+  <g opacity=".6">
+    <path d="M-20 33Q65 92 198 49 91 89-20 45M-15 39Q20 95 93 104 21 102-15 45" fill="#316b86"/>
+    <use href="#twig" transform="translate(13 51) rotate(-5) scale(.83)"/>
+    <use href="#twig" transform="translate(62 65) rotate(2)"/>
+    <use href="#twig" transform="translate(100 67) rotate(-8) scale(.79)"/>
+    <use href="#twig" transform="translate(122 66) rotate(-7) scale(.54)"/>
+    <use href="#twig" transform="translate(162 60) rotate(-14) scale(.54)"/>
+    <use href="#twig" transform="translate(41 92) rotate(10) scale(1.16)" opacity=".5"/>
+    <use href="#twig" transform="translate(71 100) rotate(-8) scale(.7)"/>
+  </g>
+  <circle cx="1350" cy="205" r="54" fill="url(#sun)"/>
+  <g stroke="#ac8b58" stroke-width="1.4" opacity=".83">
+    <path d="M1228 216h90q14 0 9 6t9 6h71m-133 4h29m73-49h89m-79-9h27"/>
+  </g>
+  <use href="#flight" transform="translate(1388 117) rotate(-9) scale(.92)"/>
+  <use href="#flight" transform="translate(1353 142) rotate(20) scale(.61)"/>
+  <use href="#flight" transform="translate(1300 111) rotate(-5) scale(.67)" opacity=".55"/>
+  <use href="#flight" transform="translate(1250 144) rotate(7) scale(.5)" opacity=".47"/>
+  <!-- 远近山峦，留出纸白 -->
+  <path fill="url(#far)" d="M-25 365 0 300q23-15 46-8l25-6 32-17 13 4 17-13q11-7 28 6l42 12 20-1 13 5 21-5 77 29 35-6 132 52v79H-25Z"/>
+  <path fill="url(#far)" d="m1445 224-14 5-18 18-12-1-30 19-32-5-13-7-35 10-42-28q-13-17-42-2l-17-7-9 5-51-7-24 9-26-4-53 23-35-3-53 30-74 1-80 45v86h660Z"/>
+  <path fill="url(#ridge)" opacity=".67" d="m0 289 17 6 11 9 12-3 28 10 18 1q48 8 70 33l40-3 21 11 48-5 63 30 63 7v39H0Z"/>
+  <path fill="url(#ridge)" opacity=".74" d="m1440 266-11 4-18 17-9-3-33 12-12-4-28 9-15-6-24 14-9-2-42 18-34-3-47 18-46-7-19 10-88 15v65h435Z"/>
+  <path fill="url(#ridge)" d="m1440 307-36 12-9 8-15-4-18 14-28 4-20 14-48 5-17 8-20-3-55 20h266ZM0 322l22 5 9 5 25 4 38 12 30-1 39 16 7 6 39 2 30 12H0Z"/>
+  <g stroke="#417898" stroke-linecap="round" opacity=".72">
+    <path d="m1445 305-44 11-11 9-7-5-26 13-21 3-32 19m-12-32-50 11-32-1-65 15M0 318l23 8 10 5 27 2 31 14 32-4 47 19M78 329l38 7m-2-5 16 3"/>
+    <path d="M0 379h226m-195 6h103m52 1h112m-105 7h48m1012-17h178m-261 9h150m-111 5h231" stroke-width="2"/>
+  </g>
+  <path fill="url(#water)" d="M0 360h1440v260H0z"/>
+  <!-- 两岸水纹 -->
+  <g stroke="#3a819e" stroke-linecap="round" opacity=".8">
+    <path d="M7 405h78m12 0h24m-8 7h57M43 430h112m-88 7h32m71-34h112M25 451h40m22 0h71m46-29h110M2 486h133m-58-8h16m75 4h112M1382 411h55m-210-6h117m-47 14h58m68 28h-94m61 9h-32m-70-14h-95m237 41h-151m112-9h-19m-82 4h-133"/>
+    <path d="M-8 508q90-6 169 0t180-1m829-6q86 9 140 4t149-10M39 553q128 8 271 0m819-32q154-6 339 1M-21 537q81-17 204-9m1069 13q81 9 204 6" stroke-width="1.6"/>
+  </g>
+  <g stroke="#c99b4c" stroke-linecap="round" stroke-width="1.7">
+    <path d="M1324 398h56m-26 8h30m-39 17h55m-72 18h26m0 22h30m-13-7h15m-66 34h56"/>
+  </g>
+  <use href="#reeds" transform="translate(21 637) scale(1.58)"/>
+  <use href="#reeds" transform="translate(55 625) scale(-.8 .9)"/>
+  <use href="#reeds" transform="translate(95 654) scale(.96)"/>
+  <use href="#reeds" transform="translate(1439 663) scale(-1.7 1.7)"/>
+  <use href="#reeds" transform="translate(1377 666) scale(.88 1.3)"/>
+</svg>
