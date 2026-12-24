@@ -72,7 +72,7 @@ const windowLight=(t,x)=>.55+.3*sin(.73*t+x*.018)+.14*sin(1.3*t+x*.08);
 
 function water(c,id,t,detail) {
   const [w,h]=size[id], start=shores[id][1];
-  const warm=id===3?'#ffc766':'#fff2b3';
+  const warm=id===3?'#ffc766':id===0?'#dff8ff':'#fff2b3';
   const cool=id===3?'#94d8ff':'#eeffff';
   c.save();
   clip(c,shores[id]);
@@ -314,7 +314,6 @@ function library(c,t,detail) {
 
 const stars=[[58,73],[142,45],[178,112],[251,180],[292,310],[355,137],[381,21],[448,95],[501,226],[665,88],[741,145],[835,213],[918,129],[1024,79],[1226,115]];
 const windows=[[184,734],[382,708],[622,733],[746,675],[895,651],[972,653],[999,651],[1035,641],[1098,602],[1098,636],[1098,668],[1136,718],[1175,718],[1248,718],[1304,716],[1399,622],[1420,622],[1534,552],[1576,546],[1594,542],[1650,539]];
-const lamps=[[548,575],[601,576],[703,574],[742,573],[780,572],[987,576],[1080,570],[1119,567],[1158,564],[1179,556],[1252,552],[1318,542],[1494,522]];
 function dusk(c,t) {
   for(let i=0;i<stars.length;i++){
     const [x,y]=stars[i];
@@ -344,10 +343,6 @@ export function paintScene(ctx,{index,time,width,height,gallery}) {
     if(index!==2)water(ctx,index,time,gallery);
     switch(index){
       case 0:
-        for(let i=0;i<lamps.length;i++){
-          const [x,y]=lamps[i];
-          halo(ctx,x,y,12,.32+.18*sin(time*1.6+i),'#ffd674');
-        }
         flock(ctx,time,false);
         break;
       case 1:

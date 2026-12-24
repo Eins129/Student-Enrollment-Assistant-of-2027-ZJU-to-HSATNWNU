@@ -31,19 +31,22 @@ body { border:0; }
 #site-links { gap:clamp(20px,3.1vw,48px); }
 #site-links a { position:relative; font-size:15px; font-weight:500; line-height:1.6; color:#f4f7ff; letter-spacing:.04em; padding:12px 0; text-decoration:none; }
 #site-links a::after { content:""; position:absolute; left:50%; bottom:3px; height:2px; background:var(--gold); width:0; transform:translateX(-50%); transition:width .28s var(--ease); }
-#site-links a:not(.external):hover::after { width:calc(100% - 6px); }
 #site-links a[aria-current]::after { width:30px; height:1px; bottom:4px; }
 #site-links a[aria-current]::before {
   content:""; position:absolute; left:50%; bottom:2px; width:5px; height:5px;
   background:currentColor; transform:translateX(-50%) rotate(45deg);
 }
-#site-links a:hover,#site-links a[aria-current] { color:var(--gold); }
+#site-links a[aria-current] { color:var(--gold); }
 #site-links .external { padding:7px 15px; border-radius:25px; font-size:14px; border:1px solid #ffffff70; gap:5px; }
-#site-links .external:hover { border-color:var(--gold); background:#ffffff12; }
 .menubtn { display:none; }
 .site-head :focus-visible,.landing :focus-visible { outline-color:var(--gold); }
 #site-links .external svg { transition:transform .25s var(--ease); }
-#site-links .external:hover svg { transform:translate(2px,-2px); }
+@media(hover:hover) and (pointer:fine) {
+  #site-links a:not(.external):hover::after { width:calc(100% - 6px); }
+  #site-links a:hover { color:var(--gold); }
+  #site-links .external:hover { border-color:var(--gold); background:#ffffff12; }
+  #site-links .external:hover svg { transform:translate(2px,-2px); }
+}
 
 .motto,.section-name { display:flex; align-items:center; gap:16px; letter-spacing:.5em; font-family:var(--serif); font-size:17px; font-weight:600; color:var(--gold); }
 .motto::before,.section-name::before { content:""; width:46px; height:1px; background:currentColor; }
@@ -62,10 +65,38 @@ body { border:0; }
   .menubtn[aria-expanded=true] path:last-child { transform:rotate(-45deg) translateY(-6px); }
   #site-links a[aria-current]::before { left:auto; right:8px; bottom:calc(50% - 2px); }
   #site-links { display:none; position:absolute; left:5%; top:calc(100% + 5px); width:90%; padding:10px 22px; background:#062a58fa; border-radius:15px; border:1px solid #a1c6e642; box-shadow:0 24px 56px #051c343d; }
-  #site-links.open { display:block; }
+  #site-links.open { display:block; max-height:calc(100dvh - 86px); overflow-y:auto; overscroll-behavior-y:contain; }
   #site-links a, #site-links .external { padding:13px 3px; border:0; border-radius:0; font-size:15px; justify-content:space-between; }
   #site-links a+a { border-top:1px solid #cbe8ff29; }
   #site-links a::after { display:none; }
+  @media(max-height:360px) {
+    #site-links.open { max-height:calc(100dvh - 78px); padding-block:5px; }
+    #site-links a, #site-links .external { min-height:44px; padding-block:7px; }
+  }
+}
+
+/* 触屏保留双指缩放和原生滚动。按住即反馈，松开后不用再点空白处取消悬停。 */
+:root .touch-pressed { filter:brightness(.9); transition-duration:0s; }
+@media(hover:none),(pointer:coarse) {
+  :is(button,a,summary,.modes label,.thinking) {
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .campus-logo, #site-links a { min-height:44px; }
+  .landing .welcome-links a,.landing .day-switch { backdrop-filter:none; }
+  .landing .welcome-links a:hover:not(:active) { transform:none; box-shadow:0 4px 17px #10294a12; }
+  .landing .welcome-links .archives:hover { border-color:var(--edge); }
+  .landing .welcome-links a:hover::after { transform:translateX(-118%); transition:none; }
+  .landing .welcome-links a:hover svg,.landing .day-switch:hover svg { transform:none; }
+  .landing .day-switch:hover { border-color:#ffffff7a; }
+  .landing .welcome-links a:active,.landing .day-switch:active { transition-duration:0s; }
+  @media(min-width:781px) {
+    #site-links a { min-width:44px; justify-content:center; }
+    .landing[data-scene=day] #site-links a:hover:not([aria-current]) { color:#082f54; }
+    .landing[data-scene=day] #site-links .external:hover { background:#ffffff8f; }
+  }
+  .menubtn:is(:active,.touch-pressed),#site-links a:is(:active,.touch-pressed) { background:#b7dbff33; }
+  .campus-logo:active,.landing .welcome-links a:active,.landing .day-switch:active { opacity:.82; }
 }
 
 /* 内页共用导航和排版，各页的插画和控件见 interior.css。 */
@@ -91,7 +122,6 @@ body { border:0; }
 .searchbox button, .actions button { background:linear-gradient(120deg,#155ea5,#003f88); }
 #categories button { border-color:#d5e0ed; background:white; }
 #categories [aria-pressed=true] { border-color:var(--blue); background:var(--blue); }
-#categories button:hover:not([aria-pressed=true]) { background:#edf5ff; border-color:#77a1cb; }
 #questions { border:1px solid var(--line); padding:0 22px; background:white; border-radius:15px; }
 #questions li:last-child .entry { border-bottom:0; }
 .entry[open] summary::after { content:"+"; transform:rotate(45deg); }
@@ -102,18 +132,15 @@ body { border:0; }
 #sources h2 { font-size:19px; }
 .admissions-card { border-radius:11px; padding-block:21px; position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(115deg,#032b5a 4%,#0c477f 65%,#386494); }
 .admissions-card .hall { z-index:-1; position:absolute; height:77%; width:auto; bottom:0; right:-34px; opacity:.5; }
-.admissions-card:hover { background-color:#0b3764; filter:brightness(1.15); }
 aside .links li { border-color:#e0e8f0; }
 aside .links a { color:#28537f; }
 .home .chat-resources #sources { padding:0; background:none; border:none; }
 .prompts button { transition:transform .22s var(--ease),background .22s; }
-.prompts button:hover { transform:translateY(-2px); }
 .composer { border-radius:13px; }
 .records .skyline { height:316px; }
 .records .mast { padding-top:32px; margin-bottom:64px; }
 .records .mast nav { gap:12px; margin-top:22px; }
 .records .mast nav a { color:white; background:#102d5594; border:1px solid #d4e8ff8a; border-radius:8px; padding:8px 15px; backdrop-filter:blur(8px); }
-.records .mast nav a:hover { background:#fff; color:var(--blue); }
 .records section[id] { margin-bottom:54px; }
 .sheet { border-color:#d5e1eb; }
 thead th { background:#e5eff9; color:#224c75; }
@@ -122,7 +149,6 @@ thead th { background:#e5eff9; color:#224c75; }
 .highlight { box-shadow:0 3px 12px #06285305; }
 .highlight strong { font-family:Georgia,"Noto Serif SC",serif; }
 #export { background:var(--blue); color:white; padding:8px 15px; }
-#export:hover { background:#1b5fab; }
 @media(max-width:1080px){
   .inside .wrap,.inside .site-bar { width:92%; }
   .inside .mast { padding-top:32px; }
@@ -167,8 +193,19 @@ thead th { background:#e5eff9; color:#224c75; }
   #groups .highlight p { font-size:12px; }
 }
 .up-link { position:fixed; bottom:24px; right:max(14px,calc((100% - 1270px)/2)); z-index:3; width:44px; height:44px; border:1px solid #c6daed; border-radius:50%; background:#ffffffef; display:grid; place-items:center; box-shadow:0 4px 15px #0626561a; }
-.up-link:hover { color:white; background:#064982; }
+@media(hover:hover) and (pointer:fine) {
+  #categories button:hover:not([aria-pressed=true]) { background:#edf5ff; border-color:#77a1cb; }
+  .admissions-card:hover { background-color:#0b3764; filter:brightness(1.15); }
+  .prompts button:hover { transform:translateY(-2px); }
+  .records .mast nav a:hover { background:#fff; color:var(--blue); }
+  #export:hover { background:#1b5fab; }
+  .up-link:hover { color:white; background:#064982; }
+}
 .up-link[hidden] { display:none; }
+@media(hover:none),(pointer:coarse) {
+  .inside { scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
+  .up-link { bottom:max(18px,env(safe-area-inset-bottom)); }
+}
 @keyframes arrive { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 /* 前往问答时湖面展开，历年资料由右侧翻入，回首页则以星辰灯为圆心展开。 */
 @keyframes lake-open {

@@ -1,117 +1,141 @@
-import {sky,lighting,egrets,glow,seed,smooth} from './sky.js';
-import {materials,campus} from './shoreline.js';
-import {reflect} from './water.js';
-import {drawLotus} from './lotus.js';
+const canvas=document.querySelector('#lake');
+const panorama=canvas.parentElement;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const narrow=matchMedia('(max-width:780px),(max-aspect-ratio:11/10)');
+const touch=matchMedia('(pointer:coarse)');
+const art=new Image();
+art.src='/art/shore.webp';
+let frame,worker,render,ctx,timer;
+let queued=0,version=0,busy=false,last=-Infinity,mist;
 
-const canvas = document.querySelector('#lake');
-const ctx = canvas.getContext('2d',{alpha:false,willReadFrequently:true});
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width:780px),(max-aspect-ratio:11/10)');
-const art = new Image();
-art.src = '/art/shore.webp';
-const random = seed(1937);
-const motes = Array.from({length:38},()=>[random(),random(),random(),random()*6.28]);
-
-// 岸边的萤火与随风翻转的叶片。不穿过标题和主按钮。
-function nearBank(c,e) {
-  const {width:w,height:h,horizon,time:t,wind,lights,day,mobile}=e;
-  c.save();
-  for(const [x,y,r,a] of motes) {
-    if(lights>0) {
-      const pulse=(.5+.5*Math.sin(a+t*(1.3+r)))**3;
-      const u=w*(x>.34 ? .76+.24*y : x*.7)+Math.sin(t*.57+a)*14;
-      const v=horizon+(h-horizon)*(.17+.63*r)+Math.cos(t*.88+y*14)*13;
-      c.globalAlpha=lights*pulse*.92;
-      glow(c,u,v,3+5*x,[[0,'#ffffa9'],[.2,'#faff8860'],[1,'#fff76800']]);
-      c.fillStyle='#ffffbf';
-      c.beginPath();c.arc(u,v,.62+.96*r,0,Math.PI*2);c.fill();
-    }
-    if(day<.05 || x>.26 || mobile && x>.15)continue;
-    const p=(t*(.054+r*.036)+y)%1;
-    const bend=Math.sin(a+t*1.25);
-    const u=w*(.81+y*.42-.26*p)+22*bend*wind;
-    const v=horizon*((mobile?.59:.05)+p*(mobile?.54:1.06))+Math.sin(a+t*2)*6;
-    c.save();
-    c.globalAlpha=day*Math.sin(p*Math.PI)*.9;
-    c.translate(u,v);
-    c.rotate(a+t*.93+bend*.77);
-    const len=(mobile?4:7)*(r+.65);
-    c.scale(len,(.18+.73*Math.cos(t*1.72+a))*len);
-    c.fillStyle=r>.58?'#e7b33a':'#88a548';
-    c.beginPath();c.moveTo(0,.48);c.quadraticCurveTo(.12,-.18,-1,-.58);
-    c.bezierCurveTo(-.73,-1.02,-.32,-1.14,.02,-.83);
-    c.bezierCurveTo(.26,-1,.72,-1.06,1,-.56);
-    c.quadraticCurveTo(.09,-.08,0,.48);c.fill();
-    c.strokeStyle='#68562c';c.lineWidth=.075;
-    c.beginPath();c.moveTo(.1,1);c.quadraticCurveTo(0,.84,0,.35);c.stroke();
-    c.restore();
-  }
-  c.restore();
+// 一次只允许一帧在途。旋转屏幕、点开关或浏览器退到后台时，丢弃旧画面。
+function schedule(){
+  if(!queued && !busy && !document.hidden && frame && (worker||render))
+    queued=requestAnimationFrame(draw);
+}
+function redraw(){
+  version++;
+  last=-Infinity;
+  cancelAnimationFrame(queued);
+  queued=0;
+  schedule();
 }
 
-async function start() {
+function size(){
+  const {width,height}=canvas.getBoundingClientRect();
+  if(!width || !height)return;
+  const mobile=narrow.matches;
+  const compact=mobile||touch.matches;
+  const scale=mobile ? Math.min(width/1060,height/1430) : Math.min(width/1672,height/765);
+  const buttons=document.querySelector('.welcome-links');
+  const links=buttons.offsetTop+buttons.offsetHeight;
+  const horizon=Math.round(mobile ? Math.min(height*.81,Math.max(height*.745,links+251*scale+10)) : height*.641);
+  const skyline=Math.min(horizon*.86,links+.052*width+12);
+  const dpr=Math.min(devicePixelRatio||1,2,2048/width,1470/height,
+    Math.sqrt((compact ? 1120000 : 2900000)/(width*height)));
+  if(frame && frame.width===width && frame.height===height && frame.dpr===dpr &&
+    frame.horizon===horizon && frame.skyline===skyline && frame.mobile===mobile && frame.compact===compact)return;
+  frame={width,height,mobile,compact,scale,horizon,skyline,dpr};
+  resetBudget();
+  redraw();
+}
+
+// 只在持续超出预算时降低内部采样分辨率。按钮、文字与构图不随之缩放。
+let quality,frames,total,interval;
+function resetBudget(){
+  quality=1;frames=total=0;
+  interval=worker && frame?.compact ? 15 : 31;
+}
+function measure(cost){
+  if(!frame.compact || motion.matches)return;
+  if(++frames===1)return;
+  total+=cost;
+  if(frames<31)return;
+  const mean=total/30;
+  if(mean>22 && quality>.72)quality=Math.max(.72,quality-.14);
+  else if(mean<10 && quality<1)quality=Math.min(1,quality+.07);
+  if(mean>15)interval=31;
+  else if(mean<12 && worker)interval=15;
+  frames=total=0;
+}
+function present(level,cost){
+  if(level!==mist){
+    panorama.style.setProperty('--daylight',level);
+    mist=level;
+  }
+  if(!canvas.classList.contains('ready'))canvas.classList.add('ready');
+  measure(cost);
+  if(!motion.matches)schedule();
+}
+function draw(now){
+  queued=0;
+  if(document.hidden || !frame)return;
+  if(now-last<interval)return schedule();
+  last=now;
+  const still=motion.matches;
+  const state={...frame,version,still,time:still?0:now/1000,phase:window.campusTime.sample(Date.now()),
+    dpr:frame.dpr*(still ? 1 : quality)};
+  if(worker){
+    busy=true;
+    worker.postMessage(state);
+  }else{
+    const t=performance.now();
+    const level=render(ctx,state);
+    present(level,performance.now()-t);
+  }
+}
+function receive({data:{image,level,cost,version:stamp}}){
+  clearTimeout(timer);
+  busy=false;
+  if(stamp!==version || document.hidden || !worker){
+    image.close();
+    return schedule();
+  }
+  // 整帧到达再改变主画布尺寸，避免横竖屏切换期间闪黑。
+  if(canvas.width!==image.width)canvas.width=image.width;
+  if(canvas.height!==image.height)canvas.height=image.height;
+  ctx.drawImage(image,0,0);
+  image.close();
+  present(level,cost);
+}
+async function fallback(){
+  clearTimeout(timer);
+  worker?.terminate();
+  worker=null;busy=false;
+  const {createLake}=await import('./lake-frame.js');
+  render=createLake(art);
+  resetBudget();
+  redraw();
+}
+async function start(){
   await art.decode();
-  const scene=materials(art);
-  let next=0,last=-Infinity,frame,mist;
-  const panorama=canvas.parentElement;
-  function size() {
-    const {width,height}=canvas.getBoundingClientRect();
-    if(!width || !height)return;
-    const mobile=narrow.matches;
-    const dpr=Math.min(devicePixelRatio||1,2,2048/width,1470/height);
-    if(canvas.width!==Math.round(width*dpr))canvas.width=Math.round(width*dpr);
-    if(canvas.height!==Math.round(height*dpr))canvas.height=Math.round(height*dpr);
-    ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-    const scale=mobile ? Math.min(width/1060,height/1430) : Math.min(width/1672,height/765);
-    const buttons=document.querySelector('.welcome-links');
-    const links=buttons.offsetTop+buttons.offsetHeight;
-    const horizon=Math.round(mobile ? Math.min(height*.81,Math.max(height*.745,links+251*scale+10)) : height*.641);
-    const skyline=Math.min(horizon*.86,links+.045*width+12);
-    if(frame && width===frame.width && height===frame.height && skyline===frame.skyline &&
-       dpr===frame.dpr && mobile===frame.mobile) return;
-    frame={width,height,mobile,scale,horizon,skyline,dpr};
-    redraw();
-  }
-  function draw(now) {
-    next=0;
-    if(document.hidden||!frame)return;
-    const still=motion.matches;
-    if(now-last>=31 || still) {
-      last=now;
-      const time=still ? 0 : now/1000;
-      const e={...frame,still,time,phase:window.campusTime.sample(Date.now()),
-        wind:.9+.17*Math.sin(time*.65)+.09*Math.sin(time*1.7)};
-      lighting(e);
-      // 文案背后的雾色与天光同相变化，快速反转也从当前亮度接续。
-      const level=smooth(-.116,.116,e.altitude).toFixed(3);
-      if(level!==mist) {
-        panorama.style.setProperty('--daylight',level);
-        mist=level;
-      }
-      sky(ctx,e);
-      egrets(ctx,e);
-      campus(ctx,e,scene);
-      reflect(ctx,e);
-      drawLotus(ctx,e);
-      nearBank(ctx,e);
-      canvas.classList.add('ready');
-    }
-    if(!still)next=requestAnimationFrame(draw);
-  }
-  function redraw() {
-    cancelAnimationFrame(next);
-    last=-Infinity;
-    if(!document.hidden)next=requestAnimationFrame(draw);
-  }
+  const background=(narrow.matches||touch.matches) && window.Worker && window.createImageBitmap &&
+    window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap;
+  ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:!background});
+  if(!ctx)return;
   const observer=new ResizeObserver(size);
   observer.observe(canvas);
   observer.observe(document.querySelector('.welcome-copy'));
   narrow.addEventListener('change',size);
+  touch.addEventListener('change',size);
   motion.addEventListener('change',redraw);
   document.addEventListener('visibilitychange',redraw);
   window.addEventListener('lakechange',redraw);
   window.addEventListener('pageshow',redraw);
   document.fonts.ready.then(size);
   size();
+  if(background){
+    try{
+      const bitmap=await createImageBitmap(art);
+      worker=new Worker('/lake-worker.js',{type:'module'});
+      worker.onmessage=receive;
+      worker.onerror=event=>{event.preventDefault();fallback();};
+      worker.postMessage({art:bitmap},[bitmap]);
+      timer=setTimeout(fallback,5000);
+      resetBudget();
+      return schedule();
+    }catch{ /* 浏览器未提供完整的离屏或图片传输能力。 */ }
+  }
+  await fallback();
 }
-if(ctx) start().catch(()=>canvas.classList.remove('ready'));
+start().catch(()=>canvas.classList.remove('ready'));

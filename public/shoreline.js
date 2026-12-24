@@ -1,7 +1,8 @@
-import {smooth,glow,seed} from './sky.js';
+import {smooth,glow,seed,surface} from './sky.js';
 
 // 尺度与所有地标都取自实景转绘的《湖畔晴光》（1672×941）。
 // 保留屋顶、路缘、棕榈树及原有灯具，不在另一个背景上重新摆放建筑或灯。
+import {lamps,unlitShore} from './lamps.js';
 const bank=620, top=370, left=418, W=1672-left,H=bank-top;
 const rim=new Path2D(`
  M425 618 L438 605 L427 565 L474 522 L529 523 L545 536 L545 504
@@ -12,7 +13,7 @@ const rim=new Path2D(`
  C1106 513 1172 478 1261 462 L1258 414 Q1265 411 1288 424 L1290 457 L1318 453
  L1313 401 Q1321 396 1347 412 L1349 448 C1450 424 1576 439 1641 502
  L1641 489 L1672 480 L1672 622 L425 622 Z`);
-const local=()=>Object.assign(document.createElement('canvas'),{width:W,height:H});
+const local=()=>surface(W,H);
 const glassRoof=new Path2D(`M1077 545 C1136 496 1260 458 1372 444
  Q1550 416 1638 508 L1434 516 L1264 535 Z`);
 
@@ -25,6 +26,8 @@ export function materials(texture) {
   c.translate(-left,-top);
   c.clip(rim);
   c.drawImage(texture,0,0);
+  const unlit=unlitShore(texture,surface);
+  c.drawImage(unlit.strip,unlit.x,unlit.y);
   c.restore();
   const base=c.getImageData(0,0,W,H), amber=c.createImageData(W,H), blue=c.createImageData(W,H);
   const bulbs=c.createImageData(W,H);
@@ -58,14 +61,6 @@ export function materials(texture) {
       }
     }
     if(!src[k+3])continue;
-    // 白天压低原画中路灯的橙色，傍晚再由发光层接管。
-    if(y>=503 && y<596)for(const [lx,ly] of lamps) {
-      if(Math.abs(lx-x)>19||Math.abs(ly-y)>19)continue;
-      const dim=smooth(19,2,Math.hypot(lx-x,ly-y))*smooth(0,44,r-b+26);
-      src[k]-=63*dim;
-      src[k+1]-=45*dim;
-      src[k+2]-=8*dim;
-    }
     const v=intensity/255;
     const windowLight=smooth(8,67,r-b)*smooth(150,237,g);
     const roof=(x>1068&&y>430&&y<548&&b>r);
@@ -87,10 +82,8 @@ export function materials(texture) {
   return {day,evening,night,lamp,points};
 }
 
-const lamps=[[548,577],[576,574],[654,574],[744,574],[785,574],[834,575],[876,576],
-  [989,574],[1031,574],[1080,570],[1111,567],[1158,564],[1178,557],[1252,551],[1318,541],[1494,522]];
 function illuminate(ctx,e,m) {
-  const {time,lights,altitude}=e;
+  const {time,streetPower,altitude}=e;
   const dim=1-smooth(-.1,.18,altitude);
   if(e.bright>.005){
     // 弧形玻璃幕墙上的窄反光由日照方位决定。它会同屋顶一起投映到湖里。
@@ -125,11 +118,18 @@ function illuminate(ctx,e,m) {
     ctx.fillRect(872+4*i,555,2.5,7);
     ctx.fillRect(1327+6.5*i,489-1.1*i,5,5);
   }
-  for(const [i,[x,y]] of lamps.entries()){
-    const k=(1-smooth(-.085,.082,altitude+(i-7)*.006))*(.85+.062*Math.sin(time*1.65+i*2.34));
+  if(streetPower>0){
+    ctx.globalAlpha=streetPower*.84;
+    ctx.strokeStyle="#ffdd95";ctx.lineWidth=2.1;
+    ctx.beginPath();ctx.moveTo(1505,547);ctx.lineTo(1672,535);ctx.stroke();
+  }
+  for(const [i,[x,y,r]] of lamps.entries()){
+    if(!streetPower)break;
+    const k=smooth(i*.014,.69+i*.017,streetPower)*(.91+.048*Math.sin(time*1.65+i*2.34));
     ctx.globalAlpha=k;
-    glow(ctx,x,y,i<9?16:22,[[0,'#fff9c7'],[.16,'#ffd35bb5'],[.49,'#fb972c46'],[1,'#f7892000']]);
-    ctx.fillStyle='#ffde99';ctx.fillRect(x-1.6,y-1.7,3.2,3.6);
+    glow(ctx,x,y,r*5.5,[[0,'#fff9c7'],[.16,'#ffd35bb5'],[.49,'#fb972c46'],[1,'#f7892000']]);
+    ctx.fillStyle='#ffdf9b';
+    ctx.beginPath();ctx.arc(x,y,r*.87,0,Math.PI*2);ctx.fill();
   }
   if (e.lampPower>0)starlight(ctx,e,m);
   ctx.restore();
@@ -245,11 +245,57 @@ function promenade(ctx,t,lights) {
 }
 
 
+// 灯罩与水汽相遇时的散射。横向柔化每束光的边缘，沿光程衰减，遮挡由下一个校园图层完成。
+let cone;
+function haze(ctx,e) {
+  if(!e.lampPower)return;
+  if(!cone){
+    cone=surface(96,256);
+    const c=cone.getContext('2d');
+    const image=c.createImageData(96,256);
+    for(let y=0,k=0;y<256;y++)for(let x=0;x<96;x++,k+=4){
+      const d=y/255;
+      const across=(x-47.5)/(5+d*43);
+      const center=Math.exp(-across*across*4.6);
+      const rays=.83+.13*Math.cos(across*18)+.04*Math.cos(across*34);
+      image.data[k]=255-55*d;
+      image.data[k+1]=222+14*d;
+      image.data[k+2]=159+96*d;
+      image.data[k+3]=255*center*rays*(1-d)**1.63*smooth(0,.13,d);
+    }
+    c.putImageData(image,0,0);
+  }
+  ctx.save();
+  ctx.translate(971,456);
+  ctx.globalCompositeOperation='screen';
+  const t=e.time;
+  for(const [i,[angle,length,width,alpha]] of [
+    [.51,155,69,.55],[.86,214,45,.25],[-.68,236,73,.42],[-1.09,166,38,.32],
+    [1.94,164,67,.26],[2.37,242,74,.4],[2.72,166,23,.35],
+    [-2.09,208,102,.28],[-2.41,190,28,.36],[-2.87,229,53,.35]
+  ].entries()) {
+    ctx.save();
+    ctx.rotate(angle+.023*Math.sin(.35*t+i*9));
+    ctx.globalAlpha=e.lampPower*(.77+.2*Math.cos(.75*t+i*3.7))*alpha;
+    ctx.drawImage(cone,-width*.5,3,width,length);
+    ctx.restore();
+  }
+  ctx.fillStyle='#ffe8ae';
+  for(let i=0;i<32;i++){
+    const a=i*2.4+.056*t,r=24+(i*91%102)+7*Math.sin(t*.6+i);
+    const v=(.5+.5*Math.cos(t*1.4+i*13))**3;
+    ctx.globalAlpha=e.lampPower*v*(1-r/170)*.8;
+    ctx.beginPath();ctx.arc(r*Math.sin(a),r*Math.cos(a),.72+.54*v,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function campus(ctx,e,m) {
   const s=e.scale;
   ctx.save();
   ctx.translate(e.width-1672*s,e.horizon-bank*s);
   ctx.scale(s,s);
+  haze(ctx,e);
   ctx.drawImage(m.day,left,top);
   if(e.warm>.001){
     ctx.globalAlpha=e.warm*.94;

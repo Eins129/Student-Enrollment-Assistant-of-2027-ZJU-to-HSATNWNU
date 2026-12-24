@@ -24,9 +24,13 @@ jobs:
       - run: node --check public/admissions.js
       - run: node --check public/sky.js
       - run: node --check public/shoreline.js
+      - run: node --check public/lamps.js
       - run: node --check public/water.js
       - run: node --check public/lotus.js
       - run: node --check public/lakeside.js
+      - run: node --check public/lake-frame.js
+      - run: node --check public/lake-worker.js
+      - run: node --check ai-review.mjs
       - run: node --check public/theme.js
       - run: node --check public/scenery.js
       - run: node --check public/paintings.js
@@ -45,13 +49,13 @@ jobs:
       - name: Package runtime files
         run: |
           set -euo pipefail
-          tar -czf gs-faq.tar.gz -- server.mjs engine.mjs ai-policy.mjs deepseek.mjs admissions.mjs data/*.json \
+          tar -czf gs-faq.tar.gz -- server.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs data/*.json \
             public/admissions.html public/admissions.js public/admissions.css \
             public/index.html public/style.css public/app.js public/match.mjs \
             public/ask.html public/header.html public/campus.css public/campus.js \
             public/art/zju.svg public/art/qizhen.png \
-            public/lakeside.css public/lakeside.js public/theme.js public/interior.css public/scenery.js public/paintings.js \
-            public/sky.js public/shoreline.js public/water.js public/lotus.js \
+            public/lakeside.css public/lakeside.js public/lake-frame.js public/lake-worker.js public/theme.js public/interior.css public/scenery.js public/paintings.js \
+            public/sky.js public/shoreline.js public/lamps.js public/water.js public/lotus.js \
             public/art/ink-lake.svg public/art/ink-lotus.svg public/art/ink-ginkgo.svg \
             public/art/shore.webp public/art/lotus.webp public/art/library.webp \
             public/fonts/sans-sc.woff2 public/fonts/serif-sc.woff2 public/fonts/OFL-sans.txt public/fonts/OFL-serif.txt \

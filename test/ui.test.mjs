@@ -38,9 +38,14 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
   const lake=await (await read('/lakeside.js','text/javascript')).text();
   const css=await (await read('/lakeside.css','text/css')).text();
   assert.doesNotMatch(home+lake+css,/qizhen-(?:day|dusk)\.png/);
-  for (const name of ['sky','shoreline','water','lotus']) {
+  const frame=await (await read('/lake-frame.js','text/javascript')).text();
+  const shore=await (await read('/shoreline.js','text/javascript')).text();
+  const worker=await (await read('/lake-worker.js','text/javascript')).text();
+  assert.ok(lake.includes('/lake-worker.js') && lake.includes('./lake-frame.js'));
+  assert.ok(worker.includes('./lake-frame.js'));
+  for (const name of ['sky','shoreline','water','lotus','lamps']) {
     const path='/'+name+'.js';
-    assert.ok(lake.includes(path),'首页导入 '+path);
+    assert.ok((frame+shore).includes(path),'首页绘制模块导入 '+path);
     const served=await (await read(path,'text/javascript')).text();
     assert.equal(served,readFileSync(new URL('../public'+path,import.meta.url),'utf8'));
   }
@@ -69,7 +74,7 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
   assert.doesNotMatch(logo,/<script|onload=|href=/i);
   const bytes=Buffer.from(await (await read('/art/qizhen.png','image/png')).arrayBuffer());
   assert.equal(bytes.subarray(1,4).toString(),'PNG');
-  for(const file of ['/art/qizhen-day.png','/art/qizhen-dusk.png','/header.html','/public/index.html','/art/','/.env','/ai-policy.mjs']){
+  for(const file of ['/art/qizhen-day.png','/art/qizhen-dusk.png','/header.html','/public/index.html','/art/','/.env','/ai-policy.mjs','/ai-review.mjs']){
     assert.equal((await fetch(base+file)).status,404);
   }
 });
@@ -260,7 +265,7 @@ test('星辰灯、暖霞与暮色分阶段出现，光照在午夜和正午都�
     return e;
   };
   assert.equal(at(12).lampPower,0);
-  assert.ok(at(18).lampPower>0 && at(18).lampPower<at(18.7).lampPower);
+  assert.ok(at(18.2).lampPower>0 && at(18.2).lampPower<at(18.7).lampPower);
   assert.ok(at(19).blue>at(17.5).blue && at(17.5).ember>at(19).ember);
   assert.notEqual(at(23,0).lampPower,at(23,1).lampPower);
   for(let i=0;i<=2400;i++){
@@ -299,4 +304,16 @@ test('四幅画的绘制可重现，时间推进后画面变化且画笔状态�
     assert.deepEqual(trace(index,0,gallery),start);
     assert.notDeepEqual(trace(index,4,gallery),start);
   }
+});
+
+test('路灯日出时完全熄灭，日落后渐亮，深夜保持点亮',()=>{
+  const power=phase=>{
+    const e={phase,width:390,horizon:600,mobile:true};
+    lighting(e);
+    return e.streetPower;
+  };
+  for(let m=360;m<=1080;m++)assert.equal(power(m/60),0);
+  assert.ok(power(18.2)>0 && power(18.2)<power(18.5));
+  assert.ok(power(5.8)>0 && power(5.8)<power(5.5));
+  for(const phase of [0,2,4,19,21,23])assert.equal(power(phase),1);
 });

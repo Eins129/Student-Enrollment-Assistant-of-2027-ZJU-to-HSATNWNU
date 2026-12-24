@@ -2,6 +2,7 @@
 !server.mjs
 !engine.mjs
 !ai-policy.mjs
+!ai-review.mjs
 !admissions.mjs
 !deepseek.mjs
 !data/
@@ -28,8 +29,11 @@ public/art/*
 public/fonts/*
 !public/lakeside.css
 !public/lakeside.js
+!public/lake-frame.js
+!public/lake-worker.js
 !public/sky.js
 !public/shoreline.js
+!public/lamps.js
 !public/water.js
 !public/lotus.js
 !public/art/ink-lake.svg

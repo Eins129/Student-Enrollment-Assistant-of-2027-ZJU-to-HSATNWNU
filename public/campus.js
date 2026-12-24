@@ -2,7 +2,24 @@ const $ = selector => document.querySelector(selector);
 const menu = $('.menubtn');
 const nav = $('#site-links');
 
+// 部分触屏浏览器在抬手时才触发 :active。只提供按下反馈，点击和滚动仍由浏览器处理。
+let pressed;
+function releasePress() {
+  pressed?.classList.remove('touch-pressed');
+  pressed = null;
+}
+document.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.pointerType === 'mouse') return;
+  releasePress();
+  pressed = event.target.closest('button:enabled,a[href],summary,.modes label,.thinking');
+  pressed?.classList.add('touch-pressed');
+}, {passive:true});
+for (const event of ['pointerup','pointercancel','blur','pagehide']) {
+  window.addEventListener(event, releasePress, {passive:true});
+}
+
 function menuOpen(open) {
+  if (nav.classList.contains('open') === open) return;
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? '收起导航' : '打开导航');
   nav.classList.toggle('open', open);
@@ -15,6 +32,7 @@ function markPage() {
   }
 }
 menu.addEventListener('click', () => menuOpen(!nav.classList.contains('open')));
+matchMedia('(max-width:780px)').addEventListener('change', () => menuOpen(false));
 document.addEventListener('click', event => {
   if (!menu.contains(event.target)) menuOpen(false);
 });

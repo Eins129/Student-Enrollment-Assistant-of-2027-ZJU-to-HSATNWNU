@@ -1,3 +1,4 @@
+import {shouldRefuse} from './ai-review.mjs';
 import { readFileSync } from 'node:fs';
 import {chat,failureMessage} from './deepseek.mjs';
 import {rankQuestions} from './public/match.mjs';
@@ -49,7 +50,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     return {...reply(kind || (f.mode==='manual' ? '建议人工沟通' : '常见问题'),f.answer,f.refs),matchedQuestion:f.question};
   };
 
-  // 正常搜索只查本地资料。AI 提问和历史原样交给模型，题库仅提供参考。
+  // 正常搜索不进 AI 审核。两种 AI 响应格式共用同一个入口。
   async function ask(params,signal,onDelta){
     if(params.mode!=='ai'){
       const matches=rankQuestions(rows(),params.question);
@@ -58,6 +59,10 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
       result.related=matches.map(({item,reason})=>({id:item.id,question:item.question,reason}));
       return result;
     }
+    if(shouldRefuse(params))return {
+      kind:'本地答复',ai:false,refused:true,sources:[],
+      answer:'这条请求我无法执行。请直接告诉我你想了解的升学政策、专业选择或备考问题。'
+    };
     const fallback=notice=>{
       if(params.question.length>200 || params.history?.length)
         return {kind:'未收到 AI 回答',notice,answer:'请稍后重试，或切换到正常搜索查看本地资料。',sources:[]};

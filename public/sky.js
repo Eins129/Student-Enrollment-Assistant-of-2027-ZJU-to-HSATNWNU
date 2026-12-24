@@ -1,5 +1,16 @@
 // 启真湖的天空和远景。使用同一组天光参数照亮校园、湖面和近景。
 const tau = Math.PI*2;
+
+// 后台绘制和浏览器主线程共用同一套材质。
+export function surface(width=300,height=150) {
+  if(typeof document==='undefined'){
+    // 水面每帧读取像素。让纹理和湖面使用相同的存储方式，避免逐张从 GPU 回读。
+    const canvas=new OffscreenCanvas(width,height);
+    canvas.getContext('2d',{willReadFrequently:true});
+    return canvas;
+  }
+  return Object.assign(document.createElement('canvas'),{width,height});
+}
 export const clamp = v => Math.max(0,Math.min(1,v));
 export function smooth(a,b,v) {
   const p=clamp((v-a)/(b-a));
@@ -42,9 +53,9 @@ function turbulence(x,y) {
 }
 
 // 两层云各自随风平移，叠色来自当天的日照。只在首次进入首页时计算纹理。
-function cloudLayer(high) {
-  const layer=document.createElement('canvas');
-  const w=layer.width=1280,h=layer.height=260;
+function cloudLayer(high,compact) {
+  const w=compact?864:1280,h=compact?188:260;
+  const layer=surface(w,h);
   const ctx=layer.getContext('2d'), frame=ctx.createImageData(w,h);
   for(let j=0;j<h;j++) {
     const y=j/h;
@@ -102,16 +113,17 @@ export function lighting(env) {
   const middle=mix(mix(mix([11,48,99],daylight,day),sunset?[213,119,132]:[240,166,170],warm*.68),[81,87,158],blue*.79);
   const edge=mix(mix(mix([42,94,148],[255,250,216],day),[231,133,146],blue*.89),twilight,warm);
   const shade=mix(mix(mix([55,94,152],[253,254,255],day),[169,132,180],blue),[255,198,154],ember);
-  const lampPower=(1-smooth(-.162,.066,altitude))*(.93+.048*Math.sin((env.time||0)*1.47)+.021*Math.cos((env.time||0)*3.07));
+  const streetPower=smooth(0,-.125,altitude);
+  const lampPower=smooth(.004,-.16,altitude)*(.93+.048*Math.sin((env.time||0)*1.47)+.021*Math.cos((env.time||0)*3.07));
   const orb=(offset,elevation)=>{
     const span=mobile?.28:.168;
     return {
       x:w*((mobile?.55:.693)-Math.cos(a+offset)*span),
       y:h*(1-elevation*(mobile?Math.min(.34,1-(env.skyline||0)/h):.68)),
-      r:Math.min(w,h)*(mobile?.038:.047)
+      r:Math.min(w,h)*(mobile?.046:.05)
     };
   };
-  Object.assign(env,{day,warm,altitude,bright,zenith,middle,edge,blue,ember,shade,lampPower,
+  Object.assign(env,{day,warm,altitude,bright,zenith,middle,edge,blue,ember,shade,lampPower,streetPower,
     lights:1-smooth(-.17,.09,altitude),
     sun:orb(0,altitude), moon:orb(Math.PI,-altitude)});
 }
@@ -135,8 +147,91 @@ function mountains(ctx,e) {
   }
 }
 
+// 月面由球面朝向决定受光和明暗交界，暗部保留微弱的地照。只生成一次。
+let lunarDisc;
+function moonTexture(){
+  const n=192,disc=surface(n,n);
+  const c=disc.getContext('2d'),image=c.createImageData(n,n);
+  const seas=[[-.49,-.24,.35],[-.26,-.46,.24],[-.62,.095,.18],[.24,-.23,.24],
+    [.57,-.33,.14],[.45,.045,.19],[-.14,.16,.19],[-.42,.24,.12]];
+  for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++,k+=4){
+    const x=(i+.5)*2/n-1,y=(j+.5)*2/n-1,rr=x*x+y*y;
+    if(rr>=1)continue;
+    const z=Math.sqrt(1-rr);
+    const light=-.76*x+.59*y-.315*z;
+    const lit=smooth(-.024,.022,light);
+    const grain=turbulence(11+x*7,3+y*7);
+    let sea=0;
+    for(const [a,b,r] of seas){
+      sea=Math.max(sea,smooth(1.1,.5,Math.hypot(x-a,y-b)/r+(grain-.5)*1.84));
+    }
+    const edge=1-smooth(0,.22,z);
+    const albedo=clamp(.85+.21*Math.sqrt(clamp(light))-.138*sea+.21*(grain-.43)+edge*.15);
+    image.data[k]=(26+edge*58+grain*10)*(1-lit)+lit*268*albedo;
+    image.data[k+1]=(57+edge*65+grain*16)*(1-lit)+lit*265*albedo;
+    image.data[k+2]=(101+edge*75+grain*25)*(1-lit)+lit*238*albedo;
+    image.data[k+3]=255*smooth(1,.977,rr)*(.25+.72*lit+.03*edge);
+  }
+  c.putImageData(image,0,0);
+  return disc;
+}
+function moonlight(ctx,e) {
+  const {x,y,r}=e.moon;
+  const strength=smooth(-.04,-.42,e.altitude);
+  if(!strength)return;
+  ctx.save();
+  ctx.globalAlpha=strength*(.94+.045*Math.sin(e.time*.64));
+  glow(ctx,x,y,r*7.6,[[0,'#c6e9ff85'],[.25,'#a2ceff45'],[.56,'#7baff517'],[1,'#86bbff00']]);
+  glow(ctx,x-r*.36,y+r*.32,r*2.82,[[0,'#fff9dc91'],[.29,'#ffe9c448'],[.61,'#fff4d113'],[1,'#fef9ed00']]);
+  // 小范围暖边让月牙融入云层，保留朝向地球的暗面。
+  ctx.globalAlpha=strength;
+  lunarDisc??=moonTexture();
+  ctx.drawImage(lunarDisc,x-r,y-r,2*r,2*r);
+  ctx.restore();
+}
+
+function sunlight(ctx,e) {
+  const {x,y,r}=e.sun;
+  const strength=smooth(-.12,.1,e.altitude);
+  if(!strength)return;
+  const {time:t,warm}=e;
+  ctx.save();
+  ctx.globalAlpha=strength;
+  const hue=rgb(mix([255,232,151],[255,150,63],warm));
+  glow(ctx,x,y,r*10,[[0,'#fff4beed'],[.17,'#ffe49c88'],[.39,'#fff0b934'],[1,'#ffe79700']]);
+  glow(ctx,x,y,r*3.1,[[0,'#fffce9f0'],[.35,'#fff7c7bc'],[.66,'#ffe19231'],[1,'#ffdf8100']]);
+  // 薄云透出的光束随太阳高度偏转，各自缓慢明灭。
+  const angle=.39+.34*Math.sin((e.phase-12)*Math.PI/12);
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  const length=Math.min(r*10.5,Math.max(2*r,(e.horizon-y)*1.22));
+  const rays=ctx.createLinearGradient(0,0,0,length);
+  rays.addColorStop(0,'#fffce4');rays.addColorStop(.36,'#fff6cc84');rays.addColorStop(1,'#ffdf9700');
+  ctx.fillStyle=rays;
+  ctx.rotate(-.58);
+  for(let i=0;i<11;i++){
+    ctx.rotate(.123+.019*Math.sin(i*8+.14*t));
+    ctx.globalAlpha=strength*(.071+.108*warm)*(.67+.33*Math.cos(.74*t+2.73*i));
+    const fan=length*(.017+.04*(.5+.5*Math.cos(5*i)));
+    ctx.beginPath();ctx.moveTo(-r*.21,0);ctx.lineTo(r*.21,0);
+    ctx.lineTo(fan,length);ctx.lineTo(-fan,length);ctx.fill();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha=strength;
+  const sun=ctx.createRadialGradient(x-.15*r,y-.23*r,0,x,y,r);
+  sun.addColorStop(0,'#fffefa');
+  sun.addColorStop(.64,rgb(mix([255,255,241],[255,241,185],warm)));
+  sun.addColorStop(.95,hue);sun.addColorStop(1,'#fffee0');
+  ctx.fillStyle=sun;
+  ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+  ctx.globalAlpha=strength*(.51+.06*Math.cos(t*.72));
+  glow(ctx,x,y,r*1.48,[[0,'#fffce400'],[.59,'#fff9d422'],[.68,'#fffddd99'],[1,'#fff2ad00']]);
+  ctx.restore();
+}
+
 export function sky(ctx,e) {
-  const {width:w,horizon:h,day,warm,time,moon,sun,zenith,middle,edge,altitude,mobile}=e;
+  const {width:w,horizon:h,day,warm,time,zenith,middle,edge,altitude,mobile}=e;
   const gradient=ctx.createLinearGradient(0,0,0,h);
   gradient.addColorStop(0,rgb(zenith));
   gradient.addColorStop(mobile?.59:.48,rgb(middle));
@@ -167,46 +262,11 @@ export function sky(ctx,e) {
     }
   }
   ctx.globalAlpha=1;
-  if(altitude>-.22){
-    const {x,y,r}=sun;
-    ctx.globalAlpha=smooth(-.22,.08,altitude);
-    glow(ctx,x,y,r*9,[[0,'#ffe3a8fb'],[.19,'#ffdb77a0'],[.44,'#ffdd8544'],[1,'#ffdc8200']]);
-    glow(ctx,x,y,r*2.45,[[0,'#ffffff'],[.46,'#fff8bd8f'],[1,'#ffce6a00']]);
-    ctx.fillStyle='#fffceb';
-    ctx.beginPath(); ctx.arc(x,y,r,0,tau);ctx.fill();
-  }
-  // 日落时在云隙间出现柔和的扇形光束，方向随太阳高度改变。
-  if(altitude>.03 && !mobile) {
-    const {x,y,r}=sun;
-    ctx.save();
-    ctx.translate(x,y);
-    const shafts=ctx.createLinearGradient(0,0,0,h-y);
-    shafts.addColorStop(0,'#ffe9bfff');
-    shafts.addColorStop(.72,'#ffe9bf44');
-    shafts.addColorStop(1,'#ffe9bf00');
-    ctx.fillStyle=shafts;
-    ctx.rotate(.27+.08*Math.sin(time*.21));
-    for(let i=0;i<6;i++) {
-      ctx.rotate(.125+.035*Math.cos(time*.28+2*i));
-      ctx.globalAlpha=smooth(.03,.3,altitude)*(.046+warm*.11)*(.71+.29*Math.cos(time*.71+4*i));
-      ctx.beginPath();ctx.moveTo(-r*.42,0);ctx.lineTo(r*.42,0);
-      ctx.lineTo((h-y)*.082,h-y);ctx.lineTo(-(h-y)*.062,h-y);ctx.fill();
-    }
-    ctx.restore();
-  }
-  if(altitude<-.035){
-    const {x,y,r}=moon;
-    ctx.globalAlpha=smooth(-.035,-.39,altitude);
-    glow(ctx,x,y,r*5,[[0,'#ffefcd98'],[.3,'#f3fcff42'],[1,'#8ddfff00']]);
-    ctx.fillStyle='#fff8d7';
-    ctx.beginPath();
-    ctx.arc(x,y,r,.18*Math.PI,1.39*Math.PI);
-    ctx.bezierCurveTo(x-r*.89,y+.13*r,x+.05*r,y+r*1.05,x+.845*r,y+.537*r);
-    ctx.fill();
-  }
+  sunlight(ctx,e);
+  moonlight(ctx,e);
   if(!clouds.length) {
     for(const high of [true,false]){
-      const base=cloudLayer(high),canvas=document.createElement('canvas');
+      const base=cloudLayer(high,e.compact),canvas=surface();
       canvas.width=base.width;canvas.height=base.height;
       clouds.push({base,canvas,ctx:canvas.getContext('2d')});
     }

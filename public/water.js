@@ -1,7 +1,7 @@
-import {mix,smooth,clamp} from './sky.js';
+import {mix,smooth,clamp,surface} from './sky.js';
 
 // 从当帧已经照亮的校园取色。镜面采样、透入水底的青色和波峰的碎光分开计算。
-const field=document.createElement('canvas'), lake=document.createElement('canvas');
+const field=surface(), lake=surface();
 const sample=field.getContext('2d',{willReadFrequently:true,alpha:false});
 const output=lake.getContext('2d',{alpha:false});
 const sine=Float32Array.from({length:16384},(_,i)=>Math.sin(i*Math.PI/8192));
@@ -38,8 +38,8 @@ function wakes(w,h,t) {
 export function reflect(ctx,env) {
   const {width,height,horizon,time:t,day,warm,wind,sun,moon,scale,altitude}=env;
   const depth=height-horizon;
-  const w=Math.max(2,Math.min(Math.ceil(ctx.canvas.width),1088));
-  const h=Math.max(2,Math.min(Math.ceil(depth*ctx.canvas.height/height),276));
+  const w=Math.max(2,Math.min(Math.ceil(ctx.canvas.width),env.compact?574:1088));
+  const h=Math.max(2,Math.min(Math.ceil(depth*ctx.canvas.height/height),env.compact?202:276));
   if (!buffer || w!==lake.width || h!==lake.height) {
     field.width=lake.width=w;
     field.height=lake.height=h;

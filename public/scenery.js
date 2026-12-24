@@ -1,3 +1,4 @@
+import {unlitShore} from './lamps.js';
 import {paintScene} from './paintings.js';
 
 // 横幅与画卷共用原图坐标。其他作品在首次打开画卷时才加载。
@@ -65,8 +66,10 @@ function show(index) {
   current = (index + views.length) % views.length;
   const view = views[current];
   image.alt = view.alt;
-  image.src = view.url;
-  refresh();
+  if (image.getAttribute('src') !== view.url) {
+    image.src = view.url;
+    refresh();
+  }
   gallery.querySelector('strong').textContent = view.name;
   gallery.querySelector('small span').textContent = view.source ? '校园插画' : '旧版封面 · 艺术想象';
   source.hidden = !view.source;
@@ -109,16 +112,23 @@ const banner=document.createElement('canvas');
 banner.className='scene-fx';
 sky.append(banner);
 const detail=gallery.querySelector('canvas');
-const context=new Map([banner,detail].map(c=>[c,c.getContext('2d')]));
-const cover=new Image();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const context=new Map([banner,detail].map(c=>[c,c.getContext('2d',{willReadFrequently:reduce.matches})]));
+const cover=new Image();
+let daylight;
+const touch=matchMedia('(pointer: coarse)');
 const search=document.querySelector('#ask');
-let visible=false, bannerIndex=-1, frameId=0, last=0, elapsed=0, target=null;
+let visible=false, bannerIndex=-1, frameId=0, last=0, elapsed=0, target=null, scrollingUntil=0;
 
 function draw(now) {
+  frameId=0;
+  if(!target)target=prepare();
+  if(!target)return;
   const {ctx,canvas,index,width,height,zoom,x,y}=target;
   const large=canvas===detail;
-  if(!last || now-last>=(large ? 39 : 48)) {
+  // 手指滚动期间把更多时间留给滚动合成，停止后自动恢复正常帧率。
+  const interval=large ? 39 : now<scrollingUntil ? 96 : 48;
+  if(!last || now-last>=interval) {
     if(last)elapsed+=Math.min(.1,(now-last)/1000);
     last=now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -128,20 +138,30 @@ function draw(now) {
     ctx.beginPath();
     ctx.rect(0,0,width,height);
     ctx.clip();
-    paintScene(ctx,{index,time:elapsed,width,height,gallery:large});
+    if(index===0){
+      daylight??=unlitShore(large?image:cover,(width,height)=>
+        Object.assign(document.createElement('canvas'),{width,height}));
+      ctx.drawImage(daylight.strip,daylight.x,daylight.y);
+    }
+    if(!reduce.matches)paintScene(ctx,{index,time:elapsed,width,height,gallery:large});
     ctx.restore();
   }
-  frameId=requestAnimationFrame(draw);
+  if(!reduce.matches)frameId=requestAnimationFrame(draw);
 }
 
 function refresh() {
-  cancelAnimationFrame(frameId);
+  // 模式切换、图片就绪和尺寸变化可能同时到达，合并到下一帧测量一次。
+  target=null;
   last=0;
-  if(reduce.matches) {
-    for(const [c,ctx] of context)ctx?.clearRect(0,0,c.width,c.height);
+  if(document.hidden || (!gallery.open && !visible)) {
+    cancelAnimationFrame(frameId);
+    frameId=0;
     return;
   }
-  if(document.hidden || (!gallery.open && !visible))return;
+  if(!frameId)frameId=requestAnimationFrame(draw);
+}
+
+function prepare() {
   const large=gallery.open;
   const canvas=large ? detail : banner;
   const ctx=context.get(canvas);
@@ -149,18 +169,20 @@ function refresh() {
   const index=large ? current : bannerIndex;
   const img=large ? image : cover;
   const width=img.naturalWidth, height=img.naturalHeight;
-  if(!img.complete || !width || !height || !canvas.clientWidth || !canvas.clientHeight) {
+  const {clientWidth,clientHeight}=canvas;
+  if(!img.complete || !width || !height || !clientWidth || !clientHeight) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     return;
   }
-  const ratio=Math.min(devicePixelRatio||1,2,1720/canvas.clientWidth);
-  canvas.width=Math.round(canvas.clientWidth*ratio);
-  canvas.height=Math.round(canvas.clientHeight*ratio);
+  // 只降低手机横幅透明动效的采样密度。静态原画与展开的画卷保留细节。
+  const ratio=Math.min(devicePixelRatio||1,touch.matches && !large ? 1.5 : 2,1720/clientWidth);
+  const w=Math.round(clientWidth*ratio), h=Math.round(clientHeight*ratio);
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
   const fit=large ? Math.min : Math.max;
   const zoom=fit(canvas.width/width,canvas.height/height);
   const align=large ? .5 : parseFloat(getComputedStyle(sky).getPropertyValue('--scene-y'))/100;
-  target={canvas,ctx,width,height,index,zoom,x:(canvas.width-width*zoom)/2,y:(canvas.height-height*zoom)*align};
-  frameId=requestAnimationFrame(draw);
+  return {canvas,ctx,width,height,index,zoom,x:(canvas.width-width*zoom)/2,y:(canvas.height-height*zoom)*align};
 }
 
 function updateCover(){
@@ -180,7 +202,11 @@ new IntersectionObserver(([entry])=>{
 }).observe(sky);
 new MutationObserver(refresh).observe(gallery,{attributes:true,attributeFilter:['open']});
 for(const img of [image,cover])img.addEventListener('load',refresh);
+window.addEventListener('scroll',()=>{
+  if(touch.matches && visible && !gallery.open)scrollingUntil=performance.now()+110;
+},{passive:true});
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pageshow',refresh);
 reduce.addEventListener('change',refresh);
+touch.addEventListener('change',refresh);
 updateCover();
