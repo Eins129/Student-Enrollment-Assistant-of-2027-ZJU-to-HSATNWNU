@@ -1,0 +1,16 @@
+@echo off
+setlocal
+chcp 65001 >nul
+title ZJU 2027 - HSATNWNU
+pushd "%~dp0" || exit /b 1
+set "NODE_OPTIONS="
+set "NODE_PATH="
+"runtime\node.exe" "launch.mjs"
+set "result=%errorlevel%"
+popd
+if not "%result%"=="0" (
+  echo.
+  echo 请先完整解压，并确认 app 和 runtime 目录在启动文件旁。
+  pause
+)
+exit /b %result%

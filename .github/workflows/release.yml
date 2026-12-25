@@ -1,4 +1,4 @@
-name: Check and draft release
+name: Test and release
 on:
   pull_request:
   push:
@@ -71,3 +71,52 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --draft --title "$GITHUB_REF_NAME" --generate-notes \
             gs-faq.tar.gz gs-faq.tar.gz.sha256
+
+  windows:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: windows-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build and test the portable ZIP
+        id: portable
+        shell: pwsh
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Named version tags are pushed with main. Reserve v* for the Linux drafts above.
+          $tag = git tag --points-at HEAD --sort=-creatordate | Where-Object {
+            $_ -cmatch '^[\p{L}\d][\p{L}\d._-]*$' -and $_ -cnotlike 'v*'
+          } | Select-Object -First 1
+          $publish = $true
+          if (!$tag) {
+            $tag = 'windows-' + $env:GITHUB_SHA.Substring(0,12)
+            if ($env:BEFORE -match '^[a-f0-9]{40}$' -and $env:BEFORE -notmatch '^0+$') {
+              git diff --quiet $env:BEFORE HEAD -- data public ':(top,glob)*.mjs'
+              if ($LASTEXITCODE -gt 1) { throw 'Cannot compare application versions' }
+              $publish = $LASTEXITCODE -eq 1
+            }
+          }
+          ./packaging/windows/build.ps1 -Version $tag -OutputDirectory "$env:RUNNER_TEMP/portable"
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "publish=$($publish.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+      - name: Publish the Windows download
+        if: steps.portable.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.portable.outputs.tag }}
+        run: |
+          $zip = "$env:RUNNER_TEMP/portable/ZJU-HSATNWNU-2027-Windows-x64.zip"
+          $notes = '下载 Windows x64 ZIP，完整解压后双击「启动招生问答.cmd」。已内置 Node.js，AI 问答需另配个人密钥。'
+          # Upload both files before making the release public. Never replace a published version.
+          gh release create $env:VERSION --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --latest `
+            --title $env:VERSION --notes $notes "$zip" "$zip.sha256"

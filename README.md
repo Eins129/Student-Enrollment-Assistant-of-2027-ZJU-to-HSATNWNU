@@ -1,6 +1,10 @@
 # Student Enrollment Assistant of 2027 ZJU to HSATNWNU
 
-**浙江大学甘肃招生智能辅助平台** · 最终修正1.0
+**浙江大学甘肃招生智能辅助平台**
+
+**[直接下载 Windows x64 免安装版](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/latest/download/ZJU-HSATNWNU-2027-Windows-x64.zip)**　·　[版本记录与历史下载](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)
+
+下载后完整解压，双击 `启动招生问答.cmd` 即可使用。已内置 Node.js，正常搜索和历年招生无需密钥。
 
 面向西北师大附中 2027 届同学、家长和返校宣讲同学的招生问答工具。可以查浙大在甘肃的历年招生数据、翻看校园实拍，也可以从一次模考、一次选科或一份复习计划聊起。
 
@@ -10,7 +14,7 @@
 
 ## 在本机打开
 
-**Windows x64 免安装包**　如果拿到的是带启动器的 ZIP，请先完整解压，再双击 `启动招生问答.cmd`。浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。程序包自带 Node.js，应用源码和下文提到的项目文件都在 `app` 目录。
+**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。也可以[单独下载「最终修正1.0」](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/%E6%9C%80%E7%BB%88%E4%BF%AE%E6%AD%A31.0/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
 
 **GitHub 源码**　使用 [Node.js 24](https://nodejs.org/) 即可运行，无须安装 npm 依赖。下载并解压源码后，在含有 `server.mjs` 的目录执行 `node server.mjs`。用 Git 获取时可执行以下命令。
 
@@ -82,7 +86,13 @@ DEEPSEEK_API_KEY=
 
 ## 开发与维护
 
-在项目目录执行 `node --test`，或在 VS Code 运行「提交前检查」。推送到 `main` 或提交拉取请求会触发[自动检查](.github/workflows/release.yml)。推送 `v*` 标签另会生成 Linux 部署用的压缩包和发布草稿。应用版本见 [最终修正1.0](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/tree/最终修正1.0)。
+在项目目录执行 `node --test`，或在 VS Code 运行「提交前检查」。推送到 `main` 或提交拉取请求会触发[自动检查](.github/workflows/release.yml)。
+
+### 发布 Windows 免安装版
+
+应用代码、网页或资料更新推送至 `main` 后，GitHub Actions 会在测试通过后[打包](packaging/windows/build.ps1)，解压并启动检查，再将 ZIP 和 SHA-256 校验文件发布到 [Releases](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)。各版本使用相同的 ZIP 文件名，顶部链接自动指向最新版。只改文档时会检查打包流程，保留当前下载版本。
+
+有版本名时，将版本标签与 `main` 一并推送，例如 `git push --atomic origin main refs/tags/最终修正1.1`。未指定版本名时使用 `windows-提交短编号`。原有的 `v*` 标签仍用于 Linux 部署包草稿。
 
 | 位置 | 用途 |
 | --- | --- |
