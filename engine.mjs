@@ -69,10 +69,13 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
   // 正常搜索不进 AI 审核。两种 AI 响应格式共用同一个入口。
   async function ask(params,signal,onDelta){
     if(params.mode!=='ai'){
-      const matches=rankQuestions(rows().filter(f=>inScope(f,params.topic,params.category)),params.question);
+      const matches=rankQuestions(rows().filter(f=>inScope(f,params.topic,params.category,demo && params.illustrated)),params.question,demo ? db.photos : null);
       let result=localAnswer(params,matches);
       // 分类仅限定题库，不改变分数、计划检索，也不覆盖隐私和紧急提示。
-      if((params.topic || params.category) && result.matchedQuestion && !matches.some(({item})=>item.question===result.matchedQuestion)){
+      if(params.illustrated && demo && !matches.length && ['相关问题','人工咨询'].includes(result.kind)) {
+        result=reply('图文问答','暂时没有找到对应的实拍。关掉“只看图文”，再试试文字答复。');
+      }
+      if((params.topic || params.category || params.illustrated) && result.matchedQuestion && !matches.some(({item})=>item.question===result.matchedQuestion)){
         result=reply('当前分类','当前分类里没有找到对应答复。可点“全部”后重新搜索，或试试更具体的问法。');
       }
       if(result.matchedQuestion && normalize(result.matchedQuestion)===normalize(params.question))delete result.matchedQuestion;
@@ -115,7 +118,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     const privacy=()=>reply('隐私提醒','请删除姓名、电话、账号、证件号码和个人成绩截图等信息后重新提问。个人投档、录取结果请考生本人登录甘肃省教育考试院指定平台查询。',['gs']);
     if(/自杀|自伤|轻生|不想活|伤害自己|活不下去|寻死|跳楼|想死|结束生命/.test(q))
       return reply('请立即寻求帮助','请立即联系身边可信任的成年人陪伴，远离危险环境。若正有人身危险，请立即联系当地紧急救援或前往就近急诊。招生问答无法处理紧急情况。',['care','st15']);
-    const ranked=matches||rankQuestions(rows(),question);
+    const ranked=matches||rankQuestions(rows(),question,demo ? db.photos : null);
     const [first,second]=ranked;
     const filtered=year||subject||track||group;
     if(!filtered && first?.score===1)return faqItem(first.item.id);
@@ -133,9 +136,10 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     if(/北京|上海市|江苏|河北|陕西|山东|四川|广东|浙江省|青海|宁夏|新疆|山西|河南|江西|湖南|湖北|云南|安徽|内蒙古|辽宁|吉林|黑龙江|贵州|福建|广西|重庆|天津|海南|西藏|港澳|复旦|上海交大|清华|北大|兰州大学|兰大/.test(q) && /分数|投档|录取|位次|多少分|计划|招几|招多少/.test(q))
       return reply('范围提示','这里仅整理浙江大学在甘肃的资料。其他省份或高校请查询相应的省级考试机构和高校招生网。',['ug','gs']);
     // 校内名次和录取人数没有省级查询口径，不从“第几名”推断专业组编号。
+    if(!filtered && first?.reason==='图文问答')return reply('图文问答','下方是带实拍的答复。点开问题就能看图，照片可以放大，多图可以左右滑动。');
     if(!filtered && first?.reason==='附中专题')return reply('附中专题','下方整理了西北师大附中的校排、考试、选科与交流问答。也可以继续输入“附中校排多少能上浙大”或“附中月考有参考价值吗”。',['fzNews','fzTalk']);
     if(!filtered && first?.item.id.startsWith('F') && first.score>=.95)return faqItem(first.item.id);
-    if(!filtered && first?.score===.985 && (first.item.id==='H03'||first.item.id==='S28' && /位次图|统计图|位次梯度|五大专业组/.test(q)) && !/20(?!26)\d{2}/.test(q))return faqItem(first.item.id);
+    if(!filtered && first?.score===.985 && first.item.id==='H03' && !/20(?!26)\d{2}/.test(q))return faqItem(first.item.id);
     if(!filtered && first?.score===.985 && /^U/.test(first.item.id) && !/20(?!24)\d{2}/.test(q))return faqItem(first.item.id);
     const now=Number(day().slice(0,4));
     const ys=unique([year,...(q.match(/20\d{2}/g)||[]),q.includes('今年')&&String(now),q.includes('去年')&&String(now-1),q.includes('明年')&&String(now+1)]);
@@ -146,6 +150,17 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     if([ys,subjects,tracks,groups].some(a=>a.length>1))
       return reply('请确认条件','请每次查询一个招生年度、一种科类和计划、一个专业组。请核对输入文字与筛选条件是否一致。',['years','gs']);
     const y=ys[0]||'', sub=subjects[0]||'', tr=tracks[0]||'', gr=groups[0]||'';
+    // 只有明确要看图时才跳转，分数、计划、专项资格等问题仍按原口径处理。
+    if(demo && !tr && !gr && /位次图|专业组统计图|位次梯度|五大专业组/.test(q) && ['S04','S28'].includes(first?.item.id)){
+      const schoolSubject=sub || (q.includes('历史')?'历史':'');
+      const target=schoolSubject==='物理'?'-physics':schoolSubject==='历史'?'-history':'';
+      const period=y || (first.item.id==='S28'?'2026':'all');
+      if(period!=='all' && !db.groups.some(g=>visible(g) && String(g.year)===period && (!schoolSubject||g.subject===schoolSubject+'类'))){
+        return reply('专业组位次图',period+' 年没有可核实的对应专业组位次，请核对当年招生资料。',['gs','years']);
+      }
+      const answer=faqItem(first.item.id==='S28' && period==='2026'?'S28':'S04');
+      return {...answer,admissions:'/admissions#handbook-'+period+target};
+    }
     if((!y||y==='2026') && /软件工程/.test(q) && /学费|收费|预算/.test(q))return faqItem('P48');
     const confident=first?.score>=.8 && (!second || first.score-second.score>=.045 || first.score>=.95 && first.score>second.score);
     if(!filtered && confident && /^L/.test(first.item.id) && !/投档|分数线|名额|录取分/.test(q))return faqItem(first.item.id);

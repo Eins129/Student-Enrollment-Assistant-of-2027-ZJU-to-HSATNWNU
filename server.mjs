@@ -57,6 +57,7 @@ function validBody(b){
   const ai=b.mode==='ai';
   if(!ai && (b.question.length>200 || (b.mode!==undefined && b.mode!=='normal'))) return false;
   return Object.keys(b).every(k=>{
+    if(k==='illustrated')return !ai && b[k]===true;
     if(k==='topic')return !ai && ['S','P','F','H','UL'].includes(b[k]);
     if(k==='category')return !ai && typeof b[k]==='string' && b[k].length>0 && b[k].length<=30;
     if(k==='history') return ai && validHistory(b[k]);

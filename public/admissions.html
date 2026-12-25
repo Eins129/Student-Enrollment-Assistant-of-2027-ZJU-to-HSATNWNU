@@ -46,10 +46,15 @@
           <button type="button" aria-controls="handbook" aria-pressed="false">位次图</button>
         </div>
         <div id="group-years" role="group" aria-label="选择专业组年份"></div>
+        <div id="group-subjects" role="group" aria-label="选择专业组科类">
+          <button type="button" value="">全部科类</button>
+          <button type="button" value="物理类">物理类</button>
+          <button type="button" value="历史类">历史类</button>
+        </div>
       </div>
       <div id="group-grid">
         <div id="highlights" aria-live="polite"></div>
-        <p>请核对招生单位、科类和计划类型。表中列出各组最低分，位次供参考。点击带链接的分数卡或组号查看专业计划。</p>
+        <p>组内最低分不代表各专业录取分。点带箭头的组号看该组专业。</p>
         <div class="sheet" id="group-table"></div>
       </div>
       <div id="handbook" aria-live="polite" hidden></div>
@@ -61,8 +66,11 @@
       <div class="sheet" id="score-table"></div>
     </section>
     <section id="majors" hidden>
-      <div class="section-heading"><h2>专业分布与明细</h2><span class="origin">第三方整理</span></div>
-      <p>按专业或招生大类逐条汇总。点开专业名称查看培养方向、学制、学费和原始资料。学费按招生计划列示，各学年收费请核对当年学校通知。</p>
+      <div class="section-heading">
+        <h2 id="majors-title" tabindex="-1">专业分布与明细</h2><span class="origin">第三方整理</span>
+        <a id="back-to-groups" href="#groups" hidden></a>
+      </div>
+      <p>点专业名称看培养方向、学制、学费和出处。实际收费请核对当年学校通知。</p>
       <div class="controls">
         <label>年份<select id="major-year"></select></label>
         <label>科类<select id="subject"></select></label>
@@ -95,8 +103,8 @@
           <ul class="chart-list"></ul>
         </div>
         <div class="chart-note">
-          <h3>这些比例怎么算？</h3>
-          <p>先看每一行的统计对象。出国（境）深造的两项都只统计这部分同学。世界前 100 已包含前 50，两个比例不能相加。</p>
+          <h3>读图时，先看每一行统计谁</h3>
+          <p>最后两行只看出国（境）深造的同学。世界前 100 已包含前 50，两项比例不能相加。</p>
           <p>深造包括考研、推免、出国（境）升学等途径。想了解某个专业的推免机会，请另查所在学院当年的推荐办法和名额。</p>
         </div>
         <figcaption></figcaption>

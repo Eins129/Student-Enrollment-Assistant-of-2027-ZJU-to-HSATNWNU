@@ -135,3 +135,96 @@ test('公开模式只展示获审内容，隐藏手册索引、配图及内部�
   }
   assert.equal((await request('/photos/loft.webp')).status,404);
 });
+
+const scenes={
+  F07: ['看看附中化学公益课','想看看浙大附中交流照片','兰州高中化学公益课堂','甘肃 兰州 公益课堂照片','师大附中招生宣讲活动'],
+  L03: ['临湖餐厅照片'],
+  L04: ['跨校区坐车','浙大班车怎么预约'],
+  L05: ['紫金港寝室布局','宿舍一般几个人','浙大宿舍图','浙大卧室照片','能不能看看浙大的宿舍内部','寝室照片'],
+  L06: ['师姐，宿舍有独卫么','浴室条件','学长，寝室有独卫吗'],
+  L09: ['报名后怎么查床位'],
+  L11: ['玉湖快递站在哪里','浙大有快递驿站吗','快递怎么拿','紫金港快递站实景','快递站怎么去'],
+  L13: ['学校的餐厅照片','浙大食堂实拍','浙大食堂图','浙大饭堂照片'],
+  L15: ['可以看看食堂一顿饭大概多少钱吗','学长，我想知道浙大食堂贵不贵'],
+  L16: ['银泉餐厅外观'],
+  L21: ['浙大图书馆自习区实拍','紫金港自习室照片'],
+  L22: ['浙大南门实景'],
+  L24: ['浙江大学社团照片','百团大战照片','浙大社团招新长啥样','浙大社团有什么活动','社团纳新照片','浙大的社团有什么活动','社团招新现场图片','有没有学长学姐说说社团招新'],
+  L25: ['想看浙江大学的图文介绍'],
+  L26: ['单人研习间照片','学校图书馆图片','浙大研讨间有图吗','求紫金港图书馆照片','图书馆单人间有照片没','图书馆研习间'],
+  L28: ['报到那天怎么去寝室','看看紫金港迎新接驳车照片','想看浙大新生报到现场','接驳车'],
+  L29: ['紫金港访客专线怎么坐','听说学校有观光车'],
+  P07: ['模拟法庭实拍'],
+  P14: ['看图灵班的照片'],
+  P15: ['工院卓工班照片','看卓越工程师班班会','看看竺院卓工班','工科班会照片','竺可桢学院卓工班现场图'],
+  P21: ['农业机器人照片','灵巧手比赛','浙大灵巧手实拍','机器人比赛照片'],
+  P23: ['浙大医学班去过哪里参观'],
+  P31: ['浙大海宁开放日','浙大海宁校区开放日照片'],
+  S04: ['历史类的位次图','2026甘肃物理专业组位次图'],
+  S22: ['学校的咨询渠道'],
+  S36: ['录取通知书实拍','浙大录取通知书里有什么','浙大通知书什么样','浙大2025年录取通知书照片'],
+  U03: ['有没有机器狗的照片','滨江研究院参观'],
+  U05: ['浙大机器人实验室照片','操场机器人基地','机器人与智能装备学生创新实践基地','机器人项目的分工与调试','我想看学院实拍 机器人'],
+  U09: ['招聘会改简历'],
+  U10: ['玉门油田实践'],
+  U13: ['文科生招聘会现场','浙大文科专场招聘会','浙大文科招聘会照片']
+};
+
+test('图文和返校口语检索同时验证输入推荐、接口答复和图片顺序',async()=>{
+  const engine=createEngine({});
+  const {items}=engine.meta();
+  for(const [id,questions] of Object.entries(scenes)){
+    for(const question of questions){
+      const top=rankQuestions(items,question)[0]?.item;
+      assert.equal(top?.id,id,question);
+      const answer=await engine.ask({question});
+      assert.equal(answer.answer,top.answer,question);
+      assert.equal(answer.related[0]?.id,id,question);
+      assert.deepEqual(answer.photos,top.photos,question);
+    }
+  }
+});
+
+test('只看图文与专题筛选叠加，读取图注，输入推荐和提交时的图集顺序一致',async t=>{
+  const request=await serve(t);
+  const {items}=await (await request('/api/faq')).json();
+  for(const topic of ['', 'UL','F','P','S']){
+    const params=topic?{topic}:{};
+    const visible=items.filter(item=>inScope(item,topic,'',true));
+    assert.ok(visible.length && visible.every(item=>item.photos.length>0));
+    const result=await (await request('/api/ask',{...params,question:'只看图文',illustrated:true})).json();
+    assert.deepEqual(result.related.map(x=>x.id),rankQuestions(visible,'图文问答').map(x=>x.item.id));
+    assert.equal(result.related.length,visible.length);
+  }
+  const data=await (await request('/api/ask',{question:'浙大社团照片',illustrated:true,topic:'UL'})).json();
+  assert.equal(data.photos.length,2);
+  assert.equal(data.related[0].id,'L24');
+  assert.ok(data.related.every(({id})=>items.find(item=>item.id===id).photos?.length));
+  const noMatch=await (await request('/api/ask',{question:'克隆火星',illustrated:true})).json();
+  assert.match(noMatch.answer,/只看图文/);
+  for(const options of [{illustrated:'true'},{mode:'ai',illustrated:true}]){
+    assert.equal((await request('/api/ask',{question:'照片',...options})).status,400);
+  }
+});
+
+test('正常搜索能打开对应科类和年份的位次图，冲突条件和缺失年份不替换',async()=>{
+  const engine=createEngine({});
+  for(const [question,scope] of [
+    ['2025年物理类位次图','2025-physics'],['甘肃历史类位次图','all-history'],
+    ['历年专业组位次图','all'],['2024历史类专业组统计图','2024-history'],
+    ['甘肃省2026年物理类位次图','2026-physics'],['附中想学医临床','all-physics']
+  ])assert.equal((await engine.ask({question})).admissions,'/admissions#handbook-'+scope,question);
+  const miss=await engine.ask({question:'2023年历史类位次图'});
+  assert.equal(miss.admissions,undefined);
+  assert.match(miss.answer,/2023/);
+  assert.equal((await engine.ask({question:'2024年物理类位次图',subject:'历史'})).kind,'请确认条件');
+  assert.equal((await engine.ask({question:'2025年物理类位次图',year:'2026'})).kind,'请确认条件');
+});
+
+test('公开模式的搜索不会按未公开的照片及图注匹配',async()=>{
+  const db=structuredClone(rawData);
+  Object.assign(db.faq.find(x=>x.id==='L24'),{status:'approved',review:'test',validUntil:'2099-01-01'});
+  const engine=createEngine({SITE_MODE:'public',SITE_OWNER:'测试',PUBLIC_CONTACT:'测试',ICP_NO:'测试'},db);
+  assert.deepEqual((await engine.ask({question:'图文问答'})).related,[]);
+  assert.ok(!engine.meta().items.some(x=>x.photos));
+});

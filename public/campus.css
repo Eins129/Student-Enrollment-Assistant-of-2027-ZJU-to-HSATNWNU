@@ -124,8 +124,8 @@ body { border:0; }
 #categories [aria-pressed=true] { border-color:var(--blue); background:var(--blue); }
 #questions { border:1px solid var(--line); padding:0 22px; background:white; border-radius:15px; }
 #questions li:last-child .entry { border-bottom:0; }
-.entry[open] summary::after { content:"+"; transform:rotate(45deg); }
-.entry summary::after { transition:transform .25s var(--ease); }
+.entry[open] > summary::after { content:"+"; transform:rotate(45deg); }
+.entry > summary::after { transition:transform .25s var(--ease); }
 .label { font-weight:550; }
 .home .columns { gap:32px; }
 .home #sources { background:#fff; border:1px solid var(--line); border-radius:15px; padding:22px; }

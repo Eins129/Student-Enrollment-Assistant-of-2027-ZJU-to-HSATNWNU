@@ -794,5 +794,77 @@
   "fzRecap": {
     "title": "选科咨询会报道转载 · 浙大招生老师在附中的宣讲内容",
     "url": "https://www.sohu.com/a/745392973_121124009"
+  },
+  "photoEnvelope": {
+    "title": "潮新闻 · 浙大录取通知书装袋现场及随寄材料",
+    "url": "https://www.ctdsb.net/c1673_202507/2483355.html"
+  },
+  "photoGate": {
+    "title": "杭州网 · 浙大 2026 级本科新生报到现场",
+    "url": "https://ori.hangzhou.com.cn/ornews/content/2026-08/21/content_9286279.htm"
+  },
+  "photoJourney": {
+    "title": "潮新闻 · 2026 年紫金港新生和家长报到记",
+    "url": "https://edu.zjol.com.cn/jyjsb/gx/202608/t20260821_31863203.shtml"
+  },
+  "photoShuttle": {
+    "title": "杭州网 · 2025 年紫金港迎新与接驳安排",
+    "url": "https://ori.hangzhou.com.cn/ornews/content/2025-08/22/content_9066542.htm"
+  },
+  "photoVisitorBus": {
+    "title": "浙大后勤 · 2026 年暑期访客专线首周运行情况",
+    "url": "https://zulg.zju.edu.cn/info/1021/101297.htm"
+  },
+  "photoParcel": {
+    "title": "浙大后勤 · 各校区邮政与快递服务站",
+    "url": "https://zulg.zju.edu.cn/guide/post.htm"
+  },
+  "photoLiangzhu": {
+    "title": "良渚实验室 · 浙大竺可桢学院巴德年医学班本科生参观交流",
+    "url": "https://liangzhulab.zju.edu.cn/index.php?a=show&c=index&catid=62&id=1768&m=content"
+  },
+  "photoHainingOpen": {
+    "title": "浙大国际校区 · 2025 年校园开放日回顾",
+    "url": "https://www.intl.zju.edu.cn/zh-hans/news/17814"
+  },
+  "photoRobotBase": {
+    "title": "浙大英文网 · 机器人与智能装备学生创新实践基地探访",
+    "url": "https://www.zju.edu.cn/english/2025/0313/c19573a3026819/page.psp"
+  },
+  "photoGripper": {
+    "title": "浙大 IBE 团队 · ZJU-iHander 队参加深圳智能机器人灵巧手大赛",
+    "url": "https://ibe.zju.edu.cn/2024/1230/c78570a3008277/page.htm"
+  },
+  "photoPlantLab": {
+    "title": "浙大英文网 · 人工智能与作物育种平台",
+    "url": "https://www.zju.edu.cn/english/2025/1028/c20122a3096752/page.psp"
+  },
+  "photoAiProject": {
+    "title": "浙大英文网 · 人工智能模型与智能体大赛中的跨学科探索",
+    "url": "https://www.zju.edu.cn/english/2025/1226/c19573a3123655/page.psp"
+  },
+  "photoAppContest": {
+    "title": "浙大英文网 · 浙大与苹果公司联合启动移动应用创新赛",
+    "url": "https://www.zju.edu.cn/english/2025/0327/c65150a3032046/page.psp"
+  },
+  "photoMootCourt": {
+    "title": "浙大英文网 · 杰赛普国际法模拟法庭比赛中国赛区一等奖",
+    "url": "https://www.zju.edu.cn/english/2026/0415/c19573a3151685/page.psp"
+  },
+  "photoArchive": {
+    "title": "浙大历史学院 · 五四宪法历史资料陈列馆现场教学",
+    "url": "https://ls.zju.edu.cn/2025/1124/c65205a3109606/page.htm"
+  },
+  "photoCareerFair": {
+    "title": "浙大历史学院 · 2026 届文科专场招聘会",
+    "url": "https://ls.zju.edu.cn/2025/1108/c65206a3104025/page.htm"
+  },
+  "photoClubDrums": {
+    "title": "浙大英文网 · 紫金港“百团大战”社团招新见闻",
+    "url": "https://www.zju.edu.cn/english/2024/1113/c75035a2987454/page.psp"
+  },
+  "photoStudyHall": {
+    "title": "浙大英文网 · 主图书馆的学习空间",
+    "url": "https://www.zju.edu.cn/english/2024/0528/c19573a2924483/page.psp"
   }
 }

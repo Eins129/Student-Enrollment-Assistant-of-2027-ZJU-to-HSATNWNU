@@ -21,7 +21,12 @@ const node = (tag,text='') => {
 };
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s，,、()]/g,'')
   .replaceAll('实验班','试验班').replaceAll('卓工','卓越工程师').replaceAll('竺院','竺可桢学院');
-let sources,showMajors;
+let sources,showMajors,groupView;
+const subjectCodes={'物理类':'physics','历史类':'history'};
+const subjectFor=code=>Object.keys(subjectCodes).find(subject=>subjectCodes[subject]===code)||'';
+// 组号可以跨年、跨校重用。地址携带完整组别，避免转发链接时丢掉科类和专项。
+const majorAnchor=r=>['#majors',r.year,r.group,subjectCodes[r.subject],
+  r.school==='浙江大学医学院'?'med':'zju',{'普通类':'regular','高校专项':'college','国家专项':'national'}[r.track]].join('-');
 const groupKey=r=>[r.year,r.school,r.track,r.subject,r.group].join('|');
 function refLink(id,label){
   const ref=sources[id];
@@ -81,17 +86,20 @@ function programInfo(r){
 // 分数卡和表格中的组号使用同一组精确筛选条件。
 function planLink(row,cardLabel){
   const link=node('a',cardLabel || row.group+' →');
-  link.href='#majors-'+row.year;
+  link.href=majorAnchor(row);
   link.setAttribute('aria-label',cardLabel
     ? cardLabel+'，查看对应的专业计划'
     : row.year+' 年 '+row.school+' '+row.group+' 组专业计划');
   link.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
     event.preventDefault();
-    history.pushState(null,'',link.href);
+    // 保留原图表与触发位置。焦点移到标题，不唤起手机键盘。
+    const entry=link.closest('#highlights')?'highlights':link.closest('#handbook')?'handbook':'group-table';
+    history.replaceState({trigger:link.hash,entry},'',groupView);
+    history.pushState({from:groupView},'',link.href);
     showMajors(String(row.year),row);
+    el('majors-title').focus({preventScroll:true});
     el('majors').scrollIntoView();
-    el('term').focus({preventScroll:true});
   });
   return link;
 }
@@ -121,6 +129,7 @@ function table(id, title, rows, columns, scale=0) {
       const cell=node(i?'td':'th');
       if(!i)cell.scope='row';
       cell.className=key+(numeric.has(key)?' num':'');
+      if(numeric.has(key))cell.dataset.label=header.cells[i].textContent;
       if(key==='major'){
         majorCell(cell,row);
       }else if(key==='source'){
@@ -184,18 +193,34 @@ function download(rows){
 function setupMajors(rows){
   const filterIds=['major-year','subject','track','school'];
   const year=el('major-year');
+  let selected;
+  const back=el('back-to-groups');
+  back.onclick=event=>{
+    if(!history.state?.from || event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();
+    history.back();
+  };
+  function editFilter(event){
+    if(selected){
+      if(event.target!==el('term'))el('term').value='';
+      selected=null;
+      back.hidden=true;
+      history.replaceState(null,'','#majors'+(year.value?'-'+year.value:''));
+    }
+    render();
+  }
   const years=unique(rows.map(r=>String(r.year)));
   for(const id of filterIds){
     const field=el(id);
     field.add(new Option('全部',''));
     const values=id==='major-year'?years:unique(rows.map(r=>r[id]));
     for(const val of values)field.add(new Option(val,val));
-    field.addEventListener('change',()=>{
+    field.addEventListener('change',event=>{
       if(id==='major-year'){
         for(const k of ['subject','track','school'])el(k).value='';
-        history.replaceState(null,'','#majors'+(year.value?'-'+year.value:''));
+        if(!selected)history.replaceState(null,'','#majors'+(year.value?'-'+year.value:''));
       }
-      render();
+      editFilter(event);
     });
   }
   function render(){
@@ -204,7 +229,8 @@ function setupMajors(rows){
       for(const option of el(k).options)option.hidden=Boolean(option.value&&!inYear.some(r=>r[k]===option.value));
     }
     const terms=el('term').value.trim().split(/\s+/).map(normalize);
-    const matches=inYear.filter(r=>['subject','track','school'].every(key=>!el(key).value||r[key]===el(key).value)
+    const matches=selected ? inYear.filter(r=>groupKey(r)===groupKey(selected)) :
+      inYear.filter(r=>['subject','track','school'].every(key=>!el(key).value||r[key]===el(key).value)
       && terms.every(term=>normalize([r.major,r.group,r.majorCode,r.batch,r.school,r.subject,r.track,r.requirements,...(r.includes||[])].join(' ')).includes(term)));
     distribution(matches);
     const sort=el('sort');
@@ -226,18 +252,25 @@ function setupMajors(rows){
     for(const id of filterIds)el(id).value='';
     year.value=value;
     el('sort').value='';
+    selected=group;
+    back.hidden=!group;
+    if(group){
+      const from=history.state?.from;
+      back.href=from || '#groups-'+group.year+'-'+subjectCodes[group.subject];
+      back.textContent=from?.startsWith('#handbook')?'← 返回位次图':'← 返回分组表';
+    }
     el('term').value=group?.group||'';
     if(group)for(const k of ['school','subject','track'])el(k).value=group[k];
     render();
   }
-  el('term').addEventListener('input',render);
+  el('term').addEventListener('input',editFilter);
   el('sort').addEventListener('change',render);
   el('reset-table').onclick=()=>{
     reset();
     history.replaceState(null,'','#majors');
   };
   reset();
-  return (value,group)=>{if(years.includes(value))reset(value,group);};
+  return (value,group)=>reset(years.includes(value)?value:years[0],group);
 }
 
 function setupGroups(groups,majors,book){
@@ -250,14 +283,20 @@ function setupGroups(groups,majors,book){
     const step=g.subject==='物理类'?250:50;
     if(g.rank)scales.set(g.subject,Math.max(scales.get(g.subject)||0,step*Math.ceil(g.rank/step)));
   }
-  let year=years[0],graph=false;
-  function show(value,chart){
+  const subjects=el('group-subjects');
+  const subjectSet=new Set(groups.map(g=>g.subject));
+  subjects.hidden=subjectSet.size<2;
+  let year=years[0],graph=false,subject='';
+  function show(value,chart,filter=''){
+    subject=subjectSet.has(filter)?filter:'';
+    for(const button of subjects.children)button.setAttribute('aria-pressed',String(subject===button.value));
     year=value;
     graph=Boolean(chart && !switcher.hidden);
     el('group-grid').hidden=graph;
     el('handbook').hidden=!graph;
     for(const btn of switcher.children)btn.setAttribute('aria-pressed',String(!el(btn.getAttribute('aria-controls')).hidden));
-    const rows=groups.filter(r=>!value||r.year===value);
+    groupView=(graph?'#handbook-':'#groups-')+(year||'all')+(subject?'-'+subjectCodes[subject]:'');
+    const rows=groups.filter(r=>(!value||r.year===value)&&(!subject||r.subject===subject));
     for(const btn of host.children)btn.setAttribute('aria-pressed',String(btn.value===String(value)));
     if(graph)rankChart(book,rows,majors,scales);
     else showTable(rows,value);
@@ -296,10 +335,11 @@ function setupGroups(groups,majors,book){
     const tableRows=rows.map(r=>({...r,selectable:majors.has(groupKey(r))}));
     table('group-table','甘肃各专业组分数与位次',tableRows,[...(!value?['year']:[]),'school','subject','track','group','min','rank','plan','requirements','source']);
   }
-  function select(value,chart){
-    show(value,chart);
-    history.replaceState(null,'',(graph?'#handbook-':'#groups-')+(year||'all'));
+  function select(value,chart,filter=subject){
+    show(value,chart,filter);
+    history.replaceState(null,'',groupView);
   }
+  for(const button of subjects.children)button.onclick=()=>select(year,graph,button.value);
   for(const button of switcher.children)button.onclick=()=>select(year,button.getAttribute('aria-controls')==='handbook');
   for(const value of [...years,'']){
     const button=node('button',value||'全部');
@@ -308,7 +348,7 @@ function setupGroups(groups,majors,book){
     host.append(button);
   }
   show(years[0]);
-  return (y,chart)=>show(y==='all'?'':years.includes(Number(y))?Number(y):year,chart);
+  return (y,chart,filter)=>show(y==='all'?'':years.includes(Number(y))?Number(y):year,chart,filter);
 }
 
 // 文字标签给出确切数值，条形长度只用作同一刻度内的比较。
@@ -352,11 +392,13 @@ function rankChart({title},rows,selectable,scales){
     const fig=node('figure');
     fig.className='handbook-figure rank-chart';
     const groups=sorted.filter(g=>g.year===year);
+    const single=unique(groups.map(g=>g.subject)).length===1;
+    fig.classList.toggle('single-subject',single);
     for(const subject of ['物理类','历史类']){
       const lines=groups.filter(g=>g.subject===subject);
       if(!lines.length)continue;
       const panel=node('div'), list=node('ul');
-      if(subject==='历史类')panel.className='chart-note';
+      if(!single && subject==='历史类')panel.className='chart-note';
       list.className='chart-list';
       panel.append(node('h3',year+' 年甘肃'+subject+' · '+lines.length+' 个专业组'),list);
       for(const g of lines){
@@ -372,12 +414,15 @@ function rankChart({title},rows,selectable,scales){
         bar(list,label,value,g.rank,scales.get(subject),g.track==='普通类'?'regular':'special');
       }
       scaleLabels(list,scales.get(subject),' 名');
-      if(subject==='历史类')panel.append(node('p','两科分别排位，横轴刻度不同。位次按同分段累计人数列示，数字越小，排名越靠前。'));
+      if(!single && subject==='历史类')panel.append(node('p','两科分开排位，横轴刻度不同。同科类历年使用相同刻度。位次看同分段累计人数，数字越小越靠前。'));
       fig.append(panel);
     }
     host.append(fig);
   }
-  host.append(node('p',title+' · 图 1 改绘。请先核对专项资格，点击带箭头的组号查看该组专业。'));
+  if(unique(sorted.map(g=>g.subject)).length===1){
+    host.prepend(node('p','各年使用同一刻度。位次按同分段累计人数列示，数字越小越靠前。'));
+  }
+  host.append(node('p',title+' · 图 1 改绘。请先核对专项资格，点带箭头的组号查看专业。'));
 }
 
 function studyChart({title,study:{year,indicators,links}}){
@@ -437,11 +482,28 @@ async function init(){
   const showGroups=setupGroups(data.groups,selectable,book);
   if(book)studyChart(book);
   function locate(){
-    const target=location.hash.match(/^#(majors|groups|scores|handbook|handbook-study)(?:-(20\d\d|all))?$/);
+    const group=data.groups.find(g=>selectable.has(groupKey(g)) && majorAnchor(g)===location.hash);
+    if(group){
+      showMajors(String(group.year),group);
+      el('majors').scrollIntoView();
+      return;
+    }
+    const target=location.hash.match(/^#(majors|groups|scores|handbook|handbook-study)(?:-(20\d\d|all))?(?:-(physics|history))?$/);
     if(!target)return;
     if(target[1]==='majors')showMajors?.(target[2]);
     const rank=target[1]==='handbook';
-    if(target[1]==='groups'||rank)showGroups(target[2],rank);
+    if(target[1]==='groups'||rank){
+      showGroups(target[2],rank,subjectFor(target[3]));
+      const {entry,trigger}=history.state||{};
+      if(entry && trigger){
+        const anchor=Array.from(el(entry)?.querySelectorAll('a')||[]).find(a=>a.hash===trigger);
+        if(anchor){
+          anchor.focus({preventScroll:true});
+          anchor.scrollIntoView({block:'center'});
+          return;
+        }
+      }
+    }
     el(rank?'groups':target[1]).scrollIntoView();
   }
   window.addEventListener('hashchange',locate);
