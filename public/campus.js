@@ -2,6 +2,13 @@ const $ = selector => document.querySelector(selector);
 const menu = $('.menubtn');
 const nav = $('#site-links');
 
+// 页面恢复和模块加载的先后顺序因浏览器而异。只对实际发生的跨页过渡省去重复入场。
+function entered(transition) {
+  if (transition) document.documentElement.classList.add('from-campus');
+}
+entered(document.activeViewTransition);
+window.addEventListener('pagereveal', event => entered(event.viewTransition));
+
 // 部分触屏浏览器在抬手时才触发 :active。只提供按下反馈，点击和滚动仍由浏览器处理。
 let pressed;
 function releasePress() {

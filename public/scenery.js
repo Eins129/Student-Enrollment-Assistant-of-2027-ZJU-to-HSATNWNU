@@ -118,6 +118,7 @@ const cover=new Image();
 let daylight;
 const touch=matchMedia('(pointer: coarse)');
 const search=document.querySelector('#ask');
+let waitingForPage, photoOpen=false;
 let visible=false, bannerIndex=-1, frameId=0, last=0, elapsed=0, target=null, scrollingUntil=0;
 
 function draw(now) {
@@ -146,14 +147,27 @@ function draw(now) {
     if(!reduce.matches)paintScene(ctx,{index,time:elapsed,width,height,gallery:large});
     ctx.restore();
   }
-  if(!reduce.matches)frameId=requestAnimationFrame(draw);
+  if(reduce.matches)return;
+  // 保留第一帧与路灯校正。整页转场由浏览器合成，这期间横幅不必反复绘制。
+  const page=document.activeViewTransition;
+  if(page && !large){
+    if(waitingForPage!==page) {
+      waitingForPage=page;
+      page.finished.then(()=>{
+        waitingForPage=null;
+        refresh();
+      });
+    }
+    return;
+  }
+  frameId=requestAnimationFrame(draw);
 }
 
 function refresh() {
   // 模式切换、图片就绪和尺寸变化可能同时到达，合并到下一帧测量一次。
   target=null;
   last=0;
-  if(document.hidden || (!gallery.open && !visible)) {
+  if(document.hidden || photoOpen || (!gallery.open && !visible)) {
     cancelAnimationFrame(frameId);
     frameId=0;
     return;
@@ -186,8 +200,11 @@ function prepare() {
 }
 
 function updateCover(){
+  // 从 AI 入口进入时，先等表单模式就绪，避免先绘一遍湖景再换成荷塘。
+  if(search && !search.dataset.mode && location.hash==='#ai')return;
   const index=search ? Number(search.dataset.mode==='ai') : 2;
   if(bannerIndex===index)return;
+  if(bannerIndex!==-1)document.documentElement.classList.add('switched');
   bannerIndex=index;
   cover.src=views[index].url;
   refresh();
@@ -205,6 +222,12 @@ for(const img of [image,cover])img.addEventListener('load',refresh);
 window.addEventListener('scroll',()=>{
   if(touch.matches && visible && !gallery.open)scrollingUntil=performance.now()+110;
 },{passive:true});
+// 问答实拍占据顶层时停掉背后的动景，关闭后按当前视口恢复。
+document.addEventListener('toggle',event=>{
+  if(!event.target.matches('.photo-viewer'))return;
+  photoOpen=event.target.open;
+  refresh();
+},true);
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pageshow',refresh);
 reduce.addEventListener('change',refresh);

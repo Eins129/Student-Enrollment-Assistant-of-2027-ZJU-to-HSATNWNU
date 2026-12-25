@@ -18,9 +18,77 @@ const glassRoof=new Path2D(`M1077 545 C1136 496 1260 458 1372 444
  Q1550 416 1638 508 L1434 516 L1264 535 Z`);
 
 
+// 以原画网架的中心、球径和主杆为准。按略微仰视的方向投影球面上的环箍、经线和灯座。
+// 只有约三十像素的灯球用高倍率绘制，随后降采样。灯座按球面方位缓存，避免逐帧重画网格。
+function crown(){
+  const detail=4, radius=14.7, tilt=.108;
+  const make=()=>{
+    const c=surface(40*detail,40*detail).getContext('2d');
+    c.scale(detail,detail);
+    c.translate(20,20);
+    return c;
+  };
+  const frame=make(), lit=make();
+  const points=[], random=seed(1897);
+  const point=(a,b)=>{
+    const r=radius*Math.cos(b), z=r*Math.cos(a);
+    return [r*Math.sin(a),radius*Math.sin(b)*Math.cos(tilt)+z*Math.sin(tilt)];
+  };
+  const metal=frame.createLinearGradient(-9,-12,9,12);
+  for(const [offset,color] of [[0,'#435168'],[.24,'#9caaac'],[.45,'#455870'],[.75,'#233755'],[1,'#748691']])
+    metal.addColorStop(offset,color);
+  function rib(project,weight){
+    frame.beginPath();
+    for(let i=0;i<=32;i++)frame.lineTo(...project((i/32-.5)*Math.PI));
+    frame.lineWidth=weight;
+    frame.strokeStyle=metal;
+    frame.stroke();
+    frame.lineWidth=.18;
+    frame.strokeStyle='#f2f7f984';
+    frame.stroke();
+  }
+  for(let i=-6;i<=6;i++)rib(b=>point(i*Math.PI/12,b),i%3?.44:.72);
+  for(let row=-5;row<=5;row++){
+    const b=row*Math.PI/12;
+    rib(a=>point(a,b),row%3?.55:.78);
+    const count=Math.round(12*Math.cos(b));
+    for(let i=0;i<=count;i++){
+      const a=(i/count-.5)*Math.PI;
+      const [x,y]=point(a,b);
+      const depth=Math.cos(a)*Math.cos(b);
+      const r=.64+depth*.47;
+      const angle=Math.atan2(y,x);
+      // 日景保留灯碗的暗沿，玻璃上仅有朝左上方的天光反射。
+      frame.fillStyle='#263744e3';
+      frame.beginPath();frame.arc(x,y,r+.27,0,Math.PI*2);frame.fill();
+      frame.fillStyle='#c7d3d8';
+      frame.beginPath();frame.arc(x-.1,y-.16,r*.83,0,Math.PI*2);frame.fill();
+      frame.fillStyle='#fffef5';
+      frame.beginPath();frame.arc(x-.28*r,y-.41*r,.42*r,0,Math.PI*2);frame.fill();
+      const hue=random();
+      glow(lit,x,y,r*1.97,[[0,'#fffcec'],[.25,hue>.7?'#fffbdb':'#ffe999'],[.52,hue>.7?'#ffcf78':'#ff992e'],[1,'#ff922600']]);
+      points.push({x,y,r,depth,angle,phase:random()*Math.PI*2});
+    }
+  }
+  // 为常用像素密度保留预滤过的纹理，缩到手机尺寸时灯珠仍有明暗层次。
+  function reduce(c){
+    const texture=surface(60,60);
+    const brush=texture.getContext('2d');
+    brush.imageSmoothingQuality='high';
+    brush.drawImage(c.canvas,0,0,60,60);
+    return [texture,c.canvas];
+  }
+  // 选择靠近六个方向的实际灯芯作为耀斑起点，星芒跟着灯座而非落在网孔中。
+  const accents=[[-6,-12],[10,-6],[3,11],[-13,0],[-3,-1],[11,6]].map(([x,y])=>{
+    const distance=p=>(p.x-x)**2+(p.y-y)**2;
+    return points.reduce((best,p)=>distance(p)<distance(best)?p:best);
+  });
+  return {frame:reduce(frame),lit:reduce(lit),points,accents};
+}
+
 // 只初始化一次材质。用画中明暗决定反光强度，区分室内暖光、玻璃与不透光的树冠。
 export function materials(texture) {
-  const day=local(), evening=local(), night=local(), lamp=local();
+  const day=local(), evening=local(), night=local();
   const c=day.getContext('2d',{willReadFrequently:true});
   c.save();
   c.translate(-left,-top);
@@ -30,8 +98,6 @@ export function materials(texture) {
   c.drawImage(unlit.strip,unlit.x,unlit.y);
   c.restore();
   const base=c.getImageData(0,0,W,H), amber=c.createImageData(W,H), blue=c.createImageData(W,H);
-  const bulbs=c.createImageData(W,H);
-  const random=seed(2026), points=[];
   for(let y=top;y<bank;y++)for(let x=left;x<1672;x++){
     const k=((y-top)*W+x-left)*4;
     const src=base.data;
@@ -41,14 +107,8 @@ export function materials(texture) {
     const globe=Math.hypot(x-971,y-456);
     const mast=x>=964 && x<=977 && y>=377 && y<557;
     const palms=x>=885 && x<=1068 && y<=548;
-    if (globe<15.7) {
-      const bright=smooth(120,218,intensity);
-      bulbs.data.set([255,162+bright*47,57+bright*67,bright*251],k);
-      if(bright>.62 && x%2===0 && y%2===0) {
-        points.push({x,y,r:globe,angle:Math.atan2(y-456,x-971),phase:random()*Math.PI*2});
-      }
-    } else if (mast && Math.abs(x-971)<.75+(y-376)*.019) {
-      // 保留白色渐细主杆。
+    if (globe<15.7 || (mast && Math.abs(x-971)<.75+(y-376)*.019)) {
+      // 保留原画的灯球、网架和渐细主杆。
     } else if ((x<545 && y<603)||(x>1640&&y<505)||palms||y<475||(x>814&&x<833&&y<534)) {
       // 从棕榈叶与网架之间透出实时天空。
       if ((palms || x<545 || x>1640) && intensity<188 && g>r-14 && g>b+16) {
@@ -78,11 +138,10 @@ export function materials(texture) {
   c.putImageData(base,0,0);
   evening.getContext('2d').putImageData(amber,0,0);
   night.getContext('2d').putImageData(blue,0,0);
-  lamp.getContext('2d').putImageData(bulbs,0,0);
-  return {day,evening,night,lamp,points};
+  return {day,evening,night,crown:crown()};
 }
 
-function illuminate(ctx,e,m) {
+function illuminate(ctx,e) {
   const {time,streetPower,altitude}=e;
   const dim=1-smooth(-.1,.18,altitude);
   if(e.bright>.005){
@@ -131,77 +190,101 @@ function illuminate(ctx,e,m) {
     ctx.fillStyle='#ffdf9b';
     ctx.beginPath();ctx.arc(x,y,r*.87,0,Math.PI*2);ctx.fill();
   }
-  if (e.lampPower>0)starlight(ctx,e,m);
   ctx.restore();
 }
 
-// 细长的衍射光线从灯泡出发，越靠尖端越淡。
+// 把光刺的纵向衰减和横向柔边预存在小纹理里。长光刺在末端逐渐变细、融入天空。
+const streaks=new Map();
 function beam(ctx,x,y,angle,length,spread,color) {
-  const dx=Math.cos(angle),dy=Math.sin(angle);
-  const endX=x+dx*length,endY=y+dy*length;
-  const falloff=ctx.createLinearGradient(x,y,endX,endY);
-  falloff.addColorStop(0,color);
-  falloff.addColorStop(.26,color+'82');
-  falloff.addColorStop(1,color+'00');
-  ctx.fillStyle=falloff;
-  ctx.beginPath();
-  ctx.moveTo(x-dy*spread,y+dx*spread);
-  ctx.lineTo(endX,endY);
-  ctx.lineTo(x+dy*spread,y-dx*spread);
-  ctx.closePath();
-  ctx.fill();
+  let streak=streaks.get(color);
+  if(!streak){
+    streak=surface(96,24);
+    const c=streak.getContext('2d');
+    c.fillStyle=color;
+    c.fillRect(0,0,96,24);
+    const image=c.getImageData(0,0,96,24);
+    for(let j=0;j<24;j++)for(let i=0;i<96;i++){
+      const u=i/95,v=(j-11.5)/(9-5*u);
+      image.data[4*(j*96+i)+3]=255*(1-u)**1.45*Math.exp(-v*v*2.6);
+    }
+    c.putImageData(image,0,0);
+    streaks.set(color,streak);
+  }
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.drawImage(streak,0,-2*spread,length,4*spread);
+  ctx.restore();
 }
 
+// 灯杆与灯冠先受天光，入夜后才出现散射和星芒。整组效果参与当帧湖面反射。
 function starlight(ctx,e,m) {
-  const {time:t,lampPower:power}=e;
-  // 琥珀色近晕过渡到冷蓝色外晕，内圈留暗，保住实景网架的空隙。
+  const {time:t,lampPower:power,day}=e;
+  const detail=e.scale*(e.dpr||1)>1.55?1:0;
+  ctx.save();
+  ctx.translate(971,456);
+  ctx.globalCompositeOperation='source-over';
+  // 贴着原画的锥形金属杆补两侧反光，主杆在棕榈树前终止。
+  ctx.fillStyle='#c8e2f9';
+  ctx.globalAlpha=.42+.26*day;
+  ctx.beginPath();ctx.moveTo(.5,-77);ctx.lineTo(-1.7,-14);ctx.lineTo(-.9,-14);
+  ctx.closePath();ctx.fill();
+  ctx.fillRect(-2.4,14,.82,25);
+  ctx.globalAlpha=1;
+  for(const y of [-14.85,14.5]){
+    ctx.fillStyle='#374759';ctx.fillRect(-3.35,y-.69,6.7,1.42);
+    ctx.fillStyle='#cfdae3';ctx.fillRect(-3.2,y-.63,4.6,.5);
+  }
+  ctx.globalAlpha=.53+.39*day;
+  ctx.drawImage(m.frame[detail],-20,-20,40,40);
+  if(!power){ctx.restore();return;}
   ctx.globalCompositeOperation='screen';
   ctx.globalAlpha=power;
-  glow(ctx,971,456,143,[[0,'#649aff0d'],[.33,'#76b5ff34'],[.62,'#7197fa12'],[1,'#6f97ff00']]);
-  glow(ctx,971,456,76,[[0,'#ffd44a48'],[.18,'#ffbc4e5a'],[.26,'#ffac3a80'],[.53,'#ff953439'],[1,'#ff7c2000']]);
-  glow(ctx,971,456,31,[[0,'#fff5a935'],[.46,'#ffdd753b'],[.52,'#ffd58459'],[1,'#ffdc4300']]);
-  const shaft=ctx.createLinearGradient(0,389,0,562);
-  shaft.addColorStop(0,'#b2bdff00');
-  shaft.addColorStop(.4,'#fff4cba8');
-  shaft.addColorStop(1,'#c1d5ff00');
-  ctx.fillStyle=shaft;ctx.fillRect(970,389,1.6,173);
-  // 水平衍射较长，斜向短光芒与灯罩边缘相接，避免整盏灯同时明灭。
+  glow(ctx,0,0,148,[[0,'#74a1ff0b'],[.29,'#77c6ff39'],[.63,'#79b4ff13'],[1,'#6f97ff00']]);
+  glow(ctx,0,0,89,[[0,'#ffcb5a15'],[.16,'#ffce7239'],[.23,'#ffae389a'],[.48,'#ff8d3457'],[1,'#ff842000']]);
+  glow(ctx,0,0,37,[[0,'#ffd89a10'],[.3,'#ffca7a26'],[.43,'#ffdf916c'],[.65,'#ffb24919'],[1,'#ff9c3400']]);
+  const shaft=ctx.createLinearGradient(0,-66,0,94);
+  shaft.addColorStop(0,'#b2bdff00');shaft.addColorStop(.41,'#fff7e0bb');shaft.addColorStop(1,'#e2b27400');
+  ctx.fillStyle=shaft;ctx.fillRect(-.93,-66,1.47,160);
+  // 从灯罩边缘衍射，左右淡蓝长芒与细金芒分开起落。
   for(let i=0;i<16;i++){
     const a=i*Math.PI/8;
-    const pulse=.5+.5*Math.cos(t*1.43+i*2.5);
+    const pulse=.5+.5*Math.cos(t*1.24+i*2.5);
     const main=i%8===0;
-    const len=main ? 110 : i%2 ? 17 : 39;
-    ctx.globalAlpha=power*(main?.5:.27)*(.52+.48*pulse);
-    beam(ctx,971+14*Math.cos(a),456+14*Math.sin(a),a,len*(.74+.34*pulse),main?1.72:1.34,i%3?'#ffdfa4':'#acf7ff');
+    const len=main ? 126 : i%2 ? 19 : 46;
+    ctx.globalAlpha=power*(main?.57:.4)*(.52+.48*pulse);
+    const x=14*Math.cos(a),y=14*Math.sin(a);
+    if(main)beam(ctx,x,y,a,len*1.2,2.7,'#649ec8');
+    beam(ctx,x,y,a,len*(.74+.34*pulse),main?.91:1.12,i%3?'#ffe5aa':'#bcf5ff');
   }
-  // 只点亮原图中网架的高光像素。点亮顺序由中心到边沿，明暗沿经纬线流动。
-  ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=power*.71;
-  ctx.drawImage(m.lamp,955-left,440-top,32,32,955,440,32,32);
   ctx.globalCompositeOperation='source-over';
-  for(const {x,y,r,angle,phase} of m.points) {
-    const wave=.5+.5*Math.sin(2*angle-r*.22-t*1.82);
-    const lift=smooth(.21*r/16,.65+.28*r/16,power);
-    const spark=(.5+.5*Math.cos(t*2.55+phase))**4;
-    ctx.globalAlpha=lift*(.51+.35*wave+.14*spark);
-    ctx.fillStyle=spark>.76 ? '#fffcf5' : wave>.51 ? '#fffbd9' : '#ffd370';
-    ctx.beginPath();
-    ctx.arc(x,y,.55+.33*wave+.32*spark,0,Math.PI*2);ctx.fill();
-  }
+  ctx.globalAlpha=power;
+  ctx.drawImage(m.lit[detail],-20,-20,40,40);
+  // 每颗灯珠随经度和朝向陆续点亮。只在局部叠加高光，保留暗部网架。
   ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=power*(.83+.13*Math.sin(t*1.92));
-  glow(ctx,971,456,16,[[0,'#fffedc46'],[.57,'#ffe6b324'],[1,'#ffbc5100']]);
-  for(const [i,[x,y]] of [[965,444],[981,450],[974,467],[958,456],[968,455],[982,462]].entries()){
-    const flash=(.5+.5*Math.cos(t*1.92+i*2.39))**6;
-    const lit=power*(.16+.84*flash);
+  for(const {x,y,r,depth,angle,phase} of m.points){
+    const wave=.5+.5*Math.sin(angle*2+depth*3.7-t*1.63);
+    const spark=(.5+.5*Math.cos(t*2.14+phase))**6;
+    const lift=smooth(.25*(1-depth),.95-.28*depth,power);
+    ctx.globalAlpha=lift*(.14+.39*wave+.29*spark);
+    ctx.fillStyle=wave>.57?'#fffcd9':'#ffb453';
+    ctx.beginPath();ctx.arc(x,y,r*(.61+.37*wave+.25*spark),0,Math.PI*2);ctx.fill();
+    if(spark<.7 || depth>.66)continue;
+    ctx.globalAlpha=lift*(spark-.7)*1.27;
+    glow(ctx,x,y,4.8,[[0,'#fff4ad'],[.47,'#ffbc514a'],[1,'#ffa93700']]);
+  }
+  for(const [i,{x,y}] of m.accents.entries()){
+    const flash=(.5+.5*Math.cos(t*1.68+i*2.39))**8;
+    const lit=power*(.07+.93*flash);
     if(lit<.02)continue;
-    ctx.globalAlpha=lit*.94;
-    glow(ctx,x,y,5+5*flash,[[0,'#fffceade'],[.23,'#ffca66ae'],[1,'#ffa94400']]);
+    ctx.globalAlpha=lit*.87;
+    glow(ctx,x,y,4+5*flash,[[0,'#fffceacb'],[.18,'#ffd07495'],[1,'#ffa94400']]);
     for(let j=0;j<4;j++){
       const angle=j*Math.PI*.5+(i%2?.18:.74);
-      beam(ctx,x,y,angle,(j%2?8:12)*(1+flash),.93,'#fff4cf');
+      beam(ctx,x,y,angle,(j%2?7:12)*(1+flash),.78,'#fff4cf');
     }
   }
+  ctx.restore();
 }
 
 function promenade(ctx,t,lights) {
@@ -257,11 +340,11 @@ function haze(ctx,e) {
       const d=y/255;
       const across=(x-47.5)/(5+d*43);
       const center=Math.exp(-across*across*4.6);
-      const rays=.83+.13*Math.cos(across*18)+.04*Math.cos(across*34);
-      image.data[k]=255-55*d;
-      image.data[k+1]=222+14*d;
-      image.data[k+2]=159+96*d;
-      image.data[k+3]=255*center*rays*(1-d)**1.63*smooth(0,.13,d);
+      const rays=.76+.16*Math.cos(across*18)+.08*Math.cos(across*41);
+      image.data[k]=255-83*d;
+      image.data[k+1]=212+28*d;
+      image.data[k+2]=134+121*d;
+      image.data[k+3]=255*center*rays*(1-d)**1.92*smooth(.025,.14,d);
     }
     c.putImageData(image,0,0);
   }
@@ -276,8 +359,8 @@ function haze(ctx,e) {
   ].entries()) {
     ctx.save();
     ctx.rotate(angle+.023*Math.sin(.35*t+i*9));
-    ctx.globalAlpha=e.lampPower*(.77+.2*Math.cos(.75*t+i*3.7))*alpha;
-    ctx.drawImage(cone,-width*.5,3,width,length);
+    ctx.globalAlpha=e.lampPower*(.87+.16*Math.cos(.75*t+i*3.7))*alpha;
+    ctx.drawImage(cone,-width*.5,4,width,length);
     ctx.restore();
   }
   ctx.fillStyle='#ffe8ae';
@@ -306,7 +389,8 @@ export function campus(ctx,e,m) {
     ctx.drawImage(m.night,left,top);
   }
   ctx.globalAlpha=1;
-  illuminate(ctx,e,m);
+  illuminate(ctx,e);
+  starlight(ctx,e,m.crown);
   promenade(ctx,e.time,e.lights);
   ctx.restore();
 }

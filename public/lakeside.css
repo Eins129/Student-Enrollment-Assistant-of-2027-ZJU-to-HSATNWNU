@@ -6,7 +6,7 @@
   --trim:#885113;
   --cta:#063e77;
   --on-cta:white;
-  --button-bg:#faffffad;
+  --button-bg:#faffffca;
   --edge:#2f6188a6;
   --sky:#d9f0ff;
   background:var(--sky);
@@ -18,7 +18,7 @@
   --trim:#ffe0a4;
   --cta:#ffdf9e;
   --on-cta:#0a3156;
-  --button-bg:#061e4b8c;
+  --button-bg:#061e4bd0;
   --edge:#e2f6ffb0;
   --sky:#061d47;
 }
@@ -37,6 +37,9 @@
 #lake { display:block; opacity:0; }
 #lake.ready { opacity:1; }
 [data-scene=night] .panorama { background-color:#0a3366; background-blend-mode:multiply; }
+/* 首帧完成前沿用该时段的天色。旧静态图的地平线不同，直接替换会使楼群和灯杆跳位。 */
+[data-scene=day] .panorama:not(.static) { background:linear-gradient(#58aee6,#d7f3f7 61%,#64b5ca 78%,#08365e); }
+[data-scene=night] .panorama:not(.static) { background:linear-gradient(#041533,#16497a 65%,#09214b); }
 [data-scene=day] .introduction { text-shadow:0 1px 5px #f3fcffe0; }
 @media(min-width:781px) and (max-width:1050px) and (aspect-ratio>11/10) {
   .landing .panorama::before {
@@ -97,7 +100,7 @@
 .welcome-links a {
   min-height:clamp(54px,4vw,64px); padding:0 clamp(20px,1.9vw,34px);
   justify-content:center; gap:10px; border:1px solid var(--edge); border-radius:6px 19px;
-  background:var(--button-bg); backdrop-filter:blur(10px); color:var(--title);
+  background:var(--button-bg); color:var(--title);
   line-height:1.5; font-weight:550; font-size:clamp(16px,1.17vw,20px);
   box-shadow:0 4px 17px #10294a12; letter-spacing:.065em; text-shadow:none; text-decoration:none;
 }
@@ -132,8 +135,8 @@
 .credits { display:flex; align-items:center; gap:0 20px; flex-wrap:wrap; }
 .day-switch {
   display:flex; align-items:center; justify-content:space-between; gap:6px; position:relative; isolation:isolate;
-  background:#041e3ea1; border:1px solid #ffffff7a; border-radius:40px; color:white;
-  min-height:44px; width:156px; padding:0 16px; font-weight:500; font-size:14px; backdrop-filter:blur(12px);
+  background:#041e3ecd; border:1px solid #ffffff7a; border-radius:40px; color:white;
+  min-height:44px; width:156px; padding:0 16px; font-weight:500; font-size:14px;
 }
 .day-switch::before {
   content:""; position:absolute; inset:4px 50% 4px 4px; z-index:-1;
@@ -145,6 +148,7 @@
 .day-switch:hover { border-color:var(--gold); }
 .day-switch:active { transform:scale(.98); }
 @media(prefers-reduced-motion:no-preference){
+  #lake { transition:opacity .26s ease-out; }
   .landing,.campus-logo img,.welcome h1,.motto,.site-bar {
     transition:color .19s,background-color .5s,filter .22s,border-color .42s;
   }

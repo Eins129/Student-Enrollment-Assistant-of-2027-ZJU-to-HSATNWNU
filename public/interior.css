@@ -114,11 +114,11 @@
 :is(.records,.home:has(#ask[data-mode=ai])) .skyline > .scene-fx { width:clamp(680px,68vw,875px); }
 .scene-fx { pointer-events:none; display:block; }
 .inside .skyline > .scene-fx {
-  filter:opacity(.72);
+  opacity:.72;
   mask-image:linear-gradient(90deg,transparent,#000 39%),linear-gradient(transparent 18%,#000 46%);
   mask-composite:intersect;
 }
-.home:has(#ask[data-mode=normal]) .skyline > .scene-fx { filter:none; }
+.home:has(#ask[data-mode=normal]) .skyline > .scene-fx { opacity:1; }
 .home:has(#ask[data-mode=ai]) .skyline::before {
   background-image:linear-gradient(#062d3ae6,#062d3a9e 20%,transparent 54%),var(--art);
 }
@@ -313,6 +313,14 @@
 #subcategories { background:#eaf1f7; }
 #subcategories button { border-radius:17px; }
 #subcategories button[aria-pressed=true] { color:var(--blue); box-shadow:0 1px 4px #102e5010; }
+/* 完整题库按视口排版。筛选、排序和直达某一答复时保留精确行高与连续编号。 */
+@media screen {
+  #faq:has(#all[hidden]) #questions > li:nth-child(n+13):not(:focus-within):not(:has(.entry[open])) {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 72px;
+    @media(max-width:579px) { contain-intrinsic-block-size:auto 96px; }
+  }
+}
 #questions, .home #sources, .sheet, .result { box-shadow:0 6px 24px #092d5005; }
 .tag { color:#456988; }
 .entry .label { font-size:17px; letter-spacing:.01em; }
@@ -649,10 +657,10 @@ thead th { color:#1d4569; background:#e6eff8; }
   .thinking input, .highlight a::before, .entry > summary::after, .composer {
     transition:border-color .24s,background-color .24s,box-shadow .24s,transform .24s var(--ease);
   }
-  .home .skyline::before,.home .skyline > .scene-fx { animation:appear .48s ease-out both; }
-  .home:has(#ask[data-mode=ai]) .skyline::before,.home:has(#ask[data-mode=ai]) .skyline > .scene-fx { animation:arrive .48s var(--ease) both; }
-  .gallery[open] { animation:arrive .3s var(--ease) both; }
-  .gallery[open]::backdrop { animation:appear .22s both; }
+  .switched .skyline::before,.switched .skyline > .scene-fx { animation:appear .28s ease-out backwards; }
+  .switched:has(#ask[data-mode=ai]) .skyline::before,.switched:has(#ask[data-mode=ai]) .skyline > .scene-fx { animation:arrive .28s var(--ease) backwards; }
+  :is(.gallery,.photo-viewer)[open] { animation:arrive .22s var(--ease) backwards; }
+  :is(.gallery,.photo-viewer)[open]::backdrop { animation:appear .18s backwards; }
   .open-scenes,.gallery button,.highlight,.prompts button {
     transition:color .25s,background-color .25s,border-color .25s,box-shadow .25s,transform .25s var(--ease);
   }

@@ -54,7 +54,7 @@ function turbulence(x,y) {
 
 // 两层云各自随风平移，叠色来自当天的日照。只在首次进入首页时计算纹理。
 function cloudLayer(high,compact) {
-  const w=compact?864:1280,h=compact?188:260;
+  const w=compact?672:1008,h=compact?146:206;
   const layer=surface(w,h);
   const ctx=layer.getContext('2d'), frame=ctx.createImageData(w,h);
   for(let j=0;j<h;j++) {
@@ -128,49 +128,65 @@ export function lighting(env) {
     sun:orb(0,altitude), moon:orb(Math.PI,-altitude)});
 }
 
+// 山脊的轮廓只随构图变化，每帧只更新背光色。
+let ridges;
 function mountains(ctx,e) {
   const {horizon:h,width:w,day,warm,edge}=e;
+  if(!ridges || ridges.w!==w || ridges.h!==h) {
+    ridges={w,h,paths:[]};
+    for(let i=0;i<3;i++) {
+      const path=new Path2D();
+      path.moveTo(0,h+2);
+      for(let x=0;x<=w+3;x+=3) {
+        const u=x/w;
+        const d=turbulence(u*7,8*i+10);
+        const range=(.11+.17*i/3)*(.9+.4*Math.cos(8*u-1.8));
+        path.lineTo(x,h-h*((.065-i*.03)+Math.max(.01,d-.23)*range));
+      }
+      path.lineTo(w+3,h+2);
+      ridges.paths.push(path);
+    }
+  }
   for(let i=0;i<3;i++) {
     const color=mix([6+4*i,35+5*i,64+8*i],[68,128,155],day);
     ctx.fillStyle=rgb(mix(color,edge,.72-.24*i+warm*.06));
-    ctx.beginPath();
-    ctx.moveTo(0,h+2);
-    for(let x=0;x<=w+3;x+=3) {
-      const u=x/w;
-      const d=turbulence(u*7,8*i+10);
-      const range=(.11+.17*i/3)*(.9+.4*Math.cos(8*u-1.8));
-      const y=h-h*((.065-i*.03)+Math.max(.01,d-.23)*range);
-      ctx.lineTo(x,y);
-    }
-    ctx.lineTo(w+3,h+2);
-    ctx.fill();
+    ctx.fill(ridges.paths[i]);
   }
 }
 
-// 月面由球面朝向决定受光和明暗交界，暗部保留微弱的地照。只生成一次。
+// 光从月牙的亮面散入薄雾，月缘、明暗交界和地照分开衰减。
+// 四周留出半个月半径，让亮部自然溢出月面。
 let lunarDisc;
 function moonTexture(){
-  const n=192,disc=surface(n,n);
+  const n=156,disc=surface(n,n);
   const c=disc.getContext('2d'),image=c.createImageData(n,n);
   const seas=[[-.49,-.24,.35],[-.26,-.46,.24],[-.62,.095,.18],[.24,-.23,.24],
     [.57,-.33,.14],[.45,.045,.19],[-.14,.16,.19],[-.42,.24,.12]];
   for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++,k+=4){
-    const x=(i+.5)*2/n-1,y=(j+.5)*2/n-1,rr=x*x+y*y;
-    if(rr>=1)continue;
-    const z=Math.sqrt(1-rr);
+    const x=(i+.5)*3/n-1.5,y=(j+.5)*3/n-1.5,rr=x*x+y*y;
+    const radius=Math.sqrt(rr);
+    if(radius>=1.5)continue;
+    const z=Math.sqrt(Math.max(0,1-rr));
     const light=-.76*x+.59*y-.315*z;
-    const lit=smooth(-.024,.022,light);
-    const grain=turbulence(11+x*7,3+y*7);
-    let sea=0;
-    for(const [a,b,r] of seas){
-      sea=Math.max(sea,smooth(1.1,.5,Math.hypot(x-a,y-b)/r+(grain-.5)*1.84));
+    const edge=1-smooth(.9,1.108,radius);
+    const lit=smooth(-.178,.152,light)*edge;
+    const mist=smooth(-.4,.24,light)*smooth(1.49,.8,radius);
+    const earth=smooth(1.25,.62,radius)*(1-lit);
+    let detail=0;
+    if(lit>0) {
+      const grain=turbulence(11+x*7,3+y*7);
+      let sea=0;
+      for(let s=0;s<seas.length;s++){
+        const a=seas[s],dx=x-a[0],dy=y-a[1];
+        sea=Math.max(sea,smooth(1.18,.27,(dx*dx+dy*dy)/(a[2]*a[2])+(grain-.5)*1.84));
+      }
+      detail=(grain-.45)*41-sea*25+14*Math.sqrt(clamp(light));
     }
-    const edge=1-smooth(0,.22,z);
-    const albedo=clamp(.85+.21*Math.sqrt(clamp(light))-.138*sea+.21*(grain-.43)+edge*.15);
-    image.data[k]=(26+edge*58+grain*10)*(1-lit)+lit*268*albedo;
-    image.data[k+1]=(57+edge*65+grain*16)*(1-lit)+lit*265*albedo;
-    image.data[k+2]=(101+edge*75+grain*25)*(1-lit)+lit*238*albedo;
-    image.data[k+3]=255*smooth(1,.977,rr)*(.25+.72*lit+.03*edge);
+    const radiance=clamp(lit+.58*mist);
+    image.data[k]=43+205*radiance+detail;
+    image.data[k+1]=78+168*radiance+detail;
+    image.data[k+2]=131+98*radiance+detail;
+    image.data[k+3]=255*clamp(.94*lit+.31*mist+.28*earth);
   }
   c.putImageData(image,0,0);
   return disc;
@@ -180,16 +196,30 @@ function moonlight(ctx,e) {
   const strength=smooth(-.04,-.42,e.altitude);
   if(!strength)return;
   ctx.save();
-  ctx.globalAlpha=strength*(.94+.045*Math.sin(e.time*.64));
-  glow(ctx,x,y,r*7.6,[[0,'#c6e9ff85'],[.25,'#a2ceff45'],[.56,'#7baff517'],[1,'#86bbff00']]);
-  glow(ctx,x-r*.36,y+r*.32,r*2.82,[[0,'#fff9dc91'],[.29,'#ffe9c448'],[.61,'#fff4d113'],[1,'#fef9ed00']]);
-  // 小范围暖边让月牙融入云层，保留朝向地球的暗面。
+  ctx.globalAlpha=strength*(.95+.042*Math.cos(e.time*.29));
+  glow(ctx,x,y,r*8.7,[[0,'#c9eeff85'],[.22,'#a4d3ff52'],[.44,'#89b8ff27'],[.72,'#8ac1ff0a'],[1,'#86bbff00']]);
+  glow(ctx,x-r*.5,y+r*.48,r*4.12,[[0,'#fff7ddbc'],[.19,'#fdf4d87e'],[.36,'#edf4ff46'],[.58,'#e3d5fd1d'],[1,'#fef9ed00']]);
   ctx.globalAlpha=strength;
   lunarDisc??=moonTexture();
-  ctx.drawImage(lunarDisc,x-r,y-r,2*r,2*r);
+  ctx.drawImage(lunarDisc,x-r*1.5,y-r*1.5,3*r,3*r);
   ctx.restore();
 }
 
+// 云隙里的光束横向软化，靠近地平线时逐渐收短。
+let shaft;
+function shaftTexture(){
+  const light=surface(64,128);
+  const c=light.getContext('2d'),image=c.createImageData(64,128);
+  for(let j=0,k=0;j<128;j++)for(let i=0;i<64;i++,k+=4){
+    const y=j/128,dx=((i+.5)/32-1)/(.18+.82*y);
+    image.data[k]=255;
+    image.data[k+1]=249-19*y;
+    image.data[k+2]=226-80*y;
+    image.data[k+3]=255*smooth(1,0,Math.abs(dx))*smooth(1,.075,y);
+  }
+  c.putImageData(image,0,0);
+  return light;
+}
 function sunlight(ctx,e) {
   const {x,y,r}=e.sun;
   const strength=smooth(-.12,.1,e.altitude);
@@ -197,36 +227,64 @@ function sunlight(ctx,e) {
   const {time:t,warm}=e;
   ctx.save();
   ctx.globalAlpha=strength;
-  const hue=rgb(mix([255,232,151],[255,150,63],warm));
-  glow(ctx,x,y,r*10,[[0,'#fff4beed'],[.17,'#ffe49c88'],[.39,'#fff0b934'],[1,'#ffe79700']]);
-  glow(ctx,x,y,r*3.1,[[0,'#fffce9f0'],[.35,'#fff7c7bc'],[.66,'#ffe19231'],[1,'#ffdf8100']]);
-  // 薄云透出的光束随太阳高度偏转，各自缓慢明灭。
+  glow(ctx,x,y,r*10.2,[[0,'#fff7d8f5'],[.14,'#fff1c8bd'],[.27,'#fff0c875'],[.51,'#ffe0cd28'],[1,'#ffedf000']]);
+  glow(ctx,x,y,r*4.42,[[0,'#fffcedff'],[.21,'#fff5ccdc'],[.39,'#ffe3ac7b'],[.68,'#ffdfa422'],[1,'#ffcf7300']]);
   const angle=.39+.34*Math.sin((e.phase-12)*Math.PI/12);
   ctx.translate(x,y);
-  ctx.rotate(angle);
-  const length=Math.min(r*10.5,Math.max(2*r,(e.horizon-y)*1.22));
-  const rays=ctx.createLinearGradient(0,0,0,length);
-  rays.addColorStop(0,'#fffce4');rays.addColorStop(.36,'#fff6cc84');rays.addColorStop(1,'#ffdf9700');
-  ctx.fillStyle=rays;
-  ctx.rotate(-.58);
-  for(let i=0;i<11;i++){
-    ctx.rotate(.123+.019*Math.sin(i*8+.14*t));
-    ctx.globalAlpha=strength*(.071+.108*warm)*(.67+.33*Math.cos(.74*t+2.73*i));
-    const fan=length*(.017+.04*(.5+.5*Math.cos(5*i)));
-    ctx.beginPath();ctx.moveTo(-r*.21,0);ctx.lineTo(r*.21,0);
-    ctx.lineTo(fan,length);ctx.lineTo(-fan,length);ctx.fill();
+  ctx.rotate(angle-.80);
+  const length=Math.min(r*11.4,Math.max(2*r,(e.horizon-y)*1.22));
+  shaft??=shaftTexture();
+  for(let i=0;i<5;i++){
+    ctx.rotate(.267+.05*Math.sin(i*8+.14*t));
+    ctx.globalAlpha=strength*(.204+.154*warm)*(.69+.31*Math.cos(.45*t+2.73*i));
+    const fan=length*(.04+.098*(.5+.5*Math.cos(5*i)));
+    ctx.drawImage(shaft,-fan,0,2*fan,length*(.86+.14*Math.sin(i*2)));
   }
   ctx.restore();
+  // 日轮由中心向外连续过渡，不再画实心描边。
   ctx.save();
   ctx.globalAlpha=strength;
-  const sun=ctx.createRadialGradient(x-.15*r,y-.23*r,0,x,y,r);
-  sun.addColorStop(0,'#fffefa');
-  sun.addColorStop(.64,rgb(mix([255,255,241],[255,241,185],warm)));
-  sun.addColorStop(.95,hue);sun.addColorStop(1,'#fffee0');
+  const sun=ctx.createRadialGradient(x-.04*r,y-.07*r,0,x,y,r*1.44);
+  sun.addColorStop(0,'#ffffff');
+  sun.addColorStop(.48,rgb(mix([255,255,249],[255,248,207],warm)));
+  sun.addColorStop(.6,rgb(mix([255,254,231],[255,226,142],warm)));
+  sun.addColorStop(.72,`rgba(255,${250-43*warm},${206-102*warm},.54)`);
+  sun.addColorStop(.84,'#fff1b633');sun.addColorStop(1,'#ffed9a00');
   ctx.fillStyle=sun;
-  ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
-  ctx.globalAlpha=strength*(.51+.06*Math.cos(t*.72));
-  glow(ctx,x,y,r*1.48,[[0,'#fffce400'],[.59,'#fff9d422'],[.68,'#fffddd99'],[1,'#fff2ad00']]);
+  ctx.fillRect(x-1.5*r,y-1.5*r,3*r,3*r);
+  ctx.restore();
+}
+
+// 从高云里截取随风平移的薄雾，只有朝向光源的部分会亮起来。
+let gauze;
+function lightVeil(ctx,e) {
+  const sun=e.altitude>=0;
+  const {x,y,r}=sun?e.sun:e.moon;
+  const strength=sun?smooth(.03,.37,e.altitude):smooth(-.07,-.43,e.altitude);
+  if(!strength)return;
+  if(!gauze) {
+    const canvas=surface(196,64),c=canvas.getContext('2d');
+    c.scale(98,32);
+    const mask=c.createRadialGradient(1,1,0,1,1,1);
+    mask.addColorStop(0,'#fff6');mask.addColorStop(.36,'#fffb');mask.addColorStop(1,'#fff0');
+    gauze={canvas,c,mask};
+  }
+  const {canvas,c,mask}=gauze;
+  const {base}=clouds[0];
+  const shift=(x-e.time*6.1)/(42*r)-1/6;
+  const offset=(shift-Math.floor(shift))*6;
+  c.globalCompositeOperation='source-over';
+  c.clearRect(0,0,2,2);
+  c.drawImage(base,-offset,0,6,2);
+  if(offset>4)c.drawImage(base,6-offset,0,6,2);
+  c.globalCompositeOperation='destination-in';
+  c.fillStyle=mask;
+  c.fillRect(0,0,2,2);
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(-.082);
+  ctx.globalAlpha=strength*(sun?.68:.48);
+  ctx.drawImage(canvas,-7*r,-2.45*r,14*r,4.9*r);
   ctx.restore();
 }
 
@@ -248,8 +306,11 @@ export function sky(ctx,e) {
   const dark=1-smooth(-.58,-.03,altitude);
   if(dark>0) {
     for(const [x,y,r,s] of stars) {
-      const alpha=dark*(.51+.39*Math.cos(time*1.33+s))*(1-y*.87);
+      let alpha=dark*(.51+.39*Math.cos(time*1.33+s))*(1-y*.87);
       const px=x*w,py=y*h, radius=r*r*1.18+.27;
+      const dx=px-e.moon.x,dy=py-e.moon.y;
+      alpha*=smooth(1,6,(dx*dx+dy*dy)/(e.moon.r*e.moon.r));
+      if(!alpha)continue;
       ctx.globalAlpha=alpha;
       ctx.fillStyle='#fff8e1';
       ctx.beginPath();
@@ -288,6 +349,7 @@ export function sky(ctx,e) {
     ctx.globalAlpha=warm;
     ctx.fillStyle=veil;ctx.fillRect(0,0,w,h);
   }
+  lightVeil(ctx,e);
   ctx.restore();
   mountains(ctx,e);
 }

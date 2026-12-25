@@ -12,6 +12,7 @@ export function unlitShore(texture,makeSurface) {
   const c=strip.getContext('2d',{willReadFrequently:true});
   c.drawImage(texture,x0,y0,w,h,0,0,w,h);
   const raw=c.getImageData(0,0,w,h),data=raw.data;
+  const bank=data.slice(0,(600-y0)*w*4);
   function tone(k,weight,tint) {
     if(weight<=0)return;
     data[k+3]=Math.max(data[k+3],weight*1020);
@@ -25,9 +26,9 @@ export function unlitShore(texture,makeSurface) {
     const px=x+x0,py=y+y0;
     const amber=Math.max(0,Math.min(1,(data[k]-data[k+2]+8)/58));
     if(px>1498 && Math.abs(py-(547-.067*(px-1498)))<11){
-      tone(k,.84,[.6,.69,.76]);
+      tone(k,amber*.86,[.74,.84,.96]);
     }else if(px<813 && py>=565 && py<=600){
-      tone(k,amber,[.51,.63,.6]);
+      tone(k,amber,[.67,.82,.81]);
     }else if(px<812 && py>508 && py<534 && data[k]>185){
       tone(k,amber*.76,[.7,.86,.92]);
     }else if(py>621 && data[k]>data[k+2]){
@@ -35,21 +36,43 @@ export function unlitShore(texture,makeSurface) {
     }
   }
   for(const [x,y,r] of lamps){
-    const spread=Math.ceil(3.9*r);
-    for(let j=-spread;j<=spread;j++)for(let i=-spread;i<=spread;i++){
+    if(x<813)continue;
+    // 沿幕墙和树梢的走向，从灯罩两侧取样，只还原偏黄或过曝的溢光。
+    // 灯罩外的冷色与阴影保留原值。对整圈压暗会在浅色屋顶上留下黑斑。
+    const spread=Math.ceil(2.7*r);
+    for(let j=-spread;j<spread;j++)for(let i=-spread;i<spread;i++){
+      const d=Math.hypot(i+.5,j+.5)/r;
+      if(d>2.6)continue;
       const k=((y+j-y0)*w+x+i-x0)*4;
-      const u=Math.min(1,Math.hypot(i,j)/spread);
-      if(u<1)tone(k,1-u*u*(3-2*u),[.56,.64,.71]);
+      const p=(spread+i)/(2*spread);
+      const rise=x>1060 ? .067 : 0;
+      const a=k+4*(w*Math.round((spread+i)*rise)-spread-i);
+      const b=k-4*(w*Math.round((spread-i)*rise)-spread+i);
+      const light=bank[k+1]-bank[a+1]*(1-p)-bank[b+1]*p;
+      const amber=Math.min((bank[k]-bank[k+2]-10)/39,(bank[k]-bank[k+1]+6)/18);
+      const u=Math.min(1,(2.6-d)/1.5);
+      const mix=Math.min(1,Math.max(amber,(light-16)/72))*u*u*(3-2*u);
+      if(mix<=0)continue;
+      for(let ch=0;ch<3;ch++){
+        const base=bank[a+ch]*(1-p)+bank[b+ch]*p;
+        data[k+ch]+=(base-data[k+ch])*mix*.86;
+      }
+      data[k+3]=Math.max(data[k+3],mix*1020);
     }
   }
   c.putImageData(raw,0,0);
   for(const [x,y,r] of lamps) {
     const cx=x-x0,cy=y-y0;
-    const glass=c.createLinearGradient(cx,cy-r,cx,cy+r);
-    glass.addColorStop(0,'#556b79');glass.addColorStop(.42,'#b3c1c4');glass.addColorStop(1,'#687b82');
-    c.fillStyle=glass;c.strokeStyle='#425864';c.lineWidth=.85;
+    if(x>1060){
+      c.fillStyle='#586571';c.fillRect(cx-.18*r,cy+r*.82,.42*r,1.85*r);
+      c.fillStyle='#c3cfd3';c.fillRect(cx-.19*r,cy+r,.13*r,1.67*r);
+    }
+    const glass=c.createLinearGradient(cx-.4*r,cy-r,cx+.4*r,cy+r);
+    glass.addColorStop(0,'#a1bbc8');glass.addColorStop(.32,'#dce7e8');
+    glass.addColorStop(.62,'#bcced3');glass.addColorStop(1,'#6e8490');
+    c.fillStyle=glass;c.strokeStyle='#576d79';c.lineWidth=.68;
     c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle='#425461';c.fillRect(cx-r*.66,cy+r*.83,r*1.32,1.7);
+    c.fillStyle='#4a5c68';c.fillRect(cx-r*.64,cy+r*.82,r*1.28,1.39);
   }
   return {strip,x:x0,y:y0};
 }

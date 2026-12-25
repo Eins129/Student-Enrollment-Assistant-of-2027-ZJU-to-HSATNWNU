@@ -30,8 +30,8 @@ body { border:0; }
 .campus-logo img { display:block; width:clamp(156px,13vw,198px); height:auto; }
 #site-links { gap:clamp(20px,3.1vw,48px); }
 #site-links a { position:relative; font-size:15px; font-weight:500; line-height:1.6; color:#f4f7ff; letter-spacing:.04em; padding:12px 0; text-decoration:none; }
-#site-links a::after { content:""; position:absolute; left:50%; bottom:3px; height:2px; background:var(--gold); width:0; transform:translateX(-50%); transition:width .28s var(--ease); }
-#site-links a[aria-current]::after { width:30px; height:1px; bottom:4px; }
+#site-links a::after { content:""; position:absolute; left:50%; bottom:3px; height:2px; background:var(--gold); width:calc(100% - 6px); transform:translateX(-50%) scaleX(0); transition:transform .22s var(--ease); }
+#site-links a[aria-current]::after { width:30px; height:1px; bottom:4px; transform:translateX(-50%); }
 #site-links a[aria-current]::before {
   content:""; position:absolute; left:50%; bottom:2px; width:5px; height:5px;
   background:currentColor; transform:translateX(-50%) rotate(45deg);
@@ -42,7 +42,7 @@ body { border:0; }
 .site-head :focus-visible,.landing :focus-visible { outline-color:var(--gold); }
 #site-links .external svg { transition:transform .25s var(--ease); }
 @media(hover:hover) and (pointer:fine) {
-  #site-links a:not(.external):hover::after { width:calc(100% - 6px); }
+  #site-links a:not(.external):hover::after { transform:translateX(-50%); }
   #site-links a:hover { color:var(--gold); }
   #site-links .external:hover { border-color:var(--gold); background:#ffffff12; }
   #site-links .external:hover svg { transform:translate(2px,-2px); }
@@ -83,7 +83,6 @@ body { border:0; }
     -webkit-tap-highlight-color:transparent;
   }
   .campus-logo, #site-links a { min-height:44px; }
-  .landing .welcome-links a,.landing .day-switch { backdrop-filter:none; }
   .landing .welcome-links a:hover:not(:active) { transform:none; box-shadow:0 4px 17px #10294a12; }
   .landing .welcome-links .archives:hover { border-color:var(--edge); }
   .landing .welcome-links a:hover::after { transform:translateX(-118%); transition:none; }
@@ -206,57 +205,43 @@ thead th { background:#e5eff9; color:#224c75; }
   .inside { scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
   .up-link { bottom:max(18px,env(safe-area-inset-bottom)); }
 }
-@keyframes arrive { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-/* 前往问答时湖面展开，历年资料由右侧翻入，回首页则以星辰灯为圆心展开。 */
-@keyframes lake-open {
-  from { clip-path:ellipse(32% 0 at 38% 100%); transform:translateY(18px); }
-  to { clip-path:ellipse(164% 134% at 53% 100%); transform:none; }
-}
-@keyframes records-open {
-  from { clip-path:inset(0 0 0 100% round 42px 0 0 42px); transform:translateX(24px); }
-  to { clip-path:inset(0 round 0); transform:none; }
-}
-@keyframes lamp-open {
-  from { clip-path:circle(2% at var(--origin,58% 48%)); }
-  to { clip-path:circle(113% at var(--origin,58% 48%)); }
-}
-@keyframes leave { to { opacity:.62; transform:scale(.984); } }
-@keyframes search-in { from { opacity:.12; transform:translateX(-14px); } }
-@keyframes chat-in { from { opacity:.12; transform:translateX(14px); } }
-@keyframes menu-unfold {
-  from { opacity:.1; clip-path:inset(0 0 100% 0 round 15px); transform:translateY(-4px); }
-  to { opacity:1; clip-path:inset(0 round 15px); transform:none; }
-}
-@media(max-width:780px),(max-aspect-ratio:11/10) { html.landing { --origin:34% 67%; } }
+/* 以合成层平移、缩放和渐显完成过渡。旧页保持铺满视口，避免边缘闪白。 */
+@keyframes arrive { from { opacity:0; transform:translateY(8px); } }
+@keyframes lake-open { from { opacity:0; transform:translateY(14px); } }
+@keyframes records-open { from { opacity:0; transform:translateX(min(4vw,30px)); } }
+@keyframes lamp-open { from { opacity:0; transform:scale(1.045); } }
+@keyframes leave { to { transform:scale(1.012); } }
+@keyframes search-in { from { opacity:.32; transform:translateX(-8px); } }
+@keyframes chat-in { from { opacity:.32; transform:translateX(8px); } }
+@keyframes menu-unfold { from { opacity:.12; transform:translateY(-6px) scaleY(.96); } }
 @keyframes appear { from { opacity:0; } }
+@media(max-width:780px),(max-aspect-ratio:11/10) { html.landing { --origin:34% 67%; } }
 @media(prefers-reduced-motion:no-preference){
   @view-transition { navigation:auto; }
-  html { scroll-behavior:smooth; }
+  html { scroll-behavior:smooth; --page-duration:.38s; }
+  @media(pointer:coarse),(max-width:780px) { html { --page-duration:.31s; } }
+  ::view-transition { pointer-events:none; }
   ::view-transition-old(root),::view-transition-new(root) {
-    mix-blend-mode:normal; animation:.62s cubic-bezier(.6,0,.16,1) both;
+    mix-blend-mode:normal; animation:var(--page-duration) cubic-bezier(.24,.65,.22,1) both;
   }
   ::view-transition-old(root) { animation-name:leave; }
-  .landing::view-transition-new(root) { animation-name:lamp-open; }
+  .landing::view-transition-new(root) { animation-name:lamp-open; transform-origin:var(--origin,58% 48%); }
   .records::view-transition-new(root) { animation-name:records-open; }
   .home::view-transition-new(root) { animation-name:lake-open; }
-  ::view-transition-group(school-name) { animation-duration:.54s; animation-timing-function:var(--ease); }
+  ::view-transition-group(school-name) { animation-duration:var(--page-duration); animation-timing-function:var(--ease); }
   .campus-logo { view-transition-name:school-name; }
-  .welcome-copy > *, .inside .mast > :not(form), #site-links.open, .up-link:not([hidden]) { animation:arrive .55s var(--ease) both; }
-  .welcome-copy h1 { animation-delay:.08s; }
-  .introduction { animation-delay:.16s; }
-  .welcome-links { animation-delay:.24s; }
-  #ask,#local-search:not([hidden]),#chat:not([hidden]), .result:not([hidden]), .entry[open] .reply,.turn, .program-info,#filters[open] .fields { animation:arrive .34s var(--ease) both; }
-  #site-links.open { animation:menu-unfold .36s var(--ease) both; }
-  #local-search:not([hidden]),.home .mast #title,.home .mast #subtitle { animation:search-in .42s var(--ease) both; }
-  #chat:not([hidden]),.home:has(#ask[data-mode=ai]) .mast :is(#title,#subtitle) { animation:chat-in .42s var(--ease) both; }
-  #chat:not([hidden]) .prompts button:nth-child(-n+4) { animation:appear .32s .09s both; }
-  #chat:not([hidden]) .prompts button:nth-child(even) { animation-delay:.17s; }
-  .highlight,#subcategories,.columns:not(.chat-resources) #faq { animation:appear .34s both; }
-  .highlight:nth-child(2) { animation-delay:.05s; }
-  .highlight:nth-child(3) { animation-delay:.1s; }
-  .highlight:nth-child(4) { animation-delay:.15s; }
-  #questions:not(.ranked) li:nth-child(-n+9) { animation:appear .3s both; }
-  #site-links a,.modes span,.searchbox,.copy,#categories button,.mast nav a,#group-years button, .link-btn { transition:background-color .24s, border-color .24s, color .24s, box-shadow .24s; }
+  /* 直接打开页面时逐项呈现，跨页时跟随整页，避免同一段标题移动两次。 */
+  .landing:not(.from-campus) .welcome-copy > *, .inside:not(.from-campus) .mast > :not(form) { animation:arrive .42s var(--ease) backwards; }
+  .landing:not(.from-campus) .welcome-copy h1 { animation-delay:.05s; }
+  .landing:not(.from-campus) .welcome-copy .introduction { animation-delay:.1s; }
+  .landing:not(.from-campus) .welcome-copy .welcome-links { animation-delay:.15s; }
+  .up-link:not([hidden]),.result:not([hidden]),.entry[open] .reply,.turn,.program-info,#filters[open] .fields {
+    animation:arrive .24s var(--ease) backwards;
+  }
+  #site-links.open { transform-origin:top; animation:menu-unfold .2s var(--ease) backwards; }
+  .switched #local-search:not([hidden]),.switched .mast :is(#title,#subtitle) { animation:search-in .24s var(--ease) backwards; }
+  .switched #chat:not([hidden]),.switched:has(#ask[data-mode=ai]) .mast :is(#title,#subtitle) { animation:chat-in .24s var(--ease) backwards; }
+  #site-links a,.modes span,.searchbox,.copy,#categories button,.mast nav a,#group-years button, .link-btn { transition:background-color .2s, border-color .2s, color .2s, box-shadow .2s; }
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after { transition:none !important; animation:none !important; }

@@ -47,15 +47,17 @@ function resetBudget(){
   interval=worker && frame?.compact ? 15 : 31;
 }
 function measure(cost){
-  if(!frame.compact || motion.matches)return;
+  if(motion.matches)return;
+  // 略过初始化和尺寸变更后的首帧。滞回区避免日落或设备偶尔忙碌时反复切换画质。
   if(++frames===1)return;
-  total+=cost;
-  if(frames<31)return;
-  const mean=total/30;
-  if(mean>22 && quality>.72)quality=Math.max(.72,quality-.14);
-  else if(mean<10 && quality<1)quality=Math.min(1,quality+.07);
+  total+=Math.min(cost,80);
+  if(frames<17)return;
+  const mean=total/16;
+  const compact=frame.compact;
+  if(mean>(compact?21:28) && quality>.76)quality=Math.max(.76,quality-.12);
+  else if(mean<(compact?10:17) && quality<1)quality=Math.min(1,quality+.06);
   if(mean>15)interval=31;
-  else if(mean<12 && worker)interval=15;
+  else if(mean<12 && worker && compact)interval=15;
   frames=total=0;
 }
 function present(level,cost){
@@ -73,8 +75,9 @@ function draw(now){
   if(now-last<interval)return schedule();
   last=now;
   const still=motion.matches;
+  const sampling=still?1:quality;
   const state={...frame,version,still,time:still?0:now/1000,phase:window.campusTime.sample(Date.now()),
-    dpr:frame.dpr*(still ? 1 : quality)};
+    quality:sampling,dpr:frame.dpr*sampling};
   if(worker){
     busy=true;
     worker.postMessage(state);
@@ -109,18 +112,24 @@ async function fallback(){
 }
 async function start(){
   await art.decode();
-  const background=(narrow.matches||touch.matches) && window.Worker && window.createImageBitmap &&
+  // 桌面端同样把材质初始化和逐像素倒影移出主线程，翻页时不占用导航动画的时间。
+  const background=window.Worker && window.createImageBitmap &&
     window.OffscreenCanvas && OffscreenCanvas.prototype.transferToImageBitmap;
   ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:!background});
-  if(!ctx)return;
+  if(!ctx)return panorama.classList.add('static');
   const observer=new ResizeObserver(size);
   observer.observe(canvas);
   observer.observe(document.querySelector('.welcome-copy'));
   narrow.addEventListener('change',size);
   touch.addEventListener('change',size);
-  motion.addEventListener('change',redraw);
+  motion.addEventListener('change',()=>{resetBudget();redraw();});
   document.addEventListener('visibilitychange',redraw);
-  window.addEventListener('lakechange',redraw);
+  window.addEventListener('lakechange',()=>{
+    // 连续走时时，前一帧仍是切换起点。保留它以免点击瞬间漏掉一帧。
+    if(motion.matches)return redraw();
+    last=-Infinity;
+    schedule();
+  });
   window.addEventListener('pageshow',redraw);
   document.fonts.ready.then(size);
   size();
@@ -138,4 +147,4 @@ async function start(){
   }
   await fallback();
 }
-start().catch(()=>canvas.classList.remove('ready'));
+start().catch(()=>panorama.classList.add('static'));

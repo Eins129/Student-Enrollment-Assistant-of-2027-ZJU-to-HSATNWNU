@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {lamps,unlitShore} from '../public/lamps.js';
 import {lighting} from '../public/sky.js';
 import {paintScene} from '../public/paintings.js';
 import {buildServer} from '../server.mjs';
@@ -316,4 +317,91 @@ test('路灯日出时完全熄灭，日落后渐亮，深夜保持点亮',()=>{
   assert.ok(power(18.2)>0 && power(18.2)<power(18.5));
   assert.ok(power(5.8)>0 && power(5.8)<power(5.5));
   for(const phase of [0,2,4,19,21,23])assert.equal(power(phase),1);
+});
+
+test('路灯熄灭时只修复暖色溢光，在浅色幕墙和树影上都不留下暗圈',()=>{
+  for(const base of [[210,223,234,255],[39,92,68,255]]){
+    // 在月牙楼最右侧灯罩外放一个偏黄的过曝点，检查校色贴图，玻璃灯罩另由画笔绘制。
+    const [x,y,r]=lamps.at(-1);
+    let w,k,pixels;
+    const {x:x0,y:y0}=unlitShore({},(width,height)=>({getContext:()=>({
+      drawImage(_image,left,top){
+        w=width;
+        k=4*((y-top)*w+x+Math.ceil(r)-left);
+      },
+      getImageData(){
+        pixels=new Uint8ClampedArray(4*w*height);
+        for(let i=0;i<pixels.length;i+=4)pixels.set(base,i);
+        pixels.set([255,242,168,255],k);
+        return {data:pixels};
+      },
+      createLinearGradient(){return {addColorStop(){}};},
+      putImageData(){},beginPath(){},arc(){},fill(){},stroke(){},fillRect(){}
+    })}));
+    assert.ok(pixels[k+3]>0 && pixels[k]-pixels[k+2]<25,'暖色残光减弱');
+    for(let j=-13;j<=13;j++)for(let i=-13;i<=13;i++){
+      const pos=4*((y+j-y0)*w+x+i-x0);
+      if(pos!==k)assert.equal(pixels[pos+3],0,'未受光区域没有额外遮罩');
+    }
+  }
+});
+
+test('桌面湖景后台绘制时只发送一帧，慢帧降采样不改变构图，减动时恢复清晰静帧',async()=>{
+  const motion=new EventTarget(), win=new EventTarget(), doc=new EventTarget();
+  const paint=[], requests=[];
+  let queued,worker;
+  class Worker {
+    constructor(url){assert.equal(url,'/lake-worker.js');worker=this;}
+    postMessage(frame){if(!frame.art)requests.push(frame);}
+  }
+  class OffscreenCanvas {transferToImageBitmap(){}}
+  const canvas={
+    getBoundingClientRect:()=>({width:1440,height:900}),
+    getContext:()=>({drawImage:image=>paint.push(image)}),
+    classList:{add(){},remove(){},contains(){return !!paint.length;}},
+    parentElement:{style:{setProperty(){}}}
+  };
+  Object.assign(doc,{
+    fonts:{ready:Promise.resolve()},
+    querySelector:s=>s==='#lake'?canvas:{offsetTop:200,offsetHeight:60}
+  });
+  const createImageBitmap=async()=>({});
+  Object.assign(win,{Worker,OffscreenCanvas,createImageBitmap,campusTime:{sample:()=>22}});
+  runInNewContext(readFileSync(new URL('../public/lakeside.js',import.meta.url),'utf8'),{
+    document:doc,window:win,Worker,OffscreenCanvas,createImageBitmap,devicePixelRatio:2,
+    Image:class {async decode(){}},ResizeObserver:class {observe(){}},
+    matchMedia:q=>q.includes('reduced-motion')?motion:new EventTarget(),
+    setTimeout(){},clearTimeout(){},
+    requestAnimationFrame(cb){assert.ok(!queued);queued=cb;return 1;},
+    cancelAnimationFrame(){queued=null;}
+  });
+  await new Promise(resolve=>setImmediate(resolve));
+  let tick=0;
+  function next(){
+    const draw=queued;
+    queued=null;
+    draw(tick+=50);
+    assert.ok(!queued);
+    return requests.at(-1);
+  }
+  function deliver(frame){
+    const image={width:1440,height:900,close(){this.closed=true;}};
+    worker.onmessage({data:{image,level:'0',cost:42,version:frame.version}});
+    assert.ok(image.closed);
+  }
+  for(let i=0;i<40;i++)deliver(next());
+  const pending=next();
+  assert.ok(pending.dpr<requests[0].dpr);
+  for(const key of ['width','height','scale','horizon'])assert.equal(pending[key],requests[0][key]);
+  motion.matches=true;
+  motion.dispatchEvent(new Event('change'));
+  assert.ok(!queued,'旧帧尚未返回');
+  deliver(pending);
+  assert.equal(paint.length,40,'不显示过期帧');
+  const still=next();
+  assert.equal(still.dpr,requests[0].dpr);
+  assert.equal(still.time,0);
+  deliver(still);
+  assert.equal(paint.length,41);
+  assert.ok(!queued);
 });

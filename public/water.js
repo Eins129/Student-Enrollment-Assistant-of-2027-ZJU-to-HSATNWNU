@@ -38,8 +38,10 @@ function wakes(w,h,t) {
 export function reflect(ctx,env) {
   const {width,height,horizon,time:t,day,warm,wind,sun,moon,scale,altitude}=env;
   const depth=height-horizon;
-  const w=Math.max(2,Math.min(Math.ceil(ctx.canvas.width),env.compact?574:1088));
-  const h=Math.max(2,Math.min(Math.ceil(depth*ctx.canvas.height/height),env.compact?202:276));
+  // 大屏上限制逐像素折射的代价，灯位和波长仍按整幅画的坐标计算。
+  const quality=env.quality??1;
+  const w=Math.max(2,Math.min(ctx.canvas.width,Math.round((env.compact?574:1088)*quality)));
+  const h=Math.max(2,Math.min(Math.ceil(depth*ctx.canvas.height/height),Math.round((env.compact?202:276)*quality)));
   if (!buffer || w!==lake.width || h!==lake.height) {
     field.width=lake.width=w;
     field.height=lake.height=h;
