@@ -1,3 +1,6 @@
+import {renderPlanChart,renderScoreChart} from './record-charts.js';
+import {recordRoute,majorAnchor,subjectCodes,sections,yearRange} from './record-routes.mjs';
+
 const el = id => document.getElementById(id);
 const unique = values => [...new Set(values)];
 const sum = (rows, field) => {
@@ -21,12 +24,28 @@ const node = (tag,text='') => {
 };
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s，,、()]/g,'')
   .replace(/实验班/g,'试验班').replace(/卓工/g,'卓越工程师').replace(/竺院/g,'竺可桢学院');
-let sources,showMajors,groupView;
-const subjectCodes={'物理类':'physics','历史类':'history'};
-const subjectFor=code=>Object.keys(subjectCodes).find(subject=>subjectCodes[subject]===code)||'';
-// 组号可以跨年、跨校重用。地址携带完整组别，避免转发链接时丢掉科类和专项。
-const majorAnchor=r=>['#majors',r.year,r.group,subjectCodes[r.subject],
-  r.school==='浙江大学医学院'?'med':'zju',{'普通类':'regular','高校专项':'college','国家专项':'national'}[r.track]].join('-');
+let sources,visit,groupView;
+const modified=e=>e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button>0;
+const animate=matchMedia('(prefers-reduced-motion:no-preference)');
+const transitions=new WeakMap();
+function reveal(panel,mode,delay=0){
+  if(!panel || !panel.animate || !animate.matches)return;
+  const previous=transitions.get(panel);
+  if(previous)previous.cancel();
+  const positions={
+    index:'translateY(14px)',groups:'translateY(12px)',majors:'translateX(12px)',
+    scores:'translateY(10px)', 'handbook-study':'translateY(8px) scale(.992)',
+    heading:'translateX(-9px)',return:'translateX(-5px)',chart:'translateY(5px)'
+  };
+  // 长表只对首部做局部转场，避免把整张表建成动画图层。
+  const frames=[{opacity:.25,transform:positions[mode]},{opacity:1,transform:'none'}];
+  transitions.set(panel,panel.animate(frames,{duration:mode==='chart'?230:360,delay,
+    easing:'cubic-bezier(.19,.78,.23,1)',fill:'backwards'}));
+}
+function replaceFilter(hash){
+  const {indexFrom}=history.state||{};
+  history.replaceState(indexFrom?{indexFrom:true}:null,'',hash);
+}
 const groupKey=r=>[r.year,r.school,r.track,r.subject,r.group].join('|');
 function refLink(id,label){
   const ref=sources[id];
@@ -97,11 +116,9 @@ function planLink(row,cardLabel){
     event.preventDefault();
     // 保留原图表与触发位置。焦点移到标题，不唤起手机键盘。
     const entry=link.closest('#highlights')?'highlights':link.closest('#handbook')?'handbook':'group-table';
-    history.replaceState({trigger:link.hash,entry},'',groupView);
+    history.replaceState({...history.state,trigger:link.hash,entry},'',groupView);
     history.pushState({from:groupView},'',link.href);
-    showMajors(String(row.year),row);
-    el('majors-title').focus({preventScroll:true});
-    el('majors').scrollIntoView();
+    visit();
   });
   return link;
 }
@@ -211,7 +228,7 @@ function setupMajors(rows){
       if(event.target!==el('term'))el('term').value='';
       selected=null;
       back.hidden=true;
-      history.replaceState(null,'','#majors'+(year.value?'-'+year.value:''));
+      replaceFilter('#majors'+(year.value?'-'+year.value:'-all'));
     }
     render();
   }
@@ -224,7 +241,7 @@ function setupMajors(rows){
     field.addEventListener('change',event=>{
       if(id==='major-year'){
         for(const k of ['subject','track','school'])el(k).value='';
-        if(!selected)history.replaceState(null,'','#majors'+(year.value?'-'+year.value:''));
+        if(!selected)replaceFilter('#majors'+(year.value?'-'+year.value:'-all'));
       }
       editFilter(event);
     });
@@ -238,6 +255,7 @@ function setupMajors(rows){
     const matches=selected ? inYear.filter(r=>groupKey(r)===groupKey(selected)) :
       inYear.filter(r=>['subject','track','school'].every(key=>!el(key).value||r[key]===el(key).value)
       && terms.every(term=>normalize([r.major,r.group,r.majorCode,r.batch,r.school,r.subject,r.track,r.requirements,...(r.includes||[])].join(' ')).includes(term)));
+    renderPlanChart(el('plan-chart'),matches);
     distribution(matches);
     const sort=el('sort');
     for(const option of sort.options)option.hidden=!!option.value&&!matches.some(r=>Number.isFinite(r[option.value]));
@@ -277,7 +295,7 @@ function setupMajors(rows){
     if(event.isComposing || pending)return;
     pending=requestAnimationFrame(()=>{
       pending=0;
-      editFilter(event);
+      if(!el('majors').hidden)editFilter(event);
     });
   }
   term.addEventListener('input',editTerm);
@@ -285,10 +303,9 @@ function setupMajors(rows){
   el('sort').addEventListener('change',render);
   el('reset-table').onclick=()=>{
     reset();
-    history.replaceState(null,'','#majors');
+    replaceFilter('#majors');
   };
-  reset();
-  return (value,group)=>reset(years.includes(value)?value:years[0],group);
+  return (value,group)=>reset(value==='all'?'':years.includes(value)?value:years[0],group);
 }
 
 function setupGroups(groups,majors,book){
@@ -356,7 +373,8 @@ function setupGroups(groups,majors,book){
   }
   function select(value,chart,filter=subject){
     show(value,chart,filter);
-    history.replaceState(null,'',groupView);
+    replaceFilter(groupView);
+    reveal(graph?el('handbook').firstElementChild:el('highlights'),'chart');
   }
   for(const button of subjects.children)button.onclick=()=>select(year,graph,button.value);
   for(const button of switcher.children)button.onclick=()=>select(year,button.getAttribute('aria-controls')==='handbook');
@@ -366,8 +384,7 @@ function setupGroups(groups,majors,book){
     button.onclick=()=>select(value,graph);
     host.append(button);
   }
-  show(years[0]);
-  return (y,chart,filter)=>show(y==='all'?'':years.includes(Number(y))?Number(y):year,chart,filter);
+  return (y,chart,filter)=>show(y==='all'?'':years.includes(Number(y))?Number(y):years[0],chart,filter);
 }
 
 // 文字标签给出确切数值，条形长度只用作同一刻度内的比较。
@@ -446,8 +463,6 @@ function rankChart({title},rows,selectable,scales){
 }
 
 function studyChart({title,study:{year,indicators,links}}){
-  el('handbook-study').hidden=false;
-  document.querySelector('nav a[href="#handbook-study"]').hidden=false;
   el('study-title').textContent='浙大 '+year+' 届本科深造';
   const list=el('study-chart').querySelector('ul');
   for(const {name,base,rate} of indicators){
@@ -478,56 +493,141 @@ async function init(){
       footer.append(link);
     }
   }
-  for(const id of ['scores','groups','majors']){
-    el(id).hidden=!data[id].length;
-    document.querySelector('nav a[href="#'+id+'"]').hidden=!data[id].length;
-  }
+  const book=data.mode==='demo' && data.handbook;
   const rows=data.majors.sort((a,b)=>b.year-a.year||a.school.length-b.school.length||
     ['普通类','国家专项','高校专项'].indexOf(a.track)-['普通类','国家专项','高校专项'].indexOf(b.track)
     ||b.subject.localeCompare(a.subject,'zh-CN')||(b.plan||0)-(a.plan||0));
-  const years=[...data.scores,...data.groups,...rows].map(r=>r.year);
-  el('summary-text').textContent=years.length?Math.min(...years)+'—'+Math.max(...years)+' 年  ·  甘肃省  ·  本科招生':'甘肃省  ·  本科招生';
-  table('score-table','浙大校级历年分数',data.scores.sort((a,b)=>b.year-a.year).map(r=>({
-    ...r,science:r.columns.理工!=null?r.columns.理工:r.columns.理科,
-    arts:r.columns.文史!=null?r.columns.文史:r.columns.文科,medicine:r.columns.医药,
-    scope:r.scope.replace(/^浙江大学各省(?:份|市区)?/,'')
-  })),['year','science','arts','medicine','scope','published','source']);
+  const index=el('record-index');
+  const heading=el('record-title');
+  const homeTitle=heading.textContent;
+  const summary=el('summary-text');
+  const root=document.documentElement;
+  const entries=new Map();
+  const years=yearRange([...data.scores,...data.groups,...rows]);
+  for(const id of sections){
+    const button=index.querySelector('a[href="#'+id+'"]');
+    const period=id==='handbook-study' ? (book?book.study.year+' 届':'') : yearRange(data[id]);
+    if(!period)continue;
+    el('years-'+id).textContent=period;
+    button.hidden=false;
+    entries.set(id,button);
+    button.addEventListener('click',event=>{
+      if(modified(event))return;
+      event.preventDefault();
+      history.replaceState({card:id,scroll:window.scrollY},'',location.href);
+      history.pushState({indexFrom:true},'',button.href);
+      navigate();
+    });
+  }
+  // 首屏只建目录，进入对应场景时才生成表格。精确的组号链接在任意入口均可打开。
   const groupMap=new Map(data.groups.map(g=>[groupKey(g),g]));
+  const links=new Map();
   for(const row of rows){
     const group=groupMap.get(groupKey(row));
-    if(group&&row.group)Object.assign(row,{groupMin:group.min,groupRank:group.rank,groupMinSource:group.source});
+    if(group && row.group){
+      Object.assign(row,{groupMin:group.min,groupRank:group.rank,groupMinSource:group.source});
+      links.set(majorAnchor(group),group);
+    }
   }
-  showMajors=rows.length?setupMajors(rows):null;
-  const selectable=new Set(rows.filter(r=>r.group).map(groupKey));
-  const book=data.mode==='demo' && data.handbook;
-  const showGroups=setupGroups(data.groups,selectable,book);
-  if(book)studyChart(book);
-  function locate(){
-    const group=data.groups.find(g=>selectable.has(groupKey(g)) && majorAnchor(g)===location.hash);
-    if(group){
-      showMajors(String(group.year),group);
-      el('majors').scrollIntoView();
+  const selectable=new Set(Array.from(links.values(),groupKey));
+  let showGroups, showMajors, current;
+  function showPage(page,route){
+    if(page==='groups'){
+      if(!showGroups)showGroups=setupGroups(data.groups,selectable,book);
+      showGroups(route.year,route.chart,route.subject);
+    }else if(page==='majors'){
+      if(!showMajors)showMajors=setupMajors(rows);
+      showMajors(route.group ? String(route.group.year) : route.year,route.group);
+    }else if(page==='scores' && !el('score-table').firstChild){
+      renderScoreChart(el('score-chart'),data.scores);
+      table('score-table','浙大校级历年分数',data.scores.slice().sort((a,b)=>b.year-a.year).map(r=>({
+        ...r,science:r.columns.理工!=null?r.columns.理工:r.columns.理科,
+        arts:r.columns.文史!=null?r.columns.文史:r.columns.文科,medicine:r.columns.医药,
+        scope:r.scope.replace(/^浙江大学各省(?:份|市区)?/,'')
+      })),['year','science','arts','medicine','scope','published','source']);
+    }else if(page==='handbook-study' && !el('study-title').textContent)studyChart(book);
+  }
+
+  // 大屏使用浏览器的视口转场。触屏和低内存设备只合成标题、卡片等小区域。
+  const compact=matchMedia('(max-width:800px), (pointer:coarse)');
+  let turn;
+  function navigate(){
+    if(turn)turn.skipTransition();
+    if(!document.startViewTransition || !window.CSS || !CSS.supports('view-transition-group:contain') ||
+        !animate.matches || compact.matches ||
+        navigator.deviceMemory<=4 || document.hidden || document.activeViewTransition){
+      locate();
       return;
     }
-    const target=location.hash.match(/^#(majors|groups|scores|handbook|handbook-study)(?:-(20\d\d|all))?(?:-(physics|history))?$/);
-    if(!target)return;
-    if(target[1]==='majors' && showMajors)showMajors(target[2]);
-    const rank=target[1]==='handbook';
-    if(target[1]==='groups'||rank){
-      showGroups(target[2],rank,subjectFor(target[3]));
-      const {entry,trigger}=history.state||{};
-      if(entry && trigger && el(entry)){
-        const anchor=Array.from(el(entry).querySelectorAll('a')).find(a=>a.hash===trigger);
-        if(anchor){
-          anchor.focus({preventScroll:true});
-          anchor.scrollIntoView({block:'center'});
-          return;
-        }
+    root.classList.add('record-turn');
+    const next=document.startViewTransition(()=>locate());
+    turn=next;
+    next.finished.finally(()=>{
+      if(turn===next){
+        turn=null;
+        root.classList.remove('record-turn');
+      }
+    });
+  }
+  function locate(initial=false){
+    const route=recordRoute(location.hash,links);
+    const page=entries.has(route.page)?route.page:'index';
+    const directory=page==='index';
+    const state=history.state||{};
+    const old=current;
+    current=page;
+    root.dataset.record=page;
+    heading.textContent=directory?homeTitle:el('title-'+page).textContent;
+    document.title=(directory?'历年招生':heading.textContent+' · 历年招生')+' · 浙江大学甘肃招生智能辅助平台';
+    el('index-back').hidden=directory;
+    el('index-label').hidden=!directory;
+    index.hidden=!directory;
+    for(const id of sections)el(id).hidden=page!==id;
+    summary.textContent=directory ? (entries.size ? (years?years+'　·　':'')+'甘肃省本科招生' : '暂无可展示的招生资料')
+      : el('years-'+page).textContent+'　·　'+(page==='handbook-study'?'浙江大学全校本科生':'浙江大学 · 甘肃省');
+    showPage(page,route);
+    if(page==='groups' && state.trigger && ['highlights','handbook','group-table'].includes(state.entry)){
+      const anchor=Array.from(el(state.entry).querySelectorAll('a')).find(a=>a.hash===state.trigger);
+      if(anchor){
+        anchor.focus({preventScroll:true});
+        anchor.scrollIntoView({block:'center'});
+        reveal(anchor,'return');
+        return;
       }
     }
-    el(rank?'groups':target[1]).scrollIntoView();
+    if(!initial || location.hash){
+      const card=directory && entries.get(state.card);
+      const focus=card||heading;
+      if(!initial)focus.focus({preventScroll:true});
+      window.scrollTo(0,card?state.scroll||0:0);
+    }
+    if(old!==page && !root.classList.contains('record-turn')){
+      if(directory){
+        let i=0;
+        for(const card of entries.values())reveal(card,'index',i++*42);
+      }else {
+        const panel=el(page);
+        reveal(panel.firstElementChild,page);
+        reveal(page==='groups' ? panel.querySelector('#group-grid:not([hidden]) #highlights,#handbook > figure') :
+          panel.querySelector('.controls,.handbook-figure,#score-chart'),page,42);
+      }
+      if(old)reveal(heading,'heading');
+    }
   }
-  window.addEventListener('hashchange',locate);
-  locate();
+  function toIndex(event){
+    if(modified(event))return;
+    if(current==='index')return;
+    event.preventDefault();
+    if(history.state && history.state.indexFrom)history.back();
+    else{
+      history.pushState(null,'','/admissions');
+      navigate();
+    }
+  }
+  el('index-back').addEventListener('click',toIndex);
+  document.querySelector('#site-links a[href="/admissions"]').addEventListener('click',toIndex);
+  visit=navigate;
+  window.addEventListener('hashchange',navigate);
+  locate(true);
 }
 init().catch(()=>{el('summary-text').textContent='资料加载失败，请刷新重试。';});

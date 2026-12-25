@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none" id="still">
+  <title>秋日门廊</title>
+  <style>
+    #still:target .wind { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .wind { animation: sway 9.4s ease-in-out infinite; }
+      .wind.late { animation-delay: -3s; animation-duration: 11s; }
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(0deg); }
+      36% { transform: rotate(3.6deg); }
+      72% { transform: rotate(-2deg); }
+    }
+  </style>
+  <defs>
+    <linearGradient id="gold" x1=".1" y1=".1" x2=".7" y2="1">
+      <stop stop-color="#ebbb3e"/><stop offset="1" stop-color="#b56924"/>
+    </linearGradient>
+    <linearGradient id="clay" x2="0" y2="1">
+      <stop stop-color="#bd7349" stop-opacity=".41"/><stop offset="1" stop-color="#bf8e63" stop-opacity=".06"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#e99a23"/><stop offset=".25" stop-color="#ffd460"/>
+      <stop offset="1" stop-color="#ffcb88" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bricks" width="34" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 0h34M0 12h34M7 0v12m17 0v12" stroke="#9c572f" opacity=".68"/>
+    </pattern>
+    <g id="arch" stroke="#995935" stroke-linejoin="round">
+      <path d="M-113 0h226v295H90V159a90 90 0 0 0-180 0v136h-23Z" fill="url(#clay)"/>
+      <path d="M-113 0h226v295H90V159a90 90 0 0 0-180 0v136h-23Z" fill="url(#bricks)"/>
+      <g stroke-width="1.6">
+        <path d="M-140 0h280v32h-280Z" fill="#f8eddd"/>
+        <path d="M-141 0h282v5h-282ZM-140 31h280v5h-280Z" fill="#bc9270"/>
+        <path d="M-139 26h278m-232-18v16m46-16v16M0 8v16m47-16v16m46-16v16"/>
+        <path d="M-90 295V159a90 90 0 0 1 180 0v136H78V159a78 78 0 0 0-156 0v136Z" fill="#fbefe1"/>
+        <path d="M-78 295V159a78 78 0 0 1 156 0v136H59V159a72 72 0 0 0-137-31" fill="url(#clay)"/>
+        <path d="M-90 159h12m-5-34 11 5m8-35 9 9m20-28 5 11M0 69v12m35-5-5 11m34 8-9 9m28 21-11 5m18 29H78"/>
+      </g>
+      <g fill="#e6c9a9">
+        <path d="M100 44h39v233h-39Z"/>
+        <path d="M96 36h46v8H96Zm0 241h46v16H96Zm-4 16h54v5H92Z"/>
+        <path d="M104 44v233m15-233v233m7-233v233m-26-195h39m-39 46h39m-39 46h39m-39 46h39m-39 46h39"/>
+      </g>
+      <path d="M-154 299h344m-314 6h276m-224 7h136m-60 8h50" stroke-width="1.7"/>
+    </g>
+    <g id="leaf" stroke="#ae6a27" stroke-linecap="round">
+      <path d="M0 0Q-4 16 1 25" stroke-width="1.6"/>
+      <path d="M1 25Q-12 44-28 44l-3 5 5 1-2 5 5 1 3 4 8 1 2 3 4-1 2-5 4-14 3 17 4 3 4-2 4 1 1-4 7-1 1-4 3-1 3-8Q15 43 1 25Z" fill="url(#gold)"/>
+      <path d="M1 26Q-5 42-25 50M1 26Q-6 49-17 57M1 26Q-2 48-8 60M1 26Q9 49 22 55M1 26Q6 53 10 60M1 26Q12 43 27 48" stroke-width=".9"/>
+    </g>
+    <g id="sprout">
+      <use href="#leaf" transform="rotate(75) scale(.76)" opacity=".64"/>
+      <use href="#leaf" transform="rotate(-57) scale(.76)" opacity=".72"/>
+      <use href="#leaf" transform="rotate(10) scale(.94)"/>
+    </g>
+  </defs>
+  <circle cx="58" cy="467" r="99" fill="url(#light)"/>
+  <circle cx="58" cy="467" r="22" fill="#eaaa43"/>
+  <g stroke="#ba7c36" stroke-width="1.4" stroke-linecap="round">
+    <path d="M0 474h31q8 0 9 5t9 5h42M18 492h41m1326-18h24q8 0 9-6t9-6h20m-69 18h34"/>
+    <path d="M1397 422q7-5 14 4 5-13 19-14M1378 447q9-3 13 2 4-9 11-9" stroke-width="2"/>
+  </g>
+  <use href="#arch" transform="translate(17 236) scale(1.12)"/>
+  <use href="#arch" transform="translate(1426 296) scale(-.92 .92)"/>
+  <path d="M0 44q55 60 174 42Q61 112 0 53m1440 17q-44 62-149 82 97-10 149-72" fill="#9b6331"/>
+  <path d="M9 57q27 2 48-22m-7 43 26 40m-2-33 51-27m-8 35 35 26m1281-34q-56 3-84-27m44 60-31 52m-32-28-31-39" stroke="#94663a" stroke-width="2.1"/>
+  <g transform="translate(59 34) rotate(203) scale(.68)"><use href="#sprout"/></g>
+  <g transform="translate(76 118) rotate(23)"><use href="#sprout" class="wind"/></g>
+  <use href="#sprout" transform="translate(125 58) rotate(197) scale(.79)"/>
+  <use href="#leaf" transform="translate(152 119) rotate(-45) scale(.58)"/>
+  <use href="#leaf" transform="translate(101 182) rotate(-36) scale(.62)"/>
+  <g transform="translate(1354 67) rotate(113) scale(.85)"><use href="#sprout" class="wind late"/></g>
+  <use href="#sprout" transform="translate(1362 170) rotate(-30) scale(1.12)"/>
+  <use href="#leaf" transform="translate(1299 103) rotate(139) scale(.56)"/>
+  <use href="#leaf" transform="translate(1433 168) rotate(15) scale(.71)"/>
+  <use href="#leaf" transform="translate(1374 240) rotate(35) scale(.66)"/>
+  <use href="#leaf" transform="translate(23 586) rotate(-118) scale(.68 .53)"/>
+  <use href="#leaf" transform="translate(123 580) rotate(74) scale(.46 .69)"/>
+  <use href="#leaf" transform="translate(1382 578) rotate(-73) scale(.61 .79)"/>
+  <use href="#leaf" transform="translate(1371 587) rotate(86) scale(.54 .61)"/>
+</svg>

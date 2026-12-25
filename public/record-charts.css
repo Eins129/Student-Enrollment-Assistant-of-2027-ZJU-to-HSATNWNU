@@ -1,0 +1,184 @@
+/* 历年原表与专业计划图共用左侧说明，窄屏将图放在下方。 */
+.rc-figure {
+  --rc-accent:#09635e;
+  --rc-edge:#c8dfda;
+  --rc-wash:#edf8f4;
+  display:grid;
+  grid-template-columns:minmax(245px,1fr) minmax(0,1.6fr);
+  gap:12px 4%;
+  align-items:center;
+  margin:14px 0 16px;
+  padding:18px 3%;
+  border-radius:16px;
+  border:1px solid var(--rc-edge);
+  background:linear-gradient(110deg,var(--rc-wash),#fff 56%);
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 5px 15px #092b4a05;
+}
+.rc-scores { --rc-accent:#835019; --rc-edge:#e5d8bc; --rc-wash:#fcf5e7; }
+.rc-summary h3 { margin:0; color:var(--rc-accent); font:700 19px/1.5 var(--serif); }
+.rc-note { display:block; margin-top:4px; max-width:24em; font-size:13px; line-height:1.6; color:#425d6a; }
+.rc-options {
+  display:inline-flex;
+  max-width:100%;
+  margin-top:13px;
+  padding:3px;
+  background:#fff;
+  gap:2px;
+  border:1px solid var(--rc-edge);
+  border-radius:24px;
+}
+.rc-options button {
+  flex:1 0 auto;
+  min-width:56px;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.5;
+  color:var(--rc-accent);
+}
+.rc-options button[aria-pressed=true] { background:var(--rc-accent); color:#fff; }
+.rc-options button:focus-visible { outline-offset:3px; }
+.rc-panel { min-width:0; }
+.rc-breakdown {
+  max-width:545px;
+  display:grid;
+  grid-template-columns:124px minmax(0,1fr);
+  align-items:center;
+  gap:8%;
+  margin:0 auto;
+}
+.rc-ring {
+  position:relative;
+  height:124px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  font-size:12px;
+  color:#4d6674;
+}
+.rc-ring svg { position:absolute; top:0; left:0; width:100%; height:100%; fill:none; stroke-width:11; }
+.rc-ring strong { color:#143953; font-size:21px; line-height:1.3; }
+.rc-tone-0 { --rc-fill:#08796e; }
+.rc-tone-1 { --rc-fill:#265b97; }
+.rc-tone-2 { --rc-fill:#ce933b; }
+.rc-tone-3 { --rc-fill:#895c94; }
+.rc-tone-4 { --rc-fill:#548da5; }
+.rc-ring circle { stroke:var(--rc-fill); }
+.rc-legend { list-style:none; padding:0; }
+.rc-legend li {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 4.6em;
+  column-gap:10px;
+  align-items:baseline;
+  line-height:1.5;
+  font-size:14px;
+  padding:8px 0;
+}
+.rc-legend li+li { border-top:1px dashed #d9e6e7; }
+.rc-name { display:flex; align-items:center; gap:9px; color:#163955; }
+.rc-name::before { content:""; flex:0 0 10px; height:10px; border-radius:3px; background:var(--rc-fill); }
+.rc-legend b { font-size:16px; color:#123552; }
+.rc-share { color:#506575; text-align:right; }
+
+/* 纵向刻度与各年的数值标签始终是可缩放的文本，柱脚是定位辅助线。 */
+.rc-points { position:relative; margin:16px 0 32px; height:120px; font-size:13px; line-height:1; }
+.rc-scale { position:absolute; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; justify-content:space-between; }
+.rc-scale span { display:flex; align-items:center; gap:9px; color:#596b79; font-size:12px; height:0; }
+.rc-scale span::after { content:""; border-top:1px dashed #e1e3df; flex:1; }
+.rc-years {
+  position:absolute;
+  top:0; right:0; bottom:0; left:31px;
+  display:flex;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.rc-years li { flex:1; min-width:0; position:relative; text-align:center; }
+.rc-year { position:absolute; top:100%; left:0; right:0; padding-top:12px; color:#334e62; }
+.rc-mark {
+  display:flex;
+  justify-content:center;
+  position:absolute;
+  bottom:0;
+  left:50%;
+  width:2px;
+  margin-left:-1px;
+  background:linear-gradient(#b88138,#ecd9b4 70%,#f1e5d025);
+}
+.rc-mark::after {
+  content:"";
+  flex:none;
+  width:10px;
+  height:10px;
+  margin-top:-7px;
+  border-radius:50%;
+  border:2px solid white;
+  background:#a06316;
+  box-shadow:0 0 0 1px #c79453;
+}
+.rc-mark strong {
+  position:absolute;
+  bottom:calc(100% + 9px);
+  left:50%;
+  transform:translateX(-50%);
+  font-size:16px;
+  color:#123b61;
+  padding:1px 4px;
+  background:#fff;
+  border-radius:4px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .rc-options button[aria-pressed=false]:hover { background:var(--rc-wash); }
+}
+@media (pointer:coarse), (max-width:760px) {
+  .rc-options button { min-height:44px; border-radius:24px; }
+  .rc-options { border-radius:28px; }
+}
+@media (max-width:935px) {
+  .rc-figure { gap:15px 3%; grid-template-columns:minmax(242px,1fr) minmax(0,1.4fr); padding:15px 2%; }
+  .rc-breakdown { gap:5%; grid-template-columns:100px minmax(0,1fr); }
+  .rc-ring { height:100px; }
+  .rc-ring strong { font-size:17px; }
+  .rc-legend li { font-size:13px; column-gap:6px; grid-template-columns:minmax(0,1fr) auto 3.8em; }
+  .rc-legend b { font-size:14px; }
+  .rc-options button { padding-inline:10px; }
+}
+@media (max-width:760px) {
+  .rc-figure { grid-template-columns:minmax(0,1fr); padding:16px 4%; background:linear-gradient(155deg,var(--rc-wash),#fff 62%); }
+  .rc-summary h3 { font-size:17px; }
+  .rc-note { max-width:none; }
+  .rc-options { margin-top:10px; }
+  .rc-points { margin-top:12px; }
+  .rc-legend li { padding:6px 0; }
+}
+@media (max-width:470px) {
+  .rc-options { display:flex; }
+  .rc-options button { padding-inline:5px; min-width:44px; font-size:13px; }
+  .rc-breakdown { grid-template-columns:88px minmax(0,1fr); }
+  .rc-ring { height:88px; }
+  .rc-ring strong { font-size:15px; }
+  .rc-ring span { font-size:11px; }
+  .rc-name { gap:6px; }
+  .rc-name::before { flex-basis:8px; height:8px; }
+  .rc-mark strong { font-size:14px; }
+}
+@media (max-width:375px) {
+  .rc-breakdown { gap:3%; grid-template-columns:76px minmax(0,1fr); }
+  .rc-ring { height:76px; }
+  .rc-ring strong { font-size:14px; }
+  .rc-legend li { grid-template-columns:minmax(0,1fr) auto 3.4em; font-size:12px; column-gap:4px; }
+  .rc-legend b { font-size:13px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rc-options button { transition:background-color .2s,color .2s; }
+  .rc-breakdown,.rc-points { animation:rc-display .25s ease-out backwards; }
+  @keyframes rc-display { from { opacity:.48; transform:translateY(4px); } }
+}
+@media (forced-colors:active) {
+  .rc-options button[aria-pressed=true] { outline:2px solid Highlight; }
+  .rc-mark::after { background:CanvasText; forced-color-adjust:none; }
+  .rc-ring circle { stroke:CanvasText; }
+}

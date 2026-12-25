@@ -23,6 +23,8 @@ jobs:
       - run: node --check public/dialog.js
       - run: node --check public/campus.js
       - run: node --check public/admissions.js
+      - run: node --check public/record-routes.mjs
+      - run: node --check public/record-charts.js
       - run: node --check public/sky.js
       - run: node --check public/architecture.js
       - run: node --check public/shoreline.js
@@ -53,6 +55,9 @@ jobs:
           set -euo pipefail
           tar -czf gs-faq.tar.gz -- server.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs data/*.json \
             public/admissions.html public/admissions.js public/admissions.css \
+            public/record-routes.mjs public/record-views.css public/record-charts.js public/record-charts.css \
+            public/art/lagoon.webp public/art/grove.webp public/art/portal.webp public/art/lamplit.webp \
+            public/art/ink-study.svg public/art/ink-arches.svg \
             public/index.html public/style.css public/app.js public/match.mjs \
             public/ask.html public/header.html public/campus.css public/campus.js public/dialog.js \
             public/art/zju.svg public/art/qizhen.png \
@@ -105,7 +110,11 @@ jobs:
               $publish = $LASTEXITCODE -eq 1
             }
           }
-          ./packaging/windows/build.ps1 -Version $tag -OutputDirectory "$env:RUNNER_TEMP/portable"
+          # Preserve a version title containing spaces when its tag uses hyphens.
+          $title = git tag --list --format='%(contents:subject)' $tag
+          if (!$title -or $title.Replace(' ','-') -cne $tag) { $title = $tag }
+          "title=$title" >> $env:GITHUB_OUTPUT
+          ./packaging/windows/build.ps1 -Version $title -OutputDirectory "$env:RUNNER_TEMP/portable"
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "publish=$($publish.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - name: Publish the Windows download
@@ -114,9 +123,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.portable.outputs.tag }}
+          RELEASE_TITLE: ${{ steps.portable.outputs.title }}
         run: |
           $zip = "$env:RUNNER_TEMP/portable/ZJU-HSATNWNU-2027-Windows-x64.zip"
           $notes = '下载 Windows x64 ZIP，完整解压后双击「启动招生问答.cmd」。已内置 Node.js，AI 问答需另配个人密钥。'
           # Upload both files before making the release public. Never replace a published version.
           gh release create $env:VERSION --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --latest `
-            --title $env:VERSION --notes $notes "$zip" "$zip.sha256"
+            --title $env:RELEASE_TITLE --notes $notes "$zip" "$zip.sha256"

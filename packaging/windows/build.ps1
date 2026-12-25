@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)][string]$OutputDirectory,
-  [Parameter(Mandatory)][ValidatePattern('^[\p{L}\d][\p{L}\d._-]*$')][string]$Version,
+  [Parameter(Mandatory)][ValidatePattern('^[\p{L}\d][\p{L}\d ._-]*$')][string]$Version,
   [string]$NodeArchive
 )
 $ErrorActionPreference = 'Stop'

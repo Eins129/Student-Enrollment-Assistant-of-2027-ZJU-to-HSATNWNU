@@ -1,8 +1,9 @@
-// 四幅插画的透明动景层。坐标来自各张原稿，横幅和画卷共用同一套定位。
+// 校园插画的透明动景层。坐标来自各张原稿，横幅和画卷共用同一套定位。
 // 仅由外层传入的秒数确定画面，不读取、不重采样底图，也不在这里调度帧。
 const tau = 2 * Math.PI;
 const {sin,cos} = Math;
-const size = [[1672,941],[1774,887],[1942,809],[1672,941]];
+const size = [[1672,941],[1774,887],[1942,809],[1672,941],
+  [1923,818],[1921,819],[1921,819],[1921,819]];
 const fraction = n => n - Math.floor(n);
 const clamp = x => Math.max(0,Math.min(1,x));
 const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
@@ -38,13 +39,15 @@ const shores=[
   [0,613,417,613,590,626,1120,625,1672,619,1672,732,1620,737,1620,700,1582,700,1577,745,1440,744,1406,790,1270,808,1258,767,1000,729,850,768,577,742,560,801,819,801,1008,848,1050,920,1050,941,0,941],
   [0,485,746,485,1530,495,1774,484,1774,703,1690,694,1661,642,1522,581,1350,584,1298,614,1236,604,1190,650,1024,620,850,673,638,635,588,637,468,729,318,774,0,865],
   null,
-  [0,757,650,758,1200,767,1672,772,1672,818,1457,849,1330,915,1312,941,458,941,318,839,118,830,62,794,0,794]
+  [0,757,650,758,1200,767,1672,772,1672,818,1457,849,1330,915,1312,941,458,941,318,839,118,830,62,794,0,794],
+  [0,506,351,492,1090,481,1614,479,1614,514,1384,548,1179,579,1000,609,836,650,642,684,633,726,437,738,261,789,247,818,0,818]
 ];
 const reflections=[
   [528,551,575,598,623,669,705,744,778,969,1080,1123,1184,1258,1326,1435,1517,1632],
   [970,1000,1027,1045,1064,1081],
   null,
-  [60,178,279,374,444,527,641,800,884,922,967,1008,1034,1060,1104,1136,1175,1198,1238,1271,1300,1396,1426,1487,1578,1623]
+  [60,178,279,374,444,527,641,800,884,922,967,1008,1034,1060,1104,1136,1175,1198,1238,1271,1300,1396,1426,1487,1578,1623],
+  [170,194,376,607,754,909,940,1197,1378,1431]
 ];
 
 // 透视压扁的环形波列，每一圈从同一点依次传开。
@@ -108,6 +111,10 @@ function water(c,id,t,detail) {
     rings(c,481,587,(t*.25+.19)%1.62,76);
     rings(c,1495,546,(t*.34+.49)%1.45,62);
     rings(c,1130,572,((t+8)%12)/3,75);
+  } else if(id===4) {
+    rings(c,402,678,(t*.27+.32)%1.8,100);
+    rings(c,875,572,(t*.3+.94)%1.55,67);
+    rings(c,1230,519,(t*.35+.18)%1.9,41);
   } else {
     rings(c,534,851,(t*.23+.36)%1.5,116);
     rings(c,1350,809,(t*.29+.91)%1.6,80);
@@ -116,15 +123,16 @@ function water(c,id,t,detail) {
 }
 
 // 雁列在略有起伏的航线上交替振翅和滑翔。远处的鸟翼展较小、节奏稍快。
-function flock(c,t,dusk) {
-  const p=fraction(t/(dusk?31:24)+.36);
+function flock(c,t,dusk,lagoon=false) {
+  const p=fraction(t/(dusk?31:24)+(lagoon ? .57 : .36));
   const color=dusk?'#142b51':'#fffdf0';
   const wing=13;
   for(let i=0;i<5;i++){
     const side=i%2?1:-1;
     const s=.73+.26*cos(i*4.3);
     const beat=sin(12*t/s+i*1.94)*smooth(.75+sin(1.36*t+i));
-    const x=p*2130-130-i*47, y=(dusk?375:306)+34*cos(6*p)+side*(i*11)+5*sin(t*1.8+i);
+    const x=p*(lagoon?2350:2130)-130-i*47;
+    const y=(dusk?375:lagoon?186:306)+34*cos(6*p)+side*(i*11)+5*sin(t*1.8+i);
     c.save();
     c.translate(x,y);
     c.scale(s,s);
@@ -333,6 +341,84 @@ function dusk(c,t) {
   flock(c,t,true);
 }
 
+// 林荫道上的斑驳光影沿画中已有的亮处移动，避开单车、路灯和路缘。
+const pools=[[984,682],[1149,736],[1268,707],[1344,780],[1410,684],[1516,743],[1668,794]];
+function grove(c,t) {
+  for(const [x,y] of pools){
+    const wind=sin(.012*x-1.52*t)+.35*cos(.024*y-2.26*t);
+    for(let i=-3;i<=3;i++){
+      const flicker=.5+.5*sin(1.72*t+i*7.3+x*.014);
+      oval(c,x+16*i+wind*9,y+10*sin(i*2.5+y)+wind*2,
+        13+8*flicker,3+3*flicker,'#fffac4',.09+.25*flicker,.12+wind*.1);
+    }
+  }
+  for(let i=0;i<4;i++){
+    halo(c,509+i*270,297+70*cos(i*5),114,.13+.1*cos(t*1.41+i),'#effd8e');
+  }
+}
+
+// 银杏随风穿过拱门前的暖光。林荫道的樟叶小些，沿两侧先后飘落。
+function leafDrift(c,t,autumn,detail) {
+  for(let i=0;i<(detail?12:8);i++){
+    const p=fraction(t/(10+4*fraction(i*.61))+.195+i*.382);
+    const phase=tau*p*(2+.27*i)+i, turn=cos(phase*1.5);
+    const x0=autumn ? 730+1110*fraction(.53+i*.654) : 310+1450*fraction(i*.715);
+    const wind=sin(phase)+.39*cos(phase*1.76);
+    const x=x0+wind*51-p*(autumn?315:145);
+    const start=autumn?-25:87+99*sin(i*3.7);
+    const floor=638+146*fraction(i*.625);
+    const y=start+(floor-start)*p+9*cos(phase*2);
+    const k=(.53+.57*fraction(i*.48))*(detail?1:1.13);
+    const alpha=smooth(p*9)*smooth((1-p)*9);
+    if(p>.8)oval(c,x,floor,15*k,2*k,'#462f13',.28*alpha*smooth((p-.8)*5));
+    c.save();
+    c.translate(x,y);
+    c.rotate(.41*phase+.63*wind);
+    c.transform(k,0,.18*wind*k,turn*k,0,0);
+    c.globalAlpha=alpha;
+    if(autumn)fan(c,turn<0);
+    else {
+      c.fillStyle=turn>0?'#c1cc4a':'#5d8d38';
+      c.beginPath();
+      c.moveTo(-15,1);
+      c.quadraticCurveTo(-3,-13,14,-2);
+      c.quadraticCurveTo(4,11,-15,1);
+      c.fill();
+      c.strokeStyle='#eef186';
+      c.lineWidth=1.1;
+      c.beginPath();
+      c.moveTo(-17,2);
+      c.quadraticCurveTo(-9,-2,10,-2);
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+
+// 窗外的小灯与书桌上的光分开处理。微尘只在两盏台灯下显形。
+const gardenLights=[[951,373],[1052,390],[1086,415],[1234,434],[1433,424],[1610,421],[1658,440],[1898,411]];
+function reading(c,t,detail) {
+  for(const [x,y] of gardenLights){
+    const light=windowLight(t,x);
+    halo(c,x,y,17+27*light,.16+.53*light,'#ffc278');
+  }
+  c.save();
+  c.translate(1420,378);
+  c.scale(1,.125);
+  halo(c,0,0,355,.21+.065*cos(.85*t),'#ffb051');
+  c.restore();
+  for(let i=0;i<(detail?46:30);i++){
+    const far=i%4===0;
+    const age=fraction(t/(9+i%7)+i*.38197);
+    const x=(far?674:1167)+fraction(i*.71828)*(far?129:540)+13*sin(t*.81+i);
+    const y=(far?489:577)-(far?61:189)*age+6*cos(t+i);
+    const a=sin(Math.PI*age)**2*(.6+.29*cos(t*1.69+i));
+    const r=(far?1:1.95)+.8*sin(i);
+    oval(c,x,y,r,r,'#fff9be',a);
+    if(i%3===0)halo(c,x,y,5*r,a*.56,'#ffcd6e');
+  }
+}
+
 // 外层负责适配画框、裁切、清屏和暂停。所有状态均在单帧内还原。
 export function paintScene(ctx,{index,time,width,height,gallery}) {
   if(!size[index] || !width || !height)return;
@@ -340,7 +426,7 @@ export function paintScene(ctx,{index,time,width,height,gallery}) {
   try {
     const [w,h]=size[index];
     ctx.scale(width/w,height/h);
-    if(index!==2)water(ctx,index,time,gallery);
+    if(shores[index])water(ctx,index,time,gallery);
     switch(index){
       case 0:
         flock(ctx,time,false);
@@ -355,6 +441,21 @@ export function paintScene(ctx,{index,time,width,height,gallery}) {
         break;
       case 3:
         dusk(ctx,time);
+        break;
+      case 4:
+        halo(ctx,178,300,105+13*sin(time),.23+.1*cos(time*.8));
+        flock(ctx,time,false,true);
+        break;
+      case 5:
+        grove(ctx,time);
+        leafDrift(ctx,time,false,gallery);
+        break;
+      case 6:
+        sun(ctx,936,397,time,[822,601,897,623,946,624,1039,612,1082,589]);
+        leafDrift(ctx,time,true,gallery);
+        break;
+      case 7:
+        reading(ctx,time,gallery);
         break;
     }
   } finally {

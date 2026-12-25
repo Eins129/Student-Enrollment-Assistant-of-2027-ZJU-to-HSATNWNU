@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" fill="none" id="still">
+  <title>窗前星卷</title>
+  <style>
+    #still:target .spark, #still:target .light { animation: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .spark { animation: twinkle 6.3s ease-in-out infinite; }
+      .spark.far { animation-delay: -3s; animation-duration: 8s; }
+      .light { animation: twinkle 10s ease-in-out infinite; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: .46; }
+      49% { opacity: 1; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2=".24" y2="1">
+      <stop stop-color="#46528d" stop-opacity=".08"/>
+      <stop offset=".6" stop-color="#888ace" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#9499df" stop-opacity=".07"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#f4ad45" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#ffcb76" stop-opacity=".09"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffe88c"/>
+      <stop offset="1" stop-color="#ffc455" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" fill="#58588f" d="M0-13C1-3 2-2 10 0 2 1 1 3 0 13-1 3-2 1-10 0-2-2-1-3 0-13Z"/>
+    <g id="sparkle">
+      <circle r="21" fill="url(#glow)"/>
+      <path d="M0-16Q1-1 11 0 1 1 0 16-1 1-11 0-1-1 0-16" fill="#de9835"/>
+      <path d="M-6-8 6 8M6-8-6 8" stroke="#cb812f"/>
+    </g>
+    <g id="pages" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 2Q22-9 54-4L89 54Q40 43 0 69Z" fill="#fcfbff" stroke-width="1.8"/>
+      <path d="M6 7Q21-22 53-19L74 46Q44 39 0 69Z" fill="#faf9ff" stroke-width="1.7"/>
+      <path d="M1 64Q14 19 47 12M3 65Q28 35 62 35M1 67Q30 40 71 43" opacity=".55"/>
+      <path d="M8 11Q18-7 43-10L62 31Q22 33 5 59Z" fill="url(#night)" stroke="none"/>
+    </g>
+    <g id="volume" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0h134l25 8v25H25L0 25Z" fill="#fcfbff" stroke-width="2"/>
+      <path d="M0 0l25 8v25L0 25Z" fill="#7b86b8"/>
+      <path d="M0 0h134l25 8H25Z" fill="#abb0d7"/>
+      <path d="M25 11h134M25 30h134M29 16h99M111 20h43M34 25h65" opacity=".6"/>
+      <path d="m5 8 14 5m-14 4 14 5" stroke="#f9ca68" stroke-width="2"/>
+    </g>
+  </defs>
+  <g stroke="#6567a2" stroke-width="1.3">
+    <path d="M0 70C174 139 147 356 42 446M0 85C151 153 142 327 30 439M1324 356C1256 230 1348 120 1440 93" opacity=".6"/>
+    <path d="M6 115C143 187 89 362 9 409M1328 292C1317 184 1397 147 1440 132" stroke-dasharray="3 8"/>
+    <path d="M18 200 54 144 95 191 135 120 180 147M1441 260 1393 216 1344 254 1322 183" opacity=".8"/>
+    <circle cx="54" cy="144" r="20"/><circle cx="1393" cy="216" r="23"/>
+  </g>
+  <g fill="#525b93">
+    <circle cx="18" cy="200" r="3"/><circle cx="95" cy="191" r="3"/>
+    <circle cx="135" cy="120" r="4"/><circle cx="180" cy="147" r="3"/>
+    <circle cx="1344" cy="254" r="3"/><circle cx="1322" cy="183" r="4"/>
+  </g>
+  <g class="spark">
+    <use href="#sparkle" x="54" y="144"/><use href="#star" x="34" y="324"/>
+    <use href="#star" x="1394" y="94"/><use href="#sparkle" x="1344" y="254"/>
+  </g>
+  <g class="spark far">
+    <use href="#star" x="101" y="69"/><use href="#sparkle" x="66" y="246"/>
+    <use href="#star" x="84" y="390"/><use href="#sparkle" x="1393" y="216"/>
+    <use href="#star" x="1419" y="304"/>
+  </g>
+  <path d="M1355 60a39 39 0 1 0 38 61 43 43 0 0 1-38-61" fill="#d8a55c" stroke="#a07956"/>
+  <g stroke="#4d5689" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 书脊、翻开的书页及书签 -->
+    <g transform="translate(48 472) rotate(-6)">
+      <path d="m-70-11-29 70Q-51 54 0 79 42 54 99 59L70-11Z" fill="#8994c6" stroke-width="2"/>
+      <use href="#pages" transform="scale(-1 1)"/>
+      <use href="#pages"/>
+      <path d="M0 69Q21 75 35 103l-12-4-4 8Q14 85 0 69" fill="#e8b35d" stroke="#aa7438"/>
+    </g>
+    <!-- 书桌灯 -->
+    <path d="M1460 563h-91v-5q6-8 32-9l-43-131 65-87" stroke-width="4"/>
+    <path d="m1409 548-43-129 64-85" stroke-width="2"/>
+    <circle cx="1362" cy="418" r="7" fill="#faf9ff" stroke-width="2"/>
+    <g transform="translate(1409 357) rotate(-17)">
+      <path d="M-26 16-104 176l164 33L27 16Z" fill="url(#beam)" stroke="none"/>
+      <circle class="light" cy="20" r="67" fill="url(#glow)" stroke="none"/>
+      <circle cy="17" r="11" fill="#f2bf55" stroke="#b7782e"/>
+      <path d="M-32 18q2-34 20-45h24q17 11 20 45Z" fill="#8185b1" stroke-width="2"/>
+      <path d="M-24 4q5-18 14-24m-19 31h58" stroke="#fbfaff" stroke-width="2.4"/>
+    </g>
+    <use href="#volume" transform="translate(1327 536) rotate(-4)"/>
+    <use href="#volume" transform="translate(1312 577) rotate(-4) scale(1 .89)"/>
+    <path d="M1248 608h192M0 593h156m-132 8h76m1254 14h70" stroke-width="1.7" opacity=".65"/>
+  </g>
+</svg>

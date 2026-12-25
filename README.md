@@ -14,7 +14,7 @@
 
 ## 在本机打开
 
-**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。也可以[单独下载「最终修正1.0」](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/%E6%9C%80%E7%BB%88%E4%BF%AE%E6%AD%A31.0/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
+**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。需要保留本版时可[下载 table adjust 1.0](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/table-adjust-1.0/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
 
 **GitHub 源码**　使用 [Node.js 24](https://nodejs.org/) 即可运行，无须安装 npm 依赖。下载并解压源码后，在含有 `server.mjs` 的目录执行 `node server.mjs`。用 Git 获取时可执行以下命令。
 
@@ -38,12 +38,25 @@ node server.mjs
 | [正常搜索](http://127.0.0.1:3000/ask) | 输入“换专页”或“一个月得花多少钱”，按相关性查看问题，展开答复末尾的来源。 |
 | [师大附中专题](http://127.0.0.1:3000/ask#fuzhong) | 搜“月考有参考价值吗”。12 条专题问答涵盖校排、选科、报考和返校交流，没有可靠对照表时不设固定校排名次线。 |
 | [只看图文](http://127.0.0.1:3000/ask#photos) | 搜“寝室”“食堂”或“玉湖快递站”。点图放大，左右滑动或用方向键翻页，按 Esc 关闭。 |
-| [历年招生](http://127.0.0.1:3000/admissions) | 选择年份和科类，在位次图与分组表之间切换。点组号看专业，再点专业名查选科、学制、学费和来源。 |
+| [历年招生](http://127.0.0.1:3000/admissions) | 选择录取分数、专业计划、校方原表或本科深造，进入对应的独立图表页。点左上角「历年招生」返回目录。 |
 | [AI 问答](http://127.0.0.1:3000/ask#ai) | 配置后问“每天有四十分钟，怎样安排三天的力学复习？”，再追问“第二天只有十五分钟，怎么调整？” |
 
 题库共 **178 条问答，分为 5 个专题、26 个细类**。其中 56 条配有照片，共用 51 张实拍。寝室布局、菜品和活动以照片对应的校区、年份和场合为准。
 
 正常搜索会结合问题、关键词、分类、答复和照片说明匹配同义表达、常见错字及分散的汉字。短问题会列出候选项。查分时仍逐项核对年份、科类、计划类型和专业组，建议保留组号前的零。
+
+### 历年招生 · table adjust 1.0
+
+[招生目录](http://127.0.0.1:3000/admissions)保留紫金港图书馆和银杏背景。点击任意一张插画即可进入对应页面，浏览器可直接收藏或分享当前图表地址。
+
+| 图表入口 | 怎么查 |
+| --- | --- |
+| [录取分数与位次](http://127.0.0.1:3000/admissions#groups) | 按年份、科类查看分组表或位次图。点组号看对应的专业计划，返回时保留原筛选和组号位置。 |
+| [专业计划与学费](http://127.0.0.1:3000/admissions#majors) | 选取单个年份后，环图按筛选结果展示各计划类型、科类或年学费对应的人数占比。点击专业名称展开详情，还能导出 CSV。 |
+| [历年校方原表](http://127.0.0.1:3000/admissions#scores) | 点图仅比较 2022–2025 年同口径的普通本一批投档分数，可切换理工、文史、医药。下方保留完整年度表和校方链接。 |
+| [本科深造](http://127.0.0.1:3000/admissions#handbook-study) | 对照图中每项的统计对象，区分全体毕业生、境内深造者和境外深造者。 |
+
+人数环图只统计已列出计划人数的条目，不把缺失值当作零。跨年或没有可比较的类别时直接看表格。图表与正常搜索共用同一份招生资料，原有的年度、科类、位次图和专业组链接仍可使用。
 
 ### 怎样读招生表
 
@@ -78,11 +91,11 @@ DEEPSEEK_API_KEY=
 
 ## 界面和兼容性
 
-首页以北京时间为起点，每 150 秒演示一次昼夜。手动切换约 3.6 秒，途中可再次切换。日月、路灯、建筑窗光与湖面倒影同步变化。内页的「校园画卷」收录《湖畔晴光》《荷风入画》《书香浙里》《启真暮色》。灯光和景物经过艺术处理，实际亮灯时间以校园安排为准。
+首页以北京时间为起点，每 150 秒演示一次昼夜。手动切换约 3.6 秒，途中可再次切换。日月、路灯、建筑窗光与湖面倒影同步变化。内页的「校园画卷」收录《湖畔晴光》《荷风入画》《书香浙里》《启真暮色》。历年招生另有《启真晓色》《绿荫同行》《南门金秋》《灯下夜读》四幅插画。页眉分别有水面微波、树影、银杏叶和灯光动效，点「校园画卷」可以放大当前场景。灯光和景物经过艺术处理，实际亮灯时间以校园安排为准。
 
 页面在后台时暂停绘制，系统开启「减少动态效果」时停用页面转场与湖景自动动画。程序会按设备绘制速度调整湖面精度，缺少后台绘制、视图过渡、原生弹窗或流式解码能力时使用替代方案。手机支持横竖屏、中文输入法和触控图集，桌面支持键盘导航。
 
-最终修正1.0 曾在 Windows 上使用 Edge、Chrome for Testing、Playwright Firefox 和 WebKit 验证桌面及模拟触屏布局。厂商内置浏览器、iPhone 和 macOS Safari 的真机表现仍待逐一确认。
+table adjust 1.0 在 Windows 上使用 Edge、Chrome for Testing、Playwright Firefox 和 WebKit 验证桌面及模拟触屏布局。厂商内置浏览器、iPhone 和 macOS Safari 的真机表现仍待逐一确认。
 
 ## 开发与维护
 
@@ -122,7 +135,7 @@ DEEPSEEK_API_KEY=
 
 校园照片、校名与校标等素材的再发布许可尚未确认。使用前请分别核实权利人许可与校方要求。图文问答的来源见[实拍索引](data/photos.json)及[来源表](data/sources.json)。中文字体为 Noto Serif SC 和 Noto Sans SC 子集，随附[字体说明与许可](public/fonts/README.md)。
 
-三幅校园插画依据实景照片由 AI 辅助绘制。灯光可对照[中国青年报的亮灯现场图](https://news.youth.cn/jsxw/202111/t20211126_13326986.htm)。[白色校标与校名组合](https://www.zju.edu.cn/_upload/tpl/0b/bf/3007/template3007/static/media/mlogo.66388675484ae2a807b2ad65b1d31ca9.svg)取自[浙江大学标识页](https://www.zju.edu.cn/xxbs/list.htm)。
+部分校园插画依据实景照片由 AI 辅助绘制，局部光影和建筑细节作了艺术处理。灯光可对照[中国青年报的亮灯现场图](https://news.youth.cn/jsxw/202111/t20211126_13326986.htm)。[白色校标与校名组合](https://www.zju.edu.cn/_upload/tpl/0b/bf/3007/template3007/static/media/mlogo.66388675484ae2a807b2ad65b1d31ca9.svg)取自[浙江大学标识页](https://www.zju.edu.cn/xxbs/list.htm)。
 
 <details>
 <summary>查看插画与构图参考图的来源</summary>
@@ -131,6 +144,10 @@ DEEPSEEK_API_KEY=
 | --- | --- |
 | `public/art/qizhen-day.png` | 启真湖荷塘日景，[浙大官网，视频作者瞿心昱](https://www.zju.edu.cn/english/_t874/2025/0929/c19948a3087292/page.htm) · [原图](https://www.zju.edu.cn/_upload/article/images/82/86/190ba63742df83742d9828c0008b/c1a4fd8d-a14e-4642-98c6-c58172da5529.png) |
 | `public/art/qizhen-dusk.png` | [紫金港暮色](https://www.zju.edu.cn/english/2023/1120/c19948a2828659/page.htm) · [原图](https://www.zju.edu.cn/_upload/article/images/ed/09/58b4b0514ed1bc83f5b7f8d34fc7/80a6b745-483a-42fb-a329-0d4a2664e2e3.png) |
+| `public/art/lagoon.webp` | 启真晓色，参考[紫金港启真湖夏景](https://www.zju.edu.cn/english/_t874/2025/0929/c19948a3087292/page.htm) |
+| `public/art/grove.webp` | 绿荫同行，校园林荫道骑行场景的艺术想象 |
+| `public/art/portal.webp` | 南门金秋，参考[紫金港南门迎新现场](https://ori.hangzhou.com.cn/ornews/content/2026-08/21/content_9286279.htm) |
+| `public/art/lamplit.webp` | 灯下夜读，参考[紫金港主图书馆自习区](https://www.zju.edu.cn/english/2024/0528/c19573a2924483/page.psp)，窗外暮色为艺术想象 |
 | `public/art/shore.webp` | 湖畔晴光，依照紫金港暮色原图中的小剧场、星辰灯和月牙楼绘制 |
 | `public/art/lotus.webp` | 荷风入画，参考[浙大官网校区风光](https://www.zju.edu.cn/english/visiting/list.psp)的[湖畔实景](https://www.zju.edu.cn/_upload/article/images/07/3e/c14e505e43f79669b79967127323/e30678d5-787b-4d4c-b2ea-1e6a185f49cf.jpg) |
 | `public/art/library.webp` | 书香浙里，参考[光影浙大 · 紫金港图书馆](https://www.zju.edu.cn/2018/0312/c32764a1513468/pagem.htm) |

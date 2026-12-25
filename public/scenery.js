@@ -24,6 +24,21 @@ const views = [
     alt:'旧版封面中的想象景色，落日余晖下的钟楼和湖畔骑车的同学。'
   }
 ];
+const records=document.documentElement.classList.contains('records');
+if(records)views.push(
+  {name:'启真晓色',url:'/art/lagoon.webp',alt:'白鹭在荷塘边栖息，清晨的启真湖映出星辰灯和月牙楼。',
+    source:'https://www.zju.edu.cn/english/_t874/2025/0929/c19948a3087292/page.htm'},
+  {name:'绿荫同行',url:'/art/grove.webp',alt:'校园林荫道上，两位同学骑车穿过斑驳的树影。'},
+  {name:'南门金秋',url:'/art/portal.webp',alt:'秋日的光线穿过紫金港南门的砖红拱廊，金黄的银杏叶随风飘落。',
+    source:'https://ori.hangzhou.com.cn/ornews/content/2026-08/21/content_9286279.htm'},
+  {name:'灯下夜读',url:'/art/lamplit.webp',alt:'窗外暮色渐深，图书馆自习桌上亮着一盏暖灯。',
+    source:'https://www.zju.edu.cn/english/2024/0528/c19573a2924483/page.psp'}
+);
+const recordArt={groups:4,majors:5,scores:6,'handbook-study':7};
+function sceneIndex(){
+  if(records)return recordArt[document.documentElement.dataset.record]||2;
+  return Number(search.dataset.mode==='ai');
+}
 document.querySelector('.skyline').innerHTML = `<svg class="ink-lines" viewBox="0 0 1000 200" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
   <path d="M-10 126Q134 43 363 116T960 31"/>
   <path d="M-10 136Q133 52 363 121T960 44" opacity=".85"/>
@@ -72,7 +87,7 @@ function show(index) {
     refresh();
   }
   gallery.querySelector('strong').textContent = view.name;
-  gallery.querySelector('small span').textContent = view.source ? '校园插画' : '旧版封面 · 艺术想象';
+  gallery.querySelector('small span').textContent = view.source ? '校园插画' : current===3?'旧版封面 · 艺术想象':'校园写意';
   source.hidden = !view.source;
   if (view.source) source.href = view.source;
   else source.removeAttribute('href');
@@ -86,12 +101,12 @@ open.addEventListener('click', () => {
       preview.src = view.url;
       preview.alt = '';
       choice.type = 'button';
-      choice.append(preview, view.source ? view.name : '旧版封面');
+      choice.append(preview, i===3 ? '旧版封面' : view.name);
       choice.addEventListener('click', () => show(i));
       thumbnails.append(choice);
     });
   }
-  show(document.querySelector('.records') ? 2 : location.hash === '#ai' ? 1 : 0);
+  show(sceneIndex());
   gallery.showModal();
 });
 close.addEventListener('click', () => gallery.close());
@@ -203,13 +218,15 @@ function prepare() {
 function updateCover(){
   // 从 AI 入口进入时，先等表单模式就绪，避免先绘一遍湖景再换成荷塘。
   if(search && !search.dataset.mode && location.hash==='#ai')return;
-  const index=search ? Number(search.dataset.mode==='ai') : 2;
+  const index=sceneIndex();
   if(bannerIndex===index)return;
   if(bannerIndex!==-1)document.documentElement.classList.add('switched');
+  if(records && bannerIndex!==-1 && gallery.open)gallery.close();
   bannerIndex=index;
   cover.src=views[index].url;
   refresh();
 }
+if(records)new MutationObserver(updateCover).observe(document.documentElement,{attributes:true,attributeFilter:['data-record']});
 if(search)new MutationObserver(updateCover).observe(search,{attributes:true,attributeFilter:['data-mode']});
 if(window.ResizeObserver){
   const resize=new ResizeObserver(refresh);
@@ -245,3 +262,57 @@ for(const query of [reduce,touch]){
   else query.addListener(refresh);
 }
 updateCover();
+
+// 鼠标停留或键盘聚焦时才预演该页动景。四张卡片共用一块小画布。
+function previewCards(){
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const thumb=new Image();
+  const grid=document.getElementById('record-index');
+  let frame=0,lastFrame=0,active=null,index=0;
+  function stop(){
+    active=null;
+    cancelAnimationFrame(frame);
+    canvas.remove();
+  }
+  function preview(now){
+    if(!active || document.hidden || reduce.matches || touch.matches || grid.hidden || gallery.open)return stop();
+    if(now-lastFrame>=65 && thumb.complete && thumb.naturalWidth){
+      lastFrame=now;
+      const width=thumb.naturalWidth,height=thumb.naturalHeight;
+      const w=canvas.width,h=canvas.height;
+      const z=Math.max(w/width,h/height);
+      const css=getComputedStyle(active);
+      const dx=parseFloat(css.backgroundPositionX)/100,dy=parseFloat(css.backgroundPositionY)/100;
+      ctx.clearRect(0,0,w,h);
+      ctx.save();
+      ctx.translate((w-width*z)*(Number.isFinite(dx)?dx:.5),(h-height*z)*(Number.isFinite(dy)?dy:.5));
+      ctx.scale(z,z);
+      paintScene(ctx,{index,time:now/1000,width,height,gallery:false});
+      ctx.restore();
+    }
+    frame=requestAnimationFrame(preview);
+  }
+  for(const card of grid.querySelectorAll('a')){
+    const art=card.querySelector('.print');
+    function start(){
+      if(reduce.matches || touch.matches || active===art || grid.hidden)return;
+      stop();
+      active=art;
+      index=recordArt[card.hash.slice(1)];
+      thumb.src=views[index].url;
+      canvas.width=art.clientWidth;
+      canvas.height=art.clientHeight;
+      art.append(canvas);
+      frame=requestAnimationFrame(preview);
+    }
+    card.addEventListener('mouseenter',start);
+    card.addEventListener('focus',start);
+    card.addEventListener('mouseleave',stop);
+    card.addEventListener('blur',stop);
+  }
+  document.addEventListener('visibilitychange',stop);
+  window.addEventListener('resize',stop);
+}
+if(records)previewCards();

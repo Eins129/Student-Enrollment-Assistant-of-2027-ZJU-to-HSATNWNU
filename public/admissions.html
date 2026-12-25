@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="/admissions.css">
   <link rel="stylesheet" href="/campus.css">
   <link rel="stylesheet" href="/interior.css">
+  <link rel="stylesheet" href="/record-views.css">
+  <link rel="stylesheet" href="/record-charts.css">
   <script type="module" src="/campus.js"></script>
   <script type="module" src="/scenery.js"></script>
   <script type="module" src="/admissions.js"></script>
@@ -20,24 +22,40 @@
   <div class="skyline" aria-hidden="true"></div>
   <main class="wrap">
     <section class="mast">
-      <p class="section-name">招生数据 · 甘肃<span id="demo" hidden>内部演示 · 内容待复核</span></p>
-      <h1>浙江大学在甘肃历年招生</h1>
+      <p class="section-name"><span id="index-label">招生数据 · 甘肃</span><a id="index-back" href="/admissions" hidden><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>历年招生</a><span id="demo" hidden>内部演示 · 内容待复核</span></p>
+      <h1 tabindex="-1" id="record-title">浙江大学在甘肃历年招生</h1>
       <p class="subtitle" id="summary-text" role="status">正在读取历年招生资料…</p>
-      <nav aria-label="页内导航">
-        <a href="#groups">
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V8"/></svg><span>录取分数<span class="nav-extra">与位次</span></span>
-        </a>
-        <a href="#majors">
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zm10 1v14M5 9h3m-3 4h3m8-4h3m-3 4h3"/></svg><span>专业计划<span class="nav-extra">与学费</span></span>
-        </a>
-        <a href="#scores">
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-18 5h18M10 10v10"/></svg><span>历年<span class="nav-extra">校方</span>原表</span>
-        </a>
-        <a href="#handbook-study" hidden>
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 4 12 0v-6m3-1v7"/></svg>本科深造
-        </a>
-      </nav>
     </section>
+    <nav id="record-index" aria-label="选择招生图表" hidden>
+      <a href="#groups" aria-labelledby="title-groups" aria-describedby="years-groups desc-groups" hidden>
+        <span class="print" aria-hidden="true"></span>
+        <span class="index-when"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V8"/></svg><span id="years-groups"></span></span>
+        <strong id="title-groups">录取分数与位次</strong>
+        <span class="index-desc" id="desc-groups">查专业组最低分，对比同科类位次</span>
+        <span class="index-arrow"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+      </a>
+      <a href="#majors" aria-labelledby="title-majors" aria-describedby="years-majors desc-majors" hidden>
+        <span class="print" aria-hidden="true"></span>
+        <span class="index-when"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zm10 1v14M5 9h3m-3 4h3m8-4h3m-3 4h3"/></svg><span id="years-majors"></span></span>
+        <strong id="title-majors">专业计划与学费</strong>
+        <span class="index-desc" id="desc-majors">按专业查计划、选科要求与学费</span>
+        <span class="index-arrow"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+      </a>
+      <a href="#scores" aria-labelledby="title-scores" aria-describedby="years-scores desc-scores" hidden>
+        <span class="print" aria-hidden="true"></span>
+        <span class="index-when"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-18 5h18M10 10v10"/></svg><span id="years-scores"></span></span>
+        <strong id="title-scores">历年校方原表</strong>
+        <span class="index-desc" id="desc-scores">对照浙大公布的甘肃历年分数</span>
+        <span class="index-arrow"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+      </a>
+      <a href="#handbook-study" aria-labelledby="title-handbook-study" aria-describedby="years-handbook-study desc-handbook-study" hidden>
+        <span class="print" aria-hidden="true"></span>
+        <span class="index-when"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 4 12 0v-6m3-1v7"/></svg><span id="years-handbook-study"></span></span>
+        <strong id="title-handbook-study">本科深造</strong>
+        <span class="index-desc" id="desc-handbook-study">了解本科毕业生的海内外升学去向</span>
+        <span class="index-arrow"><svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+      </a>
+    </nav>
     <section id="groups" hidden>
       <div class="summary-head">
         <div class="section-heading"><h2>专业组录取分数</h2><span class="origin">第三方汇总</span></div>
@@ -61,8 +79,9 @@
       <div id="group-notes"></div>
     </section>
     <section id="scores" hidden>
-      <div class="section-heading"><h2>历年校方原表</h2><span class="origin">浙江大学本科招生网</span></div>
+      <div class="section-heading"><h2>甘肃历年分数</h2><span class="origin">浙江大学本科招生网</span></div>
       <p>按校方各年度甘肃行整理。点击“校方原表”可查看当年统计口径。</p>
+      <div id="score-chart" hidden></div>
       <div class="sheet" id="score-table"></div>
     </section>
     <section id="majors" hidden>
@@ -81,6 +100,7 @@
           <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7"/></svg>重置
         </button>
       </div>
+      <div id="plan-chart" hidden></div>
       <div id="distribution" class="sheet"></div>
       <div class="details-title">
         <h3 id="hits" aria-live="polite"></h3>
