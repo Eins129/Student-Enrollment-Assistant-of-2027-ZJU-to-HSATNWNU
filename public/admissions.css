@@ -58,7 +58,7 @@ section[id] .footnote { margin-top: 14px; font-size: 13px; }
   #distribution progress { display: none; }
   #distribution td.plan { min-width: auto; }
   tr > :first-child { border-right: 1px solid #e6edf2; }
-  section[id]:has(.sheet) > p:first-of-type::after { content: " 左右滑动查看各列。"; }
+  #group-grid > p::after, section[id]:has(.sheet) > p:first-of-type::after { content: " 左右滑动查看各列。"; }
 }
 .summary-head, #group-years, .highlight div { display:flex; align-items:center; }
 .summary-head { justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:15px; }
@@ -119,4 +119,152 @@ tr:has(.major button[aria-expanded=true]) { background:#f8fcff; }
   .sort-label { order:3; margin:0; width:100%; }
   #group-table tr > :first-child { position:static; }
   #group-table th, #group-table td { padding-inline:6px; }
+}
+
+/* 位次图沿用分组表的筛选条件，窄屏用上下两个坐标轴，不横向滚动。 */
+.chart-switch { display:flex; padding:3px; gap:3px; border:1px solid #ccddeb; border-radius:25px; background:#edf4fb; }
+.chart-switch button { padding:6px 16px; color:#305779; font-size:14px; font-weight:600; border-radius:24px; }
+.chart-switch button[aria-pressed=true] { color:#fff; background:#104880; box-shadow:0 2px 5px #0b346829; }
+#groups .summary-head:has(.chart-switch:not([hidden])) #group-years { margin-left:auto; }
+#handbook-study .origin { background:#e1f1ee; color:#0f635b; }
+.handbook-figure {
+  margin:12px 0;
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(328px,1fr);
+  gap:14px 30px;
+  border:1px solid #ccdae7;
+  border-radius:16px;
+  background:linear-gradient(to right,#074d90 63%,#137671 63%) top center/100% 4px no-repeat,white;
+  padding:24px 26px 18px;
+  box-shadow:0 6px 24px #092d5006;
+  font-variant-numeric:tabular-nums;
+}
+.handbook-figure > div:first-child { padding-top:10px; }
+.handbook-figure h3 { font:700 20px/1.5 var(--serif); color:#0c416f; margin:0 0 12px; text-wrap:balance; }
+.chart-note { padding:12px 18px; border-radius:12px; background:#f1f7f9; }
+.chart-note h3 { font-size:18px; color:#185960; }
+section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
+.rank-chart .chart-note p { border-top:1px solid #cadde4; padding-top:12px; }
+#groups #handbook > p { font-size:13px; }
+.chart-list { list-style:none; padding:0; font-size:14px; }
+.chart-list li {
+  --color:#105396;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:8px;
+  align-items:center;
+  position:relative;
+  padding:7px 0;
+  line-height:1.55;
+  font-weight:500;
+  color:#143753;
+}
+.chart-list li.special { --color:#0e7676; }
+.chart-list strong { font-size:16px; color:var(--color); }
+.chart-list small { display:inline-block; margin-left:10px; color:var(--muted); font-size:12px; font-weight:400; }
+.chart-list a { font-weight:700; color:var(--color); margin-right:5px; }
+.chart-list a::after { content:" ↗"; font-weight:400; }
+.chart-list a::before { content:""; position:absolute; inset:0; border-radius:7px; }
+.chart-list li:has(a:focus-visible)::before {
+  content:""; position:absolute; inset:0 -6px; border-radius:7px; outline:2px solid #b37825;
+}
+.chart-list a:focus-visible { outline:none; }
+.rank-chart strong { display:inline-block; width:79px; text-align:right; }
+.bar-track {
+  grid-column:1/-1;
+  pointer-events:none;
+  background:#eaf1f6;
+  display:block;
+  position:relative;
+  height:10px;
+  border-radius:3px;
+  margin-top:5px;
+}
+.chart-note .bar-track { background:#dfeaf0; }
+.bar-track span {
+  position:absolute;
+  height:100%;
+  background:var(--color);
+  border-radius:inherit;
+}
+.chart-axis { display:flex; justify-content:space-between; color:#52687a; font-size:12px; }
+.chart-axis span { flex:1; }
+.chart-axis span:nth-child(2) { text-align:center; }
+.chart-axis span:last-child { text-align:right; }
+.chart-axis span::before { content:""; display:block; width:1px; height:5px; background:#839db1; margin-bottom:2px; }
+.chart-axis span:nth-child(2)::before { margin-inline:auto; }
+.chart-axis span:last-child::before { margin-left:auto; }
+#study-chart figcaption {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 20px;
+  align-items:baseline;
+  font-size:13px;
+  color:var(--muted);
+  border-top:1px solid #dce7ee;
+  padding-top:10px;
+}
+#study-chart figcaption span { width:100%; }
+#study-chart figcaption a { padding-block:4px; }
+#study-chart .chart-list li { padding:10px 0; }
+#study-chart .bar-track { height:14px; }
+@media(hover:hover) and (pointer:fine) {
+  .chart-list li:has(a):hover .bar-track { background:#d9e8f4; }
+  .chart-list li:has(a):hover a { text-decoration:underline; }
+  .chart-switch button[aria-pressed=false]:hover { background:white; }
+}
+@media(max-width:920px) {
+  #groups .summary-head:has(.chart-switch:not([hidden])) .section-heading::after { display:none; }
+  .handbook-figure { grid-template-columns:minmax(0,1fr) 314px; gap:16px; padding:18px; }
+  .handbook-figure h3 { font-size:18px; }
+  .chart-note { padding:12px; }
+  .chart-list { font-size:13px; }
+  .chart-list strong { font-size:14px; }
+  .rank-chart strong { width:66px; }
+  .chart-list small { display:block; margin-left:0; }
+}
+@media(max-width:780px) {
+  .records .mast nav .nav-extra { display:none; }
+  #groups .summary-head:has(.chart-switch:not([hidden])) .section-heading { flex-basis:100%; }
+  #groups .summary-head:has(.chart-switch:not([hidden])) .section-heading::after { display:block; right:0; }
+  #groups .summary-head:has(.chart-switch:not([hidden])) #group-years { flex:1; min-width:0; }
+  #groups #group-years button { min-width:44px; font-size:13px; padding-inline:3px; }
+  .handbook-figure { grid-template-columns:minmax(0,1fr); padding:10px 16px 14px; }
+  .chart-note { padding:15px; }
+  .rank-chart .chart-note p { font-size:13px; }
+}
+@media(max-width:780px),(pointer:coarse) {
+  .chart-switch button { min-height:44px; }
+  #study-chart figcaption { row-gap:0; }
+  #study-chart figcaption a { padding-block:12px; }
+}
+@media(max-width:560px) {
+  #groups .summary-head { gap:8px; }
+  #groups .section-heading { gap:6px; }
+  #groups .section-heading h2 { font-size:18px; }
+  .chart-switch button { padding-inline:9px; font-size:13px; }
+  .chart-list li { column-gap:4px; }
+}
+@media(max-width:460px) {
+  #handbook-study #study-title { font-size:18px; }
+  .handbook-figure { padding-inline:12px; }
+  .chart-note { padding:10px; }
+  .chart-list a { margin-right:0; }
+}
+@media(max-width:370px) {
+  #groups .summary-head { gap:7px 5px; }
+  #groups #group-years { gap:1px; padding:2px; }
+  #groups #group-years button { font-size:12px; }
+  .chart-switch button { min-width:44px; padding-inline:2px; }
+  .chart-switch { gap:1px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bar-track span { transform-origin:left; animation:handbook-draw .5s var(--ease) both; }
+  @keyframes handbook-draw { from { transform:scaleX(.01); } }
+}
+@media(forced-colors:active) {
+  .bar-track { outline:1px solid CanvasText; }
+  .bar-track span { background:Highlight; forced-color-adjust:none; }
+  .chart-switch button[aria-pressed=true] { outline:2px solid Highlight; }
 }

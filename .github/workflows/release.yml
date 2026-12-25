@@ -57,7 +57,7 @@ jobs:
             public/lakeside.css public/lakeside.js public/lake-frame.js public/lake-worker.js public/theme.js public/interior.css public/scenery.js public/paintings.js \
             public/sky.js public/shoreline.js public/lamps.js public/water.js public/lotus.js \
             public/art/ink-lake.svg public/art/ink-lotus.svg public/art/ink-ginkgo.svg \
-            public/art/shore.webp public/art/lotus.webp public/art/library.webp \
+            public/photos/*.webp public/art/shore.webp public/art/lotus.webp public/art/library.webp \
             public/fonts/sans-sc.woff2 public/fonts/serif-sc.woff2 public/fonts/OFL-sans.txt public/fonts/OFL-serif.txt \
             Dockerfile .dockerignore compose.yaml Caddyfile .env.example
           sha256sum gs-faq.tar.gz > gs-faq.tar.gz.sha256

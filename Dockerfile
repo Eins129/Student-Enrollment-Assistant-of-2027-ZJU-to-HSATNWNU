@@ -2,6 +2,7 @@ FROM node:24-alpine
 WORKDIR /app
 COPY server.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs ./
 COPY data/*.json ./data/
+COPY public/photos/*.webp ./public/photos/
 COPY public/index.html public/app.js public/match.mjs public/style.css ./public/
 COPY public/ask.html public/header.html public/campus.css public/campus.js ./public/
 COPY public/art/zju.svg public/art/qizhen.png ./public/art/

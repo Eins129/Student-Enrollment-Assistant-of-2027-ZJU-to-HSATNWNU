@@ -50,3 +50,5 @@ public/fonts/*
 !public/fonts/OFL-sans.txt
 !public/fonts/OFL-serif.txt
 !public/art/shore.webp
+!public/photos/
+!public/photos/*.webp

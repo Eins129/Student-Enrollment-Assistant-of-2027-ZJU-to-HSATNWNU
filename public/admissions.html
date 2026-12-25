@@ -25,24 +25,34 @@
       <p class="subtitle" id="summary-text" role="status">正在读取历年招生资料…</p>
       <nav aria-label="页内导航">
         <a href="#groups">
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V8"/></svg>录取分数与位次
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 16v-5m5 5V5m5 11V8"/></svg><span>录取分数<span class="nav-extra">与位次</span></span>
         </a>
         <a href="#majors">
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zm10 1v14M5 9h3m-3 4h3m8-4h3m-3 4h3"/></svg>专业计划与学费
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zm10 1v14M5 9h3m-3 4h3m8-4h3m-3 4h3"/></svg><span>专业计划<span class="nav-extra">与学费</span></span>
         </a>
         <a href="#scores">
-          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-18 5h18M10 10v10"/></svg>历年校方原表
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18m-18 5h18M10 10v10"/></svg><span>历年<span class="nav-extra">校方</span>原表</span>
+        </a>
+        <a href="#handbook-study" hidden>
+          <svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 4 12 0v-6m3-1v7"/></svg>本科深造
         </a>
       </nav>
     </section>
     <section id="groups" hidden>
       <div class="summary-head">
         <div class="section-heading"><h2>专业组录取分数</h2><span class="origin">第三方汇总</span></div>
+        <div class="chart-switch" role="group" aria-label="专业组展示方式" hidden>
+          <button type="button" aria-controls="group-grid" aria-pressed="true">分组表</button>
+          <button type="button" aria-controls="handbook" aria-pressed="false">位次图</button>
+        </div>
         <div id="group-years" role="group" aria-label="选择专业组年份"></div>
       </div>
-      <div id="highlights" aria-live="polite"></div>
-      <p>请核对招生单位、科类和计划类型。表中列出各组最低分，位次供参考。点击带链接的分数卡或组号查看专业计划。</p>
-      <div class="sheet" id="group-table"></div>
+      <div id="group-grid">
+        <div id="highlights" aria-live="polite"></div>
+        <p>请核对招生单位、科类和计划类型。表中列出各组最低分，位次供参考。点击带链接的分数卡或组号查看专业计划。</p>
+        <div class="sheet" id="group-table"></div>
+      </div>
+      <div id="handbook" aria-live="polite" hidden></div>
       <div id="group-notes"></div>
     </section>
     <section id="scores" hidden>
@@ -73,6 +83,24 @@
       </div>
       <div class="sheet" id="major-table"></div>
       <p class="footnote">资料来自百度高考、GaokaoCompass 等公开汇总。核对当年计划可前往<a href="https://www.ganseea.cn/" target="_blank" rel="noopener noreferrer">甘肃省教育考试院 ↗</a>。</p>
+    </section>
+    <section id="handbook-study" aria-labelledby="study-title" hidden>
+      <div class="section-heading">
+        <h2 id="study-title"></h2>
+        <span class="origin">全校本科生</span>
+      </div>
+      <figure id="study-chart" class="handbook-figure">
+        <div>
+          <h3>本科毕业生深造去向</h3>
+          <ul class="chart-list"></ul>
+        </div>
+        <div class="chart-note">
+          <h3>这些比例怎么算？</h3>
+          <p>先看每一行的统计对象。出国（境）深造的两项都只统计这部分同学。世界前 100 已包含前 50，两个比例不能相加。</p>
+          <p>深造包括考研、推免、出国（境）升学等途径。想了解某个专业的推免机会，请另查所在学院当年的推荐办法和名额。</p>
+        </div>
+        <figcaption></figcaption>
+      </figure>
     </section>
   </main>
   <button type="button" class="up-link" aria-label="返回顶部" title="返回顶部" hidden>

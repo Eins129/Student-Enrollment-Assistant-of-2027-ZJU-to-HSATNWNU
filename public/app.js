@@ -1,4 +1,4 @@
-import {rankQuestions} from './match.mjs';
+import {rankQuestions,inScope} from './match.mjs';
 
 const byId = id => document.getElementById(id);
 const form = byId('ask');
@@ -18,13 +18,14 @@ for (let y = currentYear + 1; y >= 2017; y--) {
 }
 // 大类取自条目编号，细分主题以题库里的分类为准。
 const topics = [
-  ['', '全部'], ['S', '在甘招生'], ['P', '专业与培养'], ['H', '高中备考'], ['UL', '择校与校园']
+  ['', '全部'], ['S', '在甘招生'], ['P', '专业与培养'], ['H', '高中备考'], ['UL', '择校与校园'], ['F','师大附中']
 ];
 const topicIcons = {
   '': 'M4 4h6v6H4z m10 0h6v6h-6z M4 14h6v6H4z m10 0h6v6h-6z',
   S: 'M3 6h18v13H3z M3 6l9 8 9-8',
   P: 'M2 9l10-5 10 5-10 5z M6 11v6q6 5 12 0v-6 M22 9v7',
   H: 'M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1z M12 6v14',
+  F: 'M3 21V8l9-5 9 5v13M1 21h22M9 21v-6h6v6M7 10h1m3 0h2m3 0h1',
   UL: 'M2 9l10-6 10 6z M5 12v5m5-5v5m4-5v5m5-5v5 M3 20h18'
 };
 let items = [];
@@ -101,18 +102,83 @@ function formattedText(text) {
   return box;
 }
 
+function photoGallery(photos) {
+  const grid=node('div','','answer-photos');
+  for(const photo of photos) {
+    if(!/^\/photos\/[a-z-]+\.webp$/.test(photo.src))continue;
+    const figure=node('figure');
+    const trigger=node('button');
+    trigger.type='button';
+    trigger.setAttribute('aria-label','放大查看'+photo.title);
+    trigger.setAttribute('aria-haspopup','dialog');
+    const img=node('img');
+    img.alt=photo.alt;
+    img.loading='lazy';
+    img.decoding='async';
+    img.src=photo.src;
+    img.addEventListener('error',()=>figure.remove(),{once:true});
+    trigger.append(img,node('span','放大','enlarge'));
+    trigger.addEventListener('click',()=>openPhoto(photo));
+    const caption=node('figcaption',photo.title);
+    const [source]=validLinks([photo.source]);
+    if(source) {
+      const link=node('a',source.title.split(' · ')[0]+' ↗');
+      link.href=source.url;
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.title=source.title;
+      caption.append(link);
+    }
+    figure.append(trigger,caption);
+    grid.append(figure);
+  }
+  return grid;
+}
+
+function openPhoto({src,alt,title}) {
+  const dialog=node('dialog','','photo-viewer');
+  dialog.setAttribute('aria-label',title);
+  const photo=node('img');
+  photo.src=src;
+  photo.alt=alt;
+  const close=node('button','×');
+  close.setAttribute('aria-label','关闭照片');
+  close.type='button';
+  close.addEventListener('click',()=>dialog.close());
+  const footer=node('div');
+  footer.append(node('strong',title),node('span',alt));
+  dialog.append(close,photo,footer);
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function chartCaption(href){
+  if(href.endsWith('#handbook-study'))return '查看本科深造去向图';
+  if(href.includes('#handbook'))return '对照甘肃各专业组位次图';
+  if(href.includes('#majors'))return '查询分专业计划和录取情况';
+  return '查看浙大在甘肃的历年分数与招生计划';
+}
+
 function renderAnswer(data, admissions = '') {
   const body = node('div', '', 'reply');
-  const answer = data.ai === true ? formattedText(data.answer) : node('p', data.answer, 'text');
+  const answer = data.ai === true ? formattedText(data.answer) : node('div', '', 'text paragraphs');
+  if (data.ai !== true) {
+    for (const part of data.answer.split(/\n{2,}/)) answer.append(node('p', part));
+  }
   const sources = validLinks(data.sources);
   const copy = node('button', '复制答复与来源', 'copy');
   copy.type = 'button';
   copy.setAttribute('aria-live', 'polite');
   if (!sources.length) copy.textContent = '复制答复';
   const original = copy.textContent;
+  const note = data.handbook ? '返校答疑手册 · '+data.handbook.replace('一·','备考篇 ').replace('二·','招生与培养篇 ')+' 延伸答疑' : '';
+  if (note) body.append(node('p',note,'handbook-ref'));
   body.append(answer);
+  if (data.photos?.length) body.append(photoGallery(data.photos));
   if (admissions) {
-    const link = node('a', '查看浙大在甘肃的历年分数与招生计划', 'admissions-more');
+    const link = node('a', chartCaption(admissions), 'admissions-more');
     link.href = admissions;
     body.append(link);
   }
@@ -122,6 +188,7 @@ function renderAnswer(data, admissions = '') {
     demo ? '【内部演示·内容待复核】' : '',
     data.ai === true ? '【AI 生成，请核对原文】' : '',
     data.answer,
+    note,
     ...sources.map(s => (s.title || '查询入口') + ' ' + s.url)
   ].filter(Boolean).join('\n');
   let timer;
@@ -155,11 +222,29 @@ function renderAnswer(data, admissions = '') {
   return body;
 }
 
+function setupPhotoLinks(){
+  const cards=byId('campus-photos');
+  for(const [id,title] of [['L05','寝室布局'],['L13','食堂饭菜'],['L25','湖畔风光']]){
+    const photo=items.find(item=>item.id===id)?.photos?.[0];
+    if(!photo)continue;
+    const link=node('a');
+    link.href='#faq-'+id;
+    const image=node('img');
+    image.alt='';
+    image.loading='lazy';
+    image.src=photo.src;
+    link.append(image,node('span',title));
+    cards.append(link);
+  }
+}
+
 function renderQuestions() {
   const query = question.value.trim();
-  const visible = items.filter(item => inTopic(item) && (!category || item.category === category));
+  const photos=byId('campus-photos');
+  photos.hidden = !photos.childElementCount || topic!=='UL' || Boolean(category || query);
+  const visible = items.filter(item => inScope(item,topic,category));
   const list = rankQuestions(visible, query);
-  byId('faq-heading').textContent = query ? '相关问题' : '常见问题';
+  byId('faq-heading').textContent = query ? '相关问题' : topic==='F' ? '附中返校答疑' : '常见问题';
   byId('count').textContent = list.length + ' 条';
   byId('all').hidden = !topic && !query;
   const container = byId('questions');
@@ -173,16 +258,18 @@ function renderQuestions() {
   for (const {item, reason} of list) {
     const row = node('li');
     const detail = node('details', '', 'entry');
+    detail.id='faq-'+item.id;
     const summary = node('summary');
     const label = node('span', item.question, 'label');
     if (query) label.append(node('span', [item.category, reason].filter(Boolean).join(' · '), 'match-info'));
     else summary.append(node('span', item.category, 'tag'));
+    if(item.photos?.length)label.append(node('small','图','photo-mark'));
     summary.append(label);
     detail.append(summary);
     // 仅在首次展开时构建答复、来源和复制按钮，减少输入时的重复渲染。
     detail.addEventListener('toggle', () => {
       if (detail.open && detail.childElementCount === 1) {
-        detail.append(renderAnswer(item, item.id.startsWith('S') ? '/admissions' : ''));
+        detail.append(renderAnswer(item, item.admissions || (item.id.startsWith('S') ? '/admissions' : '')));
       }
     });
     row.append(detail);
@@ -204,6 +291,7 @@ function categoryButton(value, label, select) {
 }
 
 function selectCategory(value) {
+  if (ready && !isAI()) clearAnswer();
   category = value;
   for (const button of byId('subcategories').children) {
     button.setAttribute('aria-pressed', String(button.value === category));
@@ -211,8 +299,16 @@ function selectCategory(value) {
   renderQuestions();
 }
 
+function topicPath(value) {
+  if(value==='F')return '/ask#fuzhong';
+  if(value==='UL')return '/ask#campus';
+  return '/ask';
+}
+
 function selectTopic(value) {
   topic = value;
+  byId('school-intro').hidden = topic!=='F';
+  question.placeholder = topic==='F' ? '附中月考排名有多少参考价值？' : '2026 年浙大在甘肃多少分？';
   for (const button of byId('categories').children) {
     button.setAttribute('aria-pressed', String(button.value === topic));
   }
@@ -230,7 +326,10 @@ function selectTopic(value) {
 function setupCategories() {
   for (const [prefixes, label] of topics) {
     if (!prefixes || items.some(item => prefixes.includes(item.id[0]))) {
-      const button = categoryButton(prefixes, label, selectTopic);
+      const button = categoryButton(prefixes, label, value=>{
+        history.replaceState(null,'',topicPath(value));
+        selectTopic(value);
+      });
       const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       icon.setAttribute('class', 'pen');
       icon.setAttribute('viewBox', '0 0 24 24');
@@ -246,7 +345,7 @@ function setupCategories() {
 }
 
 function admissionsLink(data, query) {
-  if (typeof data.admissions === 'string' && /^\/admissions(?:#(?:scores|groups|majors)(?:-20\d{2})?)?$/.test(data.admissions)) {
+  if (typeof data.admissions === 'string' && /^\/admissions(?:#(?:scores|groups|majors|handbook)(?:-20\d{2}|-all|-study)?)?$/.test(data.admissions)) {
     return data.admissions;
   }
   if (/隐私提醒|请立即寻求帮助|范围提示/.test(data.kind)) return '';
@@ -315,7 +414,7 @@ function clearAnswer() {
 for (const radio of form.elements.namedItem('mode')) {
   radio.addEventListener('change', () => {
     clearAnswer();
-    history.replaceState(null, '', isAI() ? '/ask#ai' : '/ask');
+    history.replaceState(null, '', isAI() ? '/ask#ai' : topicPath(topic));
     window.dispatchEvent(new Event('modechange'));
     updateMode();
   });
@@ -327,7 +426,24 @@ function readMode() {
   form.elements.namedItem('mode').value = mode;
   updateMode();
 }
-window.addEventListener('hashchange', readMode);
+function openTopicLink(){
+  if(!ready || isAI())return;
+  const school=location.hash==='#fuzhong' && items.some(x=>x.id.startsWith('F'));
+  const selected=items.find(item=>location.hash==='#faq-'+item.id);
+  const campus=location.hash==='#campus' && items.some(x=>x.id.startsWith('L'));
+  if(!school && !campus && !selected)return;
+  clearAnswer();
+  question.value='';
+  const group=topics.find(([prefix])=>selected && prefix.includes(selected.id[0]));
+  selectTopic(school?'F':campus?'UL':group?.[0] || '');
+  const detail=selected && byId('faq-'+selected.id);
+  if(detail)detail.open=true;
+  requestAnimationFrame(()=>{
+    if(detail && document.activeElement!==document.body)detail.querySelector('summary').focus({preventScroll:true});
+    (detail || byId('faq')).scrollIntoView({block:'start'});
+  });
+}
+window.addEventListener('hashchange',()=>{ readMode(); openTopicLink(); });
 window.addEventListener('pageshow', readMode);
 byId('close').addEventListener('click', () => {
   clearAnswer();
@@ -350,6 +466,7 @@ byId('reset').addEventListener('click', () => {
   updateMode();
   updateFilters();
   selectTopic('');
+  if(!isAI()) history.replaceState(null,'','/ask');
   (isAI() ? chatInput : question).focus();
 });
 byId('clear-filters').addEventListener('click', () => {
@@ -358,6 +475,7 @@ byId('clear-filters').addEventListener('click', () => {
   clearAnswer();
 });
 byId('all').addEventListener('click', () => {
+  history.replaceState(null,'','/ask');
   question.value = '';
   question.setCustomValidity('');
   clearAnswer();
@@ -367,6 +485,7 @@ filters.addEventListener('input', () => { updateFilters(); clearAnswer(); });
 form.elements.namedItem('group').addEventListener('invalid', () => { filters.open = true; });
 question.addEventListener('input', () => {
   question.setCustomValidity('');
+  if(location.hash.startsWith('#faq-'))history.replaceState(null,'',topicPath(topic));
   clearAnswer();
   renderQuestions();
 });
@@ -404,6 +523,8 @@ form.addEventListener('submit', async event => {
   byId('notice').textContent = '正在检索本地资料…';
   const params = Object.fromEntries(new FormData(form));
   params.question = params.question.trim();
+  if(topic) params.topic=topic;
+  if(category) params.category=category;
   try {
     const data = await request('/api/ask', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params),
@@ -603,11 +724,18 @@ async function init() {
     byId('links').append(linkList(validLinks(data.links)));
     if (data.footer) setupFooter(data.footer);
     aiAvailable = data.ai === true;
+    if (!demo) {
+      const link = byId('school-intro').querySelector('a');
+      link.href = '/admissions#groups';
+      link.textContent = '甘肃专业组分组表';
+    }
+    setupPhotoLinks();
     setupCategories();
     byId('notice').textContent = '';
     ready = true;
     form.elements.namedItem('mode').value = location.hash === '#ai' ? 'ai' : 'normal';
     updateMode();
+    openTopicLink();
   } catch (err) {
     showError(err);
   }

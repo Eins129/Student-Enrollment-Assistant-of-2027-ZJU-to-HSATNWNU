@@ -240,12 +240,38 @@ function setupMajors(rows){
   return (value,group)=>{if(years.includes(value))reset(value,group);};
 }
 
-function setupGroups(groups,majors){
+function setupGroups(groups,majors,book){
   const years=unique(groups.map(r=>r.year)).sort((a,b)=>b-a);
   const host=el('group-years');
-  function show(value){
+  const switcher=document.querySelector('#groups .chart-switch');
+  switcher.hidden=!book || !years.length;
+  const scales=new Map();
+  for(const g of groups){
+    const step=g.subject==='物理类'?250:50;
+    if(g.rank)scales.set(g.subject,Math.max(scales.get(g.subject)||0,step*Math.ceil(g.rank/step)));
+  }
+  let year=years[0],graph=false;
+  function show(value,chart){
+    year=value;
+    graph=Boolean(chart && !switcher.hidden);
+    el('group-grid').hidden=graph;
+    el('handbook').hidden=!graph;
+    for(const btn of switcher.children)btn.setAttribute('aria-pressed',String(!el(btn.getAttribute('aria-controls')).hidden));
     const rows=groups.filter(r=>!value||r.year===value);
     for(const btn of host.children)btn.setAttribute('aria-pressed',String(btn.value===String(value)));
+    if(graph)rankChart(book,rows,majors,scales);
+    else showTable(rows,value);
+    const notes=el('group-notes');
+    notes.replaceChildren();
+    const refs=unique(rows.flatMap(keys));
+    if(refs.length){
+      const detail=node('details');
+      detail.append(node('summary','分组依据与参考来源 · '+refs.length+' 份'));
+      for(const id of refs)detail.append(refLink(id,sources[id].title));
+      notes.append(detail);
+    }
+  }
+  function showTable(rows,value){
     const highlights=el('highlights');
     highlights.replaceChildren();
     const ordinary=rows.filter(r=>r.year===(value||years[0])&&r.track==='普通类');
@@ -269,27 +295,103 @@ function setupGroups(groups,majors){
     }
     const tableRows=rows.map(r=>({...r,selectable:majors.has(groupKey(r))}));
     table('group-table','甘肃各专业组分数与位次',tableRows,[...(!value?['year']:[]),'school','subject','track','group','min','rank','plan','requirements','source']);
-    const notes=el('group-notes');
-    notes.replaceChildren();
-    const refs=unique(rows.flatMap(keys));
-    if(refs.length){
-      const detail=node('details');
-      detail.append(node('summary','分组依据与参考来源 · '+refs.length+' 份'));
-      for(const id of refs)detail.append(refLink(id,sources[id].title));
-      notes.append(detail);
-    }
   }
+  function select(value,chart){
+    show(value,chart);
+    history.replaceState(null,'',(graph?'#handbook-':'#groups-')+(year||'all'));
+  }
+  for(const button of switcher.children)button.onclick=()=>select(year,button.getAttribute('aria-controls')==='handbook');
   for(const value of [...years,'']){
     const button=node('button',value||'全部');
     button.value=value;
-    button.onclick=()=>{
-      show(value);
-      history.replaceState(null,'','#groups'+(value?'-'+value:''));
-    };
+    button.onclick=()=>select(value,graph);
     host.append(button);
   }
   show(years[0]);
-  return y=>{if(years.includes(Number(y)))show(Number(y));};
+  return (y,chart)=>show(y==='all'?'':years.includes(Number(y))?Number(y):year,chart);
+}
+
+// 文字标签给出确切数值，条形长度只用作同一刻度内的比较。
+function bar(list,label,value,end,scale,tone){
+  const row=node('li'), line=node('span'), fill=node('span');
+  row.className=tone;
+  line.className='bar-track';
+  line.setAttribute('aria-hidden','true');
+  fill.style.width=100*end/scale+'%';
+  line.append(fill);
+  row.append(label,value,line);
+  list.append(row);
+}
+
+function scaleLabels(list,max,units=''){
+  const scale=node('div');
+  scale.className='chart-axis';
+  scale.setAttribute('aria-hidden','true');
+  scale.append(...[0,max/2,max].map(n=>node('span',n+units)));
+  list.after(scale);
+}
+
+function caption(chart,source,links){
+  const credit=chart.querySelector('figcaption');
+  credit.append(node('span',source));
+  for(const {title,url} of links){
+    const a=node('a',title+' ↗');
+    a.href=url;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    credit.append(a);
+  }
+}
+
+// 手册图 1 直接读取当前分组表。两科分别排位，年份间按同一科类共用刻度。
+function rankChart({title},rows,selectable,scales){
+  const host=el('handbook');
+  host.replaceChildren();
+  const sorted=rows.filter(g=>Number.isFinite(g.rank)).sort((a,b)=>a.rank-b.rank);
+  for(const year of unique(sorted.map(r=>r.year)).sort((a,b)=>b-a)){
+    const fig=node('figure');
+    fig.className='handbook-figure rank-chart';
+    const groups=sorted.filter(g=>g.year===year);
+    for(const subject of ['物理类','历史类']){
+      const lines=groups.filter(g=>g.subject===subject);
+      if(!lines.length)continue;
+      const panel=node('div'), list=node('ul');
+      if(subject==='历史类')panel.className='chart-note';
+      list.className='chart-list';
+      panel.append(node('h3',year+' 年甘肃'+subject+' · '+lines.length+' 个专业组'),list);
+      for(const g of lines){
+        const label=node('span'),value=node('span');
+        const name=g.track==='普通类'?(g.school==='浙江大学'?'校本部普通类':'医学院普通类'):g.track;
+        if(selectable.has(groupKey(g))){
+          const link=planLink(g);
+          link.textContent=g.group+' 组';
+          label.append(link);
+        }else label.append(g.group+' 组');
+        label.append(' '+name);
+        value.append(g.min+' 分',node('strong',g.rank+' 名'));
+        bar(list,label,value,g.rank,scales.get(subject),g.track==='普通类'?'regular':'special');
+      }
+      scaleLabels(list,scales.get(subject),' 名');
+      if(subject==='历史类')panel.append(node('p','两科分别排位，横轴刻度不同。位次按同分段累计人数列示，数字越小，排名越靠前。'));
+      fig.append(panel);
+    }
+    host.append(fig);
+  }
+  host.append(node('p',title+' · 图 1 改绘。请先核对专项资格，点击带箭头的组号查看该组专业。'));
+}
+
+function studyChart({title,study:{year,indicators,links}}){
+  el('handbook-study').hidden=false;
+  document.querySelector('nav a[href="#handbook-study"]').hidden=false;
+  el('study-title').textContent='浙大 '+year+' 届本科深造';
+  const list=el('study-chart').querySelector('ul');
+  for(const {name,base,rate} of indicators){
+    const label=node('span',name);
+    label.append(node('small','按'+base+'计算'));
+    bar(list,label,node('strong',rate.toFixed(2)+'%'),rate,100,base.startsWith('出国')?'special':'regular');
+  }
+  scaleLabels(list,100,'%');
+  caption(el('study-chart'),title+' · 图 2 改绘。世界排名按校方披露的 2024—2025 年有关榜单统计。',links);
 }
 
 async function init(){
@@ -330,13 +432,17 @@ async function init(){
     if(group&&row.group)Object.assign(row,{groupMin:group.min,groupRank:group.rank,groupMinSource:group.source});
   }
   showMajors=rows.length?setupMajors(rows):null;
-  const showGroups=setupGroups(data.groups,new Set(rows.filter(r=>r.group).map(groupKey)));
+  const selectable=new Set(rows.filter(r=>r.group).map(groupKey));
+  const book=data.mode==='demo' && data.handbook;
+  const showGroups=setupGroups(data.groups,selectable,book);
+  if(book)studyChart(book);
   function locate(){
-    const target=location.hash.match(/^#(majors|groups|scores)(?:-(20\d\d))?$/);
+    const target=location.hash.match(/^#(majors|groups|scores|handbook|handbook-study)(?:-(20\d\d|all))?$/);
     if(!target)return;
     if(target[1]==='majors')showMajors?.(target[2]);
-    if(target[1]==='groups')showGroups(target[2]);
-    el(target[1]).scrollIntoView();
+    const rank=target[1]==='handbook';
+    if(target[1]==='groups'||rank)showGroups(target[2],rank);
+    el(rank?'groups':target[1]).scrollIntoView();
   }
   window.addEventListener('hashchange',locate);
   locate();

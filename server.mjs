@@ -1,5 +1,6 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
+import {readFile} from 'node:fs/promises';
 import {parseEnv} from 'node:util';
 import {createEngine} from './engine.mjs';
 
@@ -56,6 +57,8 @@ function validBody(b){
   const ai=b.mode==='ai';
   if(!ai && (b.question.length>200 || (b.mode!==undefined && b.mode!=='normal'))) return false;
   return Object.keys(b).every(k=>{
+    if(k==='topic')return !ai && ['S','P','F','H','UL'].includes(b[k]);
+    if(k==='category')return !ai && typeof b[k]==='string' && b[k].length>0 && b[k].length<=30;
     if(k==='history') return ai && validHistory(b[k]);
     if(k==='thinking') return ai && typeof b[k]==='boolean';
     return ['question','year','subject','track','group','mode'].includes(k) && typeof b[k]==='string';
@@ -65,6 +68,13 @@ function validBody(b){
 }
 export function buildServer(env=process.env,engine=createEngine(env)){
   const demo=env.SITE_MODE!=='public';
+  // 照片路径来自本地题库白名单，不将请求路径直接拼进文件名。
+  const photos=new Map();
+  if(demo) for(const item of engine.meta().items){
+    for(const {src} of item.photos||[]) {
+      if(!photos.has(src)) photos.set(src,new URL('./public'+src,import.meta.url));
+    }
+  }
   const minute=new Map();
   let epoch=-1, count=0;
   const app=createServer(async(req,res)=>{
@@ -87,6 +97,11 @@ export function buildServer(env=process.env,engine=createEngine(env)){
         if(req.url==='/api/health') return json(200,{ok:true});
         if(req.url==='/api/faq')return json(200,engine.meta());
         if(req.url==='/api/admissions')return json(200,engine.admissions());
+        if(photos.has(req.url)){
+          const content=await readFile(photos.get(req.url));
+          res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, max-age=3600'});
+          return res.end(content);
+        }
         if(files.has(req.url)){
           const [content,type]=files.get(req.url);
           const binary=type.startsWith('image/')||type.startsWith('font/');

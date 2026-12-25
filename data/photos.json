@@ -1,0 +1,62 @@
+{
+  "loft": {
+    "title": "上床下桌四人间（2019 年）",
+    "alt": "寝室两侧为上铺，书桌和衣柜位于床下。",
+    "ref": "roomPhoto"
+  },
+  "bunk": {
+    "title": "上下铺四人间（2019 年）",
+    "alt": "床铺靠一侧排列，另一侧为书桌和储物柜。",
+    "ref": "roomPhoto"
+  },
+  "canteen": {
+    "title": "大食堂一楼东侧",
+    "alt": "紫金港风味餐厅的各地小吃窗口。",
+    "ref": "uFood"
+  },
+  "meals": {
+    "title": "银泉餐厅新品试吃",
+    "alt": "学生品鉴活动上的菜品，供应随季节轮换。",
+    "ref": "v2Silver"
+  },
+  "dessert": {
+    "title": "大食堂的心愿菜品",
+    "alt": "紫金港大食堂品鉴会上的各色点心。",
+    "ref": "v2Taste"
+  },
+  "yuhu": {
+    "title": "玉湖餐厅一楼",
+    "alt": "玉湖餐厅取餐区和餐盘摆放处。",
+    "ref": "uFood"
+  },
+  "by-lake": {
+    "title": "临湖餐厅",
+    "alt": "小剧场西侧的临湖餐厅用餐区。",
+    "ref": "uFood"
+  },
+  "noodles": {
+    "title": "麦香餐厅",
+    "alt": "紫金港医学专业图书馆一楼的麦香餐厅。",
+    "ref": "uFood"
+  },
+  "minzu": {
+    "title": "民族餐厅",
+    "alt": "大食堂二楼西侧的民族餐厅用餐区。",
+    "ref": "uFood"
+  },
+  "lake": {
+    "title": "夏日启真湖",
+    "alt": "从荷塘望向小剧场和湖畔建筑。",
+    "ref": "lakePhoto"
+  },
+  "lamp": {
+    "title": "紫金港暮色",
+    "alt": "傍晚的星辰灯、棕榈树与湖面倒影。",
+    "ref": "duskPhoto"
+  },
+  "library": {
+    "title": "紫金港主图书馆",
+    "alt": "主馆书架与阅览区，来自浙大图书馆介绍视频封面。",
+    "ref": "libPhoto"
+  }
+}

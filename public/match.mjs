@@ -28,6 +28,25 @@ const aliases = [
 // 同时出现主题和具体意图时，优先展示能直接回答该细节的条目。
 // 关键词也用于前端实时预览，避免预览与提交后命中两套不同的题库。
 const intents = [
+  ['在甘招生对比',/^(?=.*(?:复旦|上交|上海交大))(?=.*(?:名额|招生|计划))(?=.*(?:怎么比|比较|对比|差别))/],
+  ['为什么选浙大',/^(?=.*浙大)(?=.*(?:复旦|上交|上海交大))(?=.*(?:差别|高就|差异|选择|怎么选|高低|说明什么|为什么))/],
+  ['为什么选浙大',/(?:为什么|为何)(?:要|值得)?选(?:择)?浙大|浙大(?:为何|为什么)?值得(?:选|报)|浙大(?:有(?:什么|哪些))?优势/],
+  ['往返',/(?:甘肃|兰州).{0,5}杭州|杭州.{0,5}(?:兰州|甘肃)|甘浙往返/],
+  ['灿若星辰',/灿若星辰|星辰灯|亮灯|紫金港夜景/],
+  ['校园风光',/^(?!.*(?:宿舍|寝室|食堂|伙食|饭菜|图书馆)).*(?:校园|紫金港|浙大|启真湖).*(?:风光|景色|漂亮|环境|风景|照片|好看|实景|逛)|启真湖|校园图/],
+  ['几人间',/(?:宿舍|寝室|公寓).*(?:实拍|真实|照片|图片|图集|实景|长什么样|啥样|房型|有图|布局)|(?:看|有).*(?:宿舍|寝室).*图/],
+  ['食堂饭菜',/(?:食堂|饭菜|菜品|伙食).*(?:实拍|图片|照片|配图|长啥样|有图)|食堂图|伙食(?:怎么样|如何|好不好)/],
+  ['研讨间',/研习间|研讨间|小组讨论|图书馆.*(?:图|照片|环境)/],
+  ['深造率',/深造|本科升学率|出国.{0,6}(?:比例|占比)|就业报告/],
+  ['文科就业',/(?:文科|历史类|人文社科|法学|社会学).*(?:就业|出路|前景|去向)/],
+  ['追风口',/追(?:逐)?(?:风口|热门)|专业(?:整合|合并|缩减|撤销)|时代趋势/],
+  ['ai微专业',/ai微专业|aix|跨专业学人工智能|微专业.*人工智能|非计算机.*(?:ai|人工智能)/],
+  ['神农班',/神农班|新农科[实试]验班/],
+  ['人文社科实验班',/(?:竺院|竺可桢).*人文|人文社科[实试]验班/],
+  ['大类分流',/大类.*(?:小类|任选|分流|确认)|小类任选/],
+  ['思维断点',/思维断点|断点本|错题.*(?:记|整理|复盘|记录)/],
+  ['位次图',/位次图|专业组.*(?:位次梯度|统计图)|五大专业组/],
+  ['校内排名',/年[级纪]排|校内排|校排名|校排第|级排|年级前|学校排第/],
   ['生活费',/(?:一个月|每月).*(?:生活费|开销|多少钱)|生活费.*(?:准备|每月|多少)/],
   ['强基体测',/强基.*(?:体测|跑步|体育测试|免测)/],
   ['强基确认',/强基.*(?:确认|考点|在哪里考|在哪考|去哪.*考)/],
@@ -105,8 +124,32 @@ const relatedTopics = [
   [/高考复习|备考方法|高三复习/, /复习|学习方法|模考/]
 ];
 
+// 学校简称只是检索范围。把“月考排多少才有机会”和“月考排名有用吗”分开处理。
+const schoolName=/^(?:西北|兰州)?(?:师大)?附中(?:专题|专场|报考|答疑)?$/;
+function schoolIntent(q,inside) {
+  if(!inside && !/附中|返校宣讲|校内考|西北师大附|兰州.{0,4}(?:联考|诊断|[一二三]诊)/.test(q))return;
+  if(/固定名额|降分|优惠|加分|保送|几个(?:人|进|上|考)|名额|喜报|(?:多少|几)人|录(?:取)?(?:了)?几|录取人数|考上几个/.test(q))return '附中录取人数';
+  if(/户籍|户口|农村|专项|借读|学籍/.test(q))return '附中专项';
+  if(/省奖|省一|竞赛|强基|奥赛/.test(q))return '附中竞赛';
+  if(/选科讲座|选科宣讲|选科咨询会|对接|合作|签约|进校|来过|来附中|课堂|交流|浙大老师|讲座|生源基地/.test(q))return '附中交流';
+  if(/返校|学长|学姐|宣讲|回访|联系/.test(q))return '附中返校宣讲';
+  if(/联考|[一二三]诊|诊断|[一二三]模|模考|折算|换算/.test(q))return '附中联考';
+  if(/数学|压轴题|刷外省/.test(q))return '附中数学';
+  if(/历史|文科|法学/.test(q))return '附中历史类';
+  if(/医学|学医|读医|临床|口腔|药学/.test(q))return '附中医学院';
+  if(/选科|选课|学化学|物化|计算机|电子信息/.test(q))return '附中选科';
+  if(/试卷|卷子|考题|命题|模拟题|出题|高考趋势|校内题|附中卷/.test(q))return inside?'附中月考':'校内试卷';
+  if(/月考|期中|期末|校内考|校考|考试|参考价值|波动|考得准/.test(q) && !/冲浙大|上浙大|进浙大|有戏|能冲|有希望|有机会|考浙大|够浙大/.test(q))return '附中月考';
+  if(/排名?|名次|位次|年级|前几|多少分|前[一二三四五六七八九十百\d]|第.{1,5}名|考上|考进|考浙大|冲浙大|能上|能进|有戏|有机会|有希望|多少名/.test(q))return '附中校排';
+}
+
+export function inScope(item,topic='',category=''){
+  return (!topic || topic.includes(item.id[0])) && (!category || item.category===category);
+}
+
 const normalize = text => String(text ?? '').normalize('NFKC').toLowerCase()
-  .replace(/[\s\p{P}\p{S}]/gu, '').replaceAll('浙江大学','浙大').replaceAll('甘肃省','甘肃');
+  .replace(/[\s\p{P}\p{S}]/gu, '').replaceAll('浙江大学','浙大').replaceAll('甘肃省','甘肃')
+  .replace(/(?:西北|兰州)?师范大学附属中学|西北师大附属中学|西北师范大学附中|西北师大附[忠钟]/g,'西北师大附中');
 // 清除口语填充词，仅用于相似度估算。精确问法、关键词和年份匹配保留原文。
 const core = text => text.replace(/20\d{2}年?|浙江大学|浙大|甘肃省?|请问一下|请问|想知道|想了解|我想|有没有|怎么办|怎么样|怎么|哪里|哪些|什么|如何|一下|能不能|可以|是否|多少|[的了呢啊吗呀是我你他她们要有在能个这那和跟与或就还想会得去来给把也都]/g, '');
 const distinct = text => [...new Set(text)];
@@ -177,12 +220,13 @@ export function rankQuestions(items, query) {
     const prefixes= /备考/.test(q)?'H':q==='在甘招生'?'S':q==='专业与培养'?'P':'UL';
     return items.filter(item=>prefixes.includes(item.id?.[0])).map(item=>({item,score:.62,reason:'分类匹配'}));
   }
+  if(schoolName.test(q))return items.filter(item=>item.id?.startsWith('F')).map(item=>({item,score:.62,reason:'附中专题'}));
   const subject = core(q).replace(/(?:填报?志愿|志愿填报)/g, '志愿填报');
   const specific = distinct(subject.replace(/专业|学校|招生|录取|计划/g, ''));
   const concepts = new Set(aliases.filter(([,pattern]) => pattern.test(q)).map(([word]) => word));
   if (concepts.has('强基转专业')) concepts.delete('转专业');
   const related = relatedTopics.filter(([pattern])=>pattern.test(q)).map(([,keywords])=>keywords);
-  const intent=intents.find(([,re])=>re.test(q))?.[0];
+  const intent=schoolIntent(q,items.length>0 && items.every(item=>item.id?.startsWith('F'))) || intents.find(([,re])=>re.test(q))?.[0];
   const terms = {q, subject, chars: distinct(subject), specific, concepts, related, intent};
   return items.map(item => scoreItem(item,terms))
     .filter(Boolean).sort((a,b) => b.score - a.score);

@@ -1,3 +1,21 @@
+// 返校手册图 1、图 2 的补充数据，仅供内部交流。浙大各组分数、位次取自现有分组表。
+export const handbookCharts = {
+  title:'《浙江大学赴西北师大附中返校宣讲答疑手册》',
+  study:{
+    year:2024,
+    indicators:[
+      {name:'境内外升学深造',base:'全体本科毕业生',rate:70.06},
+      {name:'赴“双一流”A 类高校、中科院或社科院',base:'境内深造者',rate:95.21},
+      {name:'赴世界排名前 100 高校',base:'出国（境）深造者',rate:90.05},
+      {name:'赴世界排名前 50 高校',base:'出国（境）深造者',rate:76.14}
+    ],
+    links:[
+      {title:'浙大本科招生网 · 答考生问',url:'https://zdzsc.zju.edu.cn/2024/0621/c87334a2937730/page.htm'},
+      {title:'教育在线 · 2024 届毕业去向',url:'https://www.eol.cn/news/dongtai/202502/t20250226_2655959.shtml'}
+    ]
+  }
+};
+
 // 汇总表、专业组与专业明细使用不同口径。只用原表对应字段回答定量查询。
 export const sourceIds = row => [...new Set(Object.entries(row)
   .filter(([key])=>key==='source'||key.endsWith('Source')).map(([,value])=>value))];
