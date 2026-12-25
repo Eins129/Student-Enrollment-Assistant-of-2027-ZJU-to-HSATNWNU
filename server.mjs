@@ -8,11 +8,13 @@ const header=readFileSync(new URL('./public/header.html',import.meta.url),'utf8'
 const files=new Map([
   ['/', ['index.html','text/html']],
   ['/ask', ['ask.html','text/html']],
+  ['/dialog.js', ['dialog.js','text/javascript']],
   ['/campus.js', ['campus.js','text/javascript']],
   ['/campus.css', ['campus.css','text/css']],
   ['/lakeside.css', ['lakeside.css','text/css']],
   ['/sky.js', ['sky.js','text/javascript']],
   ['/lamps.js', ['lamps.js','text/javascript']],
+  ['/architecture.js', ['architecture.js','text/javascript']],
   ['/shoreline.js', ['shoreline.js','text/javascript']],
   ['/water.js', ['water.js','text/javascript']],
   ['/lotus.js', ['lotus.js','text/javascript']],

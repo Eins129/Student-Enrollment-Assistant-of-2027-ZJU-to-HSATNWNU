@@ -171,12 +171,12 @@ function schoolIntent(q,inside) {
 }
 
 export function inScope(item,topic='',category='',illustrated=false){
-  return (!illustrated || Boolean(item.photos?.length)) && (!topic || topic.includes(item.id[0])) && (!category || item.category===category);
+  return (!illustrated || Boolean(item.photos && item.photos.length)) && (!topic || topic.includes(item.id[0])) && (!category || item.category===category);
 }
 
-const normalize = text => String(text ?? '').normalize('NFKC').toLowerCase()
-  .replace(/[\s\p{P}\p{S}]/gu, '').replaceAll('浙江大学','浙大').replaceAll('甘肃省','甘肃')
-  .replaceAll('饭堂','食堂').replaceAll('卧室','寝室')
+const normalize = text => String(text == null ? '' : text).normalize('NFKC').toLowerCase()
+  .replace(/[\s\p{P}\p{S}]/gu, '').replace(/浙江大学/g,'浙大').replace(/甘肃省/g,'甘肃')
+  .replace(/饭堂/g,'食堂').replace(/卧室/g,'寝室')
   .replace(/(?:西北|兰州)?师范大学附属中学|西北师大附属中学|西北师范大学附中|西北师大附[忠钟]/g,'西北师大附中');
 // 清除口语填充词，仅用于相似度估算。精确问法、关键词和年份匹配保留原文。
 const core = text => text.replace(/20\d{2}年?|浙江大学|浙大|甘肃省?|请问一下|请问|想知道|想了解|我想|有没有|怎么办|怎么样|怎么|哪里|哪些|什么|如何|一下|能不能|可以|是否|多少|[的了呢啊吗呀是我你他她们要有在能个这那和跟与或就还想会得去来给把也都]/g, '');
@@ -209,7 +209,7 @@ function scoreItem(item, query) {
   function offer(value, label) {
     if (value > score) { score = value; reason = label; }
   }
-  if(query.scene && item.photos?.length && query.photos){
+  if(query.scene && item.photos && item.photos.length && query.photos){
     // 浏览器携带图注，服务端使用同一份图片字典。照片只补充题目匹配，不覆盖更明确的意图。
     for (const photo of item.photos) {
       const description=typeof photo==='string'?query.photos[photo]:photo;
@@ -259,20 +259,20 @@ export function rankQuestions(items, query, photos={}) {
     // 图文列表先展示不同场景，同一张图不连续占据最前面的几个位置。
     const picks=['F07','L24','P21','L28','U13','S36','L26','P23','L13','L25','U05','L05'];
     const priority=id=>picks.includes(id)?picks.indexOf(id):picks.length;
-    return items.filter(item=>photos && item.photos?.length).sort((a,b)=>priority(a.id)-priority(b.id))
+    return items.filter(item=>photos && item.photos && item.photos.length).sort((a,b)=>priority(a.id)-priority(b.id))
       .map(item=>({item,score:.62,reason:'图文问答'}));
   }
   if(/^(?:高考备考|高中备考|在甘招生|专业与培养|择校与校园)$/.test(q)){
     const prefixes= /备考/.test(q)?'H':q==='在甘招生'?'S':q==='专业与培养'?'P':'UL';
-    return items.filter(item=>prefixes.includes(item.id?.[0])).map(item=>({item,score:.62,reason:'分类匹配'}));
+    return items.filter(item=>prefixes.includes(item.id && item.id[0])).map(item=>({item,score:.62,reason:'分类匹配'}));
   }
-  if(schoolName.test(q))return items.filter(item=>item.id?.startsWith('F')).map(item=>({item,score:.62,reason:'附中专题'}));
+  if(schoolName.test(q))return items.filter(item=>item.id && item.id.startsWith('F')).map(item=>({item,score:.62,reason:'附中专题'}));
   const subject = core(q).replace(/(?:填报?志愿|志愿填报)/g, '志愿填报');
   const specific = distinct(subject.replace(/专业|学校|招生|录取|计划/g, ''));
   const concepts = new Set(aliases.filter(([,pattern]) => pattern.test(q)).map(([word]) => word));
   if (concepts.has('强基转专业')) concepts.delete('转专业');
   const related = relatedTopics.filter(([pattern])=>pattern.test(q)).map(([,keywords])=>keywords);
-  const intent=schoolIntent(q,items.length>0 && items.every(item=>item.id?.startsWith('F'))) || intents.find(([,re])=>re.test(q))?.[0];
+  const intent=schoolIntent(q,items.length>0 && items.every(item=>item.id && item.id.startsWith('F'))) || (intents.find(([,re])=>re.test(q))||[])[0];
   const detail=q.replace(/(?:同学|麻烦|学长学姐|学长|学姐|师姐|师兄|看看|看|实景|实拍|照片|图片|配图|有图|图集)/g,'');
   const scene=core(detail);
   const terms = {q, photos, scene:scene.length>=3 ? scene : '', subject, chars: distinct(subject), specific, concepts, related, intent};

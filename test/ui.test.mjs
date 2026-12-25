@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {lightCampus} from '../public/architecture.js';
 import {lamps,unlitShore} from '../public/lamps.js';
 import {lighting} from '../public/sky.js';
 import {paintScene} from '../public/paintings.js';
@@ -29,7 +30,7 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
     assert.doesNotMatch(source,/<!--site-header-->|src="https?:/);
     if(path==='/')assert.ok(source.replace(/<[^>]+>/g,'').includes('浙江大学甘肃招生智能辅助平台'));
   }
-  for (const file of ['campus','theme','scenery','paintings']) await read('/'+file+'.js','text/javascript');
+  for (const file of ['campus','theme','scenery','paintings','dialog']) await read('/'+file+'.js','text/javascript');
   const home=await (await read('/','text/html')).text();
   assert.equal(home.match(/<button /g).length,2,'移动端菜单和一个昼夜切换开关');
   assert.match(home,/class="day-switch" role="switch"/);
@@ -44,7 +45,7 @@ test('首页、问答和历年招生使用统一导航与本地素材，保留�
   const worker=await (await read('/lake-worker.js','text/javascript')).text();
   assert.ok(lake.includes('/lake-worker.js') && lake.includes('./lake-frame.js'));
   assert.ok(worker.includes('./lake-frame.js'));
-  for (const name of ['sky','shoreline','water','lotus','lamps']) {
+  for (const name of ['sky','shoreline','water','lotus','lamps','architecture']) {
     const path='/'+name+'.js';
     assert.ok((frame+shore).includes(path),'首页绘制模块导入 '+path);
     const served=await (await read(path,'text/javascript')).text();
@@ -404,4 +405,34 @@ test('桌面湖景后台绘制时只发送一帧，慢帧降采样不改变构�
   deliver(still);
   assert.equal(paint.length,41);
   assert.ok(!queued);
+});
+
+test('月牙楼和剧场在傍晚由窗到檐再到双塔分批亮灯，正午不发光',()=>{
+  const layers={panes:{image:'panes'},contours:{image:'contours'},towers:{image:'towers'}};
+  function exposure(phase,time=0){
+    const env={phase,width:1440,horizon:570,time};
+    lighting(env);
+    const values={};
+    let depth=0;
+    const ctx={
+      save(){depth++;},restore(){depth--;},
+      drawImage(name){
+        assert.equal(depth,1);
+        assert.equal(this.globalCompositeOperation,'screen');
+        assert.ok(this.globalAlpha>0 && this.globalAlpha<=1);
+        values[name]=this.globalAlpha;
+      }
+    };
+    lightCampus(ctx,env,layers);
+    assert.equal(depth,0);
+    return values;
+  }
+  assert.deepEqual(exposure(12),{});
+  assert.deepEqual(Object.keys(exposure(17.7)),['panes']);
+  assert.deepEqual(Object.keys(exposure(18)),['panes','contours']);
+  assert.deepEqual(Object.keys(exposure(19)),['panes','contours','towers']);
+  assert.ok(exposure(18.4).towers<exposure(19).towers);
+  assert.ok(exposure(5.6).towers<exposure(5).towers);
+  assert.notEqual(exposure(22).towers,exposure(22,3).towers);
+  assert.ok(Math.abs(exposure(22).towers-exposure(22,3).towers)<.05);
 });

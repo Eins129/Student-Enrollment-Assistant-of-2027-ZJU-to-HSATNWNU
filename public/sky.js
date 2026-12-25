@@ -200,7 +200,7 @@ function moonlight(ctx,e) {
   glow(ctx,x,y,r*8.7,[[0,'#c9eeff85'],[.22,'#a4d3ff52'],[.44,'#89b8ff27'],[.72,'#8ac1ff0a'],[1,'#86bbff00']]);
   glow(ctx,x-r*.5,y+r*.48,r*4.12,[[0,'#fff7ddbc'],[.19,'#fdf4d87e'],[.36,'#edf4ff46'],[.58,'#e3d5fd1d'],[1,'#fef9ed00']]);
   ctx.globalAlpha=strength;
-  lunarDisc??=moonTexture();
+  if(!lunarDisc)lunarDisc=moonTexture();
   ctx.drawImage(lunarDisc,x-r*1.5,y-r*1.5,3*r,3*r);
   ctx.restore();
 }
@@ -233,7 +233,7 @@ function sunlight(ctx,e) {
   ctx.translate(x,y);
   ctx.rotate(angle-.80);
   const length=Math.min(r*11.4,Math.max(2*r,(e.horizon-y)*1.22));
-  shaft??=shaftTexture();
+  if(!shaft)shaft=shaftTexture();
   for(let i=0;i<5;i++){
     ctx.rotate(.267+.05*Math.sin(i*8+.14*t));
     ctx.globalAlpha=strength*(.204+.154*warm)*(.69+.31*Math.cos(.45*t+2.73*i));

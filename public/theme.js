@@ -3,6 +3,7 @@
   const root = document.documentElement;
   // 所有页面在解析样式前同步确定主题，直接打开 AI 问答时也沿用荷塘色。
   if (!root.classList.contains('landing')) {
+    if(root.classList.contains('home') && location.hash==='#ai')root.classList.add('enter-ai','ai-mode');
     function tint() {
       document.querySelector('meta[name=theme-color]').content =
         root.classList.contains('home') && location.hash === '#ai' ? '#063640' : '#04234e';
@@ -82,8 +83,9 @@
     const target = control.getAttribute('aria-checked') === 'true' ? 10 : 22;
     // 正常点按顺着时钟经过日落或日出，途中反向点按则从当前光照平顺返回。
     anchor = transition ? target + 24*Math.round((from-target)/24) : target + (target < from ? 24 : 0);
-    epoch = now + (reduce.matches ? 0 : duration);
-    transition = reduce.matches ? null : {from};
+    const immediate=reduce.matches || root.classList.contains('still-campus');
+    epoch = now + (immediate ? 0 : duration);
+    transition = immediate ? null : {from};
     save();
     sample(now);
     window.dispatchEvent(new Event('lakechange'));
@@ -92,7 +94,7 @@
   save();
   sample(Date.now());
   window.campusTime = {sample};
-  reduce.addEventListener('change',()=>{
+  function motionChanged(){
     const now=Date.now();
     // 系统运行中切换减动时冻结当前光照。若正在手动切换，直接抵达所选时段。
     anchor=transition ? wrap(anchor) : phase(now,!reduce.matches);
@@ -100,7 +102,9 @@
     epoch=now;
     save();
     sample(now);
-  });
+  }
+  if(reduce.addEventListener)reduce.addEventListener('change',motionChanged);
+  else if(reduce.addListener)reduce.addListener(motionChanged);
   document.addEventListener('DOMContentLoaded', () => {
     control = document.querySelector('.day-switch');
     control.addEventListener('click',toggle);

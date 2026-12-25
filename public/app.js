@@ -1,3 +1,4 @@
+import {setupDialog} from './dialog.js';
 import {rankQuestions,inScope} from './match.mjs';
 
 const byId = id => document.getElementById(id);
@@ -84,7 +85,7 @@ function formattedText(text) {
     const part = node(item ? 'li' : title ? 'h3' : 'p');
     if (item) {
       const tag = /^\d/.test(item[1]) ? 'ol' : 'ul';
-      if (list?.localName !== tag) {
+      if (!list || list.localName !== tag) {
         list = node(tag);
         if (tag === 'ol') list.start = parseInt(item[1], 10);
         box.append(list);
@@ -95,7 +96,7 @@ function formattedText(text) {
       if (!line.trim()) continue;
       box.append(part);
     }
-    for (const token of (item?.[2] || title?.[1] || line).split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
+    for (const token of (item && item[2] || title && title[1] || line).split(/(\*\*[^*]+\*\*|`[^`]+`)/)) {
       if (token.startsWith('**') && token.endsWith('**') && token.length > 4) part.append(node('strong', token.slice(2, -2)));
       else if (token.startsWith('`') && token.endsWith('`') && token.length > 2) part.append(node('code', token.slice(1, -1)));
       else part.append(token);
@@ -123,19 +124,22 @@ function photoPager(track, onChange) {
     count.textContent=(current+1)+' / '+n;
     previous.disabled=current===0;
     next.disabled=current>=n-1;
-    onChange?.(current);
+    if(onChange)onChange(current);
   }
   function go(index,smooth=true) {
     const slide=track.children[index];
     if(!slide || track.scrollWidth<=track.clientWidth)return;
     const left=slide.offsetLeft-track.children[0].offsetLeft;
-    track.scrollTo({left,behavior:smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+    if(smooth && track.scrollTo && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      track.scrollTo({left,behavior:'smooth'});
+    }else track.scrollLeft=left;
     update(index);
   }
   previous.addEventListener('click',()=>go(current-1));
   next.addEventListener('click',()=>go(current+1));
   track.addEventListener('scroll',()=>{
-    const step=track.children[1]?.offsetLeft-track.children[0]?.offsetLeft;
+    if(track.childElementCount<2)return;
+    const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
     if(step>0){
       const index=Math.round(track.scrollLeft/step);
       if(index!==current)update(index);
@@ -173,6 +177,7 @@ function photoGallery(photos) {
     img.addEventListener('error',()=>{
       shown.splice(shown.indexOf(photo),1);
       figure.remove();
+      grid.classList.toggle('triptych',shown.length>=3);
       if(!shown.length)gallery.remove();
       else pager.refresh();
     },{once:true});
@@ -192,6 +197,7 @@ function photoGallery(photos) {
     figure.append(trigger,caption);
     grid.append(figure);
   }
+  grid.classList.toggle('triptych',shown.length>=3);
   const pager=photoPager(grid);
   gallery.addEventListener('keydown',pager.arrows);
   gallery.append(grid,pager.controls);
@@ -199,7 +205,7 @@ function photoGallery(photos) {
 }
 
 function openPhoto(photos,index,restore) {
-  const dialog=node('dialog','','photo-viewer');
+  const dialog=setupDialog(node('dialog','','photo-viewer'));
   dialog.setAttribute('aria-label','查看实拍');
   const close=node('button','×','close-photo');
   close.setAttribute('aria-label','关闭照片');
@@ -229,9 +235,11 @@ function openPhoto(photos,index,restore) {
   dialog.addEventListener('close',()=>{
     restore(active);
     dialog.remove();
+    window.dispatchEvent(new Event('photochange'));
   },{once:true});
   document.body.append(dialog);
   dialog.showModal();
+  window.dispatchEvent(new Event('photochange'));
   pager.go(index,false);
 }
 
@@ -259,7 +267,7 @@ function renderAnswer(data, admissions = '') {
   const note = data.handbook ? '返校答疑手册 · '+data.handbook.replace('一·','备考篇 ').replace('二·','招生与培养篇 ')+' 延伸答疑' : '';
   if (note) body.append(node('p',note,'handbook-ref'));
   body.append(answer);
-  if (data.photos?.length) body.append(photoGallery(data.photos));
+  if (data.photos && data.photos.length) body.append(photoGallery(data.photos));
   if (admissions) {
     const link = node('a', chartCaption(admissions), 'admissions-more');
     link.href = admissions;
@@ -314,7 +322,8 @@ function renderAnswer(data, admissions = '') {
 function setupPhotoLinks(){
   const cards=byId('campus-photos');
   for(const [id,title] of [['L05','寝室布局'],['L13','食堂饭菜'],['L25','湖畔风光']]){
-    const photo=items.find(item=>item.id===id)?.photos?.[0];
+    const item=items.find(item=>item.id===id);
+    const photo=item && item.photos && item.photos[0];
     if(!photo)continue;
     const link=node('a');
     link.href='#faq-'+id;
@@ -327,31 +336,36 @@ function setupPhotoLinks(){
   }
 }
 
+const hasPhotos=item=>item.photos && item.photos.length>0;
 function renderQuestions() {
   const query = question.value.trim();
   const photos=byId('campus-photos');
   photos.hidden = !photos.childElementCount || topic!=='UL' || Boolean(category || query || illustrated);
   const scope = items.filter(item => inScope(item,topic,category));
-  photoFilter.hidden = !scope.some(item=>item.photos?.length);
+  photoFilter.hidden = !scope.some(hasPhotos);
   if(photoFilter.hidden && illustrated){
     illustrated=false;
     if(ready)history.replaceState(null,'',topicPath(topic));
   }
   photoFilter.setAttribute('aria-pressed',String(illustrated));
-  const visible = illustrated ? scope.filter(item=>item.photos?.length) : scope;
+  const visible = illustrated ? scope.filter(hasPhotos) : scope;
   const list = rankQuestions(visible, query || (illustrated?'图文问答':''));
-  const previews=illustrated || list[0]?.reason==='图文问答';
+  const previews=illustrated || (list.length && list[0].reason==='图文问答');
   byId('faq-heading').textContent = query ? '相关问题' : illustrated ? '图文问答' : topic==='F' ? '附中返校答疑' : '常见问题';
   byId('count').textContent = list.length + ' 条';
   byId('all').hidden = !topic && !query;
+  const heading=photoFilter.parentElement;
+  heading.classList.toggle('shows-photos', !photoFilter.hidden);
+  heading.classList.toggle('filtered', !byId('all').hidden);
   const container = byId('questions');
   container.classList.toggle('ranked', Boolean(query));
-  container.replaceChildren();
+  container.textContent='';
   if (!list.length) {
     const msg = !items.length ? '暂无可展示的常见问题。' : illustrated ? '没找到这类照片。关掉“只看图文”，还可以查文字答复。' : topic ? '当前分类暂无匹配，可点“显示全部”重新查找。'
       : '暂无相关问题，可换个说法或查看查询入口。';
     container.append(node('li', msg, 'empty'));
   }
+  const fragment=document.createDocumentFragment();
   for (const {item, reason} of list) {
     const row = node('li');
     const detail = node('details', '', 'entry');
@@ -360,11 +374,13 @@ function renderQuestions() {
     const label = node('span', item.question, 'label');
     if (query) label.append(node('span', [item.category, reason].filter(Boolean).join(' · '), 'match-info'));
     else summary.append(node('span', item.category, 'tag'));
-    if(item.photos?.length){
+    if(hasPhotos(item)){
+      summary.classList.add('illustrated');
       const badge=node('small',item.photos.length+' 图','photo-mark');
       (summary.querySelector('.tag') || label.querySelector('.match-info') || label).append(badge);
     }
-    if(previews && item.photos?.length){
+    if(previews && hasPhotos(item)){
+      summary.classList.add('preview');
       const thumb=node('img','','scene-thumb');
       thumb.loading='lazy';
       thumb.decoding='async';
@@ -381,8 +397,9 @@ function renderQuestions() {
       }
     });
     row.append(detail);
-    container.append(row);
+    fragment.append(row);
   }
+  container.append(fragment);
 }
 
 function inTopic(item) {
@@ -423,7 +440,7 @@ function selectTopic(value, photosOnly=false) {
     button.setAttribute('aria-pressed', String(button.value === topic));
   }
   const secondary = byId('subcategories');
-  secondary.replaceChildren();
+  secondary.textContent='';
   secondary.hidden = !topic;
   if (topic) {
     const categories = new Set(items.filter(inTopic).map(item => item.category).filter(Boolean));
@@ -451,6 +468,8 @@ function setupCategories() {
       byId('categories').append(button);
     }
   }
+  const categories=byId('categories');
+  categories.classList.toggle('with-school',!!categories.querySelector('[value=F]'));
   selectTopic('');
 }
 
@@ -469,8 +488,14 @@ function describe(values) {
     values.group && '专业组 ' + values.group].filter(Boolean).join(' · ');
 }
 
+function formValues(){
+  const values={};
+  new FormData(form).forEach((value,key)=>{values[key]=value;});
+  return values;
+}
+
 function updateFilters() {
-  const values = Object.fromEntries(new FormData(form));
+  const values = formValues();
   byId('summary').textContent = describe(values);
 }
 
@@ -486,6 +511,7 @@ function setBusy(busy) {
 function updateMode() {
   const ai = isAI();
   document.title = (ai ? 'AI 问答' : '招生问答') + ' · 浙江大学甘肃招生智能辅助平台';
+  document.documentElement.classList.toggle('ai-mode',ai);
   form.dataset.mode = ai ? 'ai' : 'normal';
   byId('title').textContent = ai ? '想问哪些升学问题？' : '想了解哪些报考信息？';
   byId('subtitle').textContent = ai ? '咨询招生政策、专业选择、备考和校园生活' : '查阅浙江大学在甘肃的招生资料';
@@ -506,7 +532,7 @@ function updateMode() {
 
 function clearAnswer() {
   requestId++;
-  activeRequest?.abort();
+  if(activeRequest) activeRequest.abort();
   activeRequest = undefined;
   if (pendingTurn) {
     markInterrupted(pendingTurn, '已停止生成，此轮不会用于追问。');
@@ -514,14 +540,14 @@ function clearAnswer() {
   }
   result.hidden = true;
   byId('result-question').textContent = '';
-  byId('answer').replaceChildren();
+  byId('answer').textContent='';
   byId('reason').textContent = '';
   if (!ready) return;
   byId('notice').textContent = '';
   setBusy(false);
 }
 
-for (const radio of form.elements.namedItem('mode')) {
+for (const radio of form.querySelectorAll('input[name=mode]')) {
   radio.addEventListener('change', () => {
     clearAnswer();
     history.replaceState(null, '', isAI() ? '/ask#ai' : topicPath(topic));
@@ -542,12 +568,12 @@ function openTopicLink(){
   const selected=items.find(item=>location.hash==='#faq-'+item.id);
   const campus=location.hash==='#campus' && items.some(x=>x.id.startsWith('L'));
   const path=location.hash.match(/^#photos(?:-(UL|F|S|P))?$/);
-  const album=Boolean(path && items.some(item=>item.photos?.length && inScope(item,path[1])));
+  const album=Boolean(path && items.some(item=>hasPhotos(item) && inScope(item,path[1])));
   if(!school && !campus && !selected && !album)return;
   clearAnswer();
   question.value='';
   const group=topics.find(([prefix])=>selected && prefix.includes(selected.id[0]));
-  selectTopic(school?'F':campus?'UL':album?path[1] || '':group?.[0] || '',album);
+  selectTopic(school?'F':campus?'UL':album?path[1] || '':group && group[0] || '',album);
   const detail=selected && byId('faq-'+selected.id);
   if(detail)detail.open=true;
   requestAnimationFrame(()=>{
@@ -568,7 +594,7 @@ byId('reset').addEventListener('click', () => {
   HTMLFormElement.prototype.reset.call(form);
   form.elements.namedItem('mode').value = mode;
   conversation.length = 0;
-  messages.replaceChildren();
+  messages.textContent='';
   messages.hidden = true;
   byId('suggestions').hidden = false;
   chatInput.placeholder = '输入你的问题，可以连续追问…';
@@ -601,23 +627,39 @@ byId('all').addEventListener('click', () => {
 });
 filters.addEventListener('input', () => { updateFilters(); clearAnswer(); });
 form.elements.namedItem('group').addEventListener('invalid', () => { filters.open = true; });
-question.addEventListener('input', () => {
+// 拼音输入法确认汉字后再匹配，一帧内多次输入只重排一次题库。
+let previewFrame=0;
+function previewQuestions(event) {
+  if(event.isComposing)return;
   question.setCustomValidity('');
   if(location.hash.startsWith('#faq-'))history.replaceState(null,'',topicPath(topic));
   clearAnswer();
-  renderQuestions();
-});
+  if(!previewFrame)previewFrame=requestAnimationFrame(()=>{
+    previewFrame=0;
+    renderQuestions();
+  });
+}
+question.addEventListener('input',previewQuestions);
+question.addEventListener('compositionend',previewQuestions);
 
-async function request(url, options = {}) {
-  const timeout = AbortSignal.timeout(45000);
-  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
-  const response = await fetch(url, { ...options, signal });
-  if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('服务暂不可用，请稍后再试。');
+// 题库加载和普通搜索共用超时处理，旧手机也可以中断上一条检索。
+async function request(url, options = {}, controller = new AbortController()) {
+  let expired=false;
+  const timer=setTimeout(()=>{expired=true;controller.abort();},45000);
+  try {
+    const response = await fetch(url, { ...options, signal:controller.signal });
+    if (!(response.headers.get('content-type') || '').includes('application/json')) {
+      throw new Error('服务暂不可用，请稍后再试。');
+    }
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || '查询失败，请稍后重试。');
+    return data;
+  } catch(err) {
+    if(expired)throw new DOMException('查询超时','TimeoutError');
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || '查询失败，请稍后重试。');
-  return data;
 }
 
 function showError(err) {
@@ -639,16 +681,15 @@ form.addEventListener('submit', async event => {
   result.hidden = true;
   setBusy(true);
   byId('notice').textContent = '正在检索本地资料…';
-  const params = Object.fromEntries(new FormData(form));
+  const params = formValues();
   params.question = params.question.trim();
   if(topic) params.topic=topic;
   if(category) params.category=category;
   if(illustrated) params.illustrated=true;
   try {
     const data = await request('/api/ask', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params),
-      signal: activeRequest.signal
-    });
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(params)
+    }, activeRequest);
     if (requestId !== id) return;
     byId('notice').textContent = '';
     byId('kind').textContent = data.kind;
@@ -659,7 +700,8 @@ form.addEventListener('submit', async event => {
     byId('matched').textContent = data.matchedQuestion ? '匹配到「' + data.matchedQuestion + '」' : '';
     byId('result-question').textContent = params.question;
     byId('conditions').textContent = describe(params);
-    byId('answer').replaceChildren(renderAnswer(data, admissionsLink(data, params.question)));
+    byId('answer').textContent='';
+    byId('answer').append(renderAnswer(data, admissionsLink(data, params.question)));
     result.hidden = false;
     result.focus({ preventScroll: true });
     result.scrollIntoView({ block: matchMedia('(max-width:640px)').matches ? 'start' : 'nearest' });
@@ -678,6 +720,25 @@ function resizeChatInput() {
   chatInput.style.height = chatInput.scrollHeight + 'px';
 }
 
+// 按软键盘弹出后的实际可视区域安排输入框。保持缩放和手动滚动，不在每次输出时抢焦点。
+const viewport=window.visualViewport;
+const touchInput=matchMedia('(pointer:coarse)');
+const composer=chatInput.closest('.composer');
+let keyboardFrame=0;
+function revealComposer(){
+  if(!viewport || !touchInput.matches || keyboardFrame)return;
+  keyboardFrame=requestAnimationFrame(()=>{
+    keyboardFrame=0;
+    if(document.activeElement!==chatInput || viewport.scale>1.05)return;
+    const box=composer.getBoundingClientRect();
+    const bottom=viewport.offsetTop+viewport.height-12;
+    const delta=Math.min(box.bottom-bottom,box.top-viewport.offsetTop-8);
+    if(delta>1)window.scrollBy(0,delta);
+  });
+}
+if(viewport)viewport.addEventListener('resize',revealComposer);
+chatInput.addEventListener('focus',revealComposer);
+
 function editPrompt(text) {
   chatInput.setCustomValidity('');
   chatInput.value = text;
@@ -688,11 +749,12 @@ function editPrompt(text) {
 chatInput.addEventListener('input', () => {
   chatInput.setCustomValidity('');
   resizeChatInput();
+  revealComposer();
 });
 chatInput.addEventListener('keydown', event => {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();
-  if (ready && !activeRequest) form.requestSubmit(byId('send'));
+  if (ready && !activeRequest) byId('send').click();
 });
 for (const prompt of byId('suggestions').querySelectorAll('button')) {
   prompt.addEventListener('click', () => editPrompt(prompt.querySelector('span').textContent));
@@ -704,8 +766,10 @@ byId('stop').addEventListener('click', () => {
 
 // 逐行解析，可跨任意字节边界，末行允许没有换行符。
 async function askStream(payload, signal, onDelta) {
+  // 内核缺少响应流时直接请求同一接口的 JSON 答复，避免重发问题。
+  const canStream=typeof ReadableStream!=='undefined' && typeof TextDecoder!=='undefined' && 'body' in Response.prototype;
   const response = await fetch('/api/ask', {
-    method:'POST', headers:{'Content-Type':'application/json', Accept:'application/x-ndjson'},
+    method:'POST', headers:{'Content-Type':'application/json', Accept:canStream?'application/x-ndjson':'application/json'},
     body: JSON.stringify(payload), signal
   });
   const type = response.headers.get('content-type') || '';
@@ -715,12 +779,13 @@ async function askStream(payload, signal, onDelta) {
     return data.result || data;
   }
   if (!type.includes('ndjson') || !response.body) throw Error('问答服务暂不可用。');
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
   let buffer = '';
   try {
     while (true) {
       const {value,done} = await reader.read();
-      buffer += value || '';
+      buffer += decoder.decode(value,{stream:!done});
       const lines = buffer.split('\n');
       buffer = done ? '' : lines.pop();
       for (const line of lines) {
@@ -737,10 +802,10 @@ async function askStream(payload, signal, onDelta) {
   }
 }
 
-function followChat(render) {
+function followChat(render,follow=true) {
   const nearEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 55;
   render();
-  if (nearEnd) messages.scrollTop = messages.scrollHeight;
+  if (follow && nearEnd) messages.scrollTop = messages.scrollHeight;
 }
 
 function editButton(query) {
@@ -751,10 +816,27 @@ function editButton(query) {
   return edit;
 }
 
+// 服务可能在一帧内返回多个小片段。合并文字后再测量滚动位置，保留用户上翻的位置。
+function flushDelta(turn) {
+  if(turn.frame)cancelAnimationFrame(turn.frame);
+  turn.frame=0;
+  if(!turn.buffer)return;
+  followChat(()=>{
+    if(!turn.text.length) {
+      turn.label.textContent='DeepSeek · AI 生成中';
+      byId('chat-status').textContent='正在回答…';
+    }
+    turn.text.appendData(turn.buffer);
+    turn.buffer='';
+  });
+}
+
 function markInterrupted(turn, reason) {
+  flushDelta(turn);
   followChat(() => {
     turn.label.textContent = turn.text.length ? 'AI 生成 · 未完成' : '未完成';
-    turn.reply.querySelector('.streaming')?.classList.remove('streaming');
+    const stream=turn.reply.querySelector('.streaming');
+    if(stream)stream.classList.remove('streaming');
     turn.reply.append(node('p', reason, 'chat-note'), editButton(turn.query));
   });
   byId('chat-feedback').textContent = reason;
@@ -778,36 +860,39 @@ async function askAI() {
   stream.append(text);
   reply.append(label, stream);
   entry.append(node('p', query, 'user-question'), reply);
-  pendingTurn = {query, reply, label, text};
+  const turn = {query, reply, label, text, buffer:'', frame:0};
+  pendingTurn=turn;
   byId('chat-feedback').textContent = '';
   byId('suggestions').hidden = true;
   messages.hidden = false;
   messages.append(entry);
   chatInput.placeholder = '继续提问…';
-  editPrompt('');
+  if(touchInput.matches){
+    chatInput.value='';
+    chatInput.blur();
+    resizeChatInput();
+  }else editPrompt('');
   setBusy(true);
   messages.scrollTop = messages.scrollHeight;
-  byId('chat').scrollIntoView({block:'nearest'});
+  byId('chat').scrollIntoView({block:touchInput.matches?'start':'nearest'});
   try {
     const data = await askStream(payload, activeRequest.signal, delta => {
       if (requestId !== id || !delta) return;
-      followChat(() => {
-        if (!text.length) {
-          label.textContent = 'DeepSeek · AI 生成中';
-          byId('chat-status').textContent = '正在回答…';
-        }
-        text.appendData(delta);
-      });
+      turn.buffer+=delta;
+      if(!turn.frame)turn.frame=requestAnimationFrame(()=>flushDelta(turn));
     });
     if (requestId !== id) return;
-    if (typeof data?.answer !== 'string' || !data.answer.trim()) throw Error('未收到有效答复，请重试。');
+    flushDelta(turn);
+    if (!data || typeof data.answer !== 'string' || !data.answer.trim()) throw Error('未收到有效答复，请重试。');
     followChat(() => {
       label.textContent = data.ai === true ? 'DeepSeek · AI 生成，请核对重要信息' : data.kind || '本地答复';
       if (data.truncated) label.textContent = 'DeepSeek · AI 生成，回复未完成';
-      reply.replaceChildren(label);
+      reply.textContent='';
+      reply.append(label);
       if (data.notice) reply.append(node('p', data.notice, 'chat-note'));
       reply.append(renderAnswer(data));
-    });
+      // 整条返回的答复不自动翻到底，首屏从提问与正文开头读起。
+    },text.length>0);
     byId('chat-feedback').textContent = '答复已显示在本次对话中。';
     if (data.ai === true && !data.refused && !data.truncated) {
       conversation.push({role:'user',content:query}, {role:'assistant',content:data.answer});
@@ -834,6 +919,9 @@ function setupFooter(info) {
 }
 
 async function init() {
+  // 先采用入口指定的模式，不等整份题库传完再更换横幅。
+  form.elements.namedItem('mode').value = location.hash === '#ai' ? 'ai' : 'normal';
+  updateMode();
   byId('notice').textContent = '正在加载常见问题…';
   try {
     const data = await request('/api/faq');
@@ -852,7 +940,6 @@ async function init() {
     setupCategories();
     byId('notice').textContent = '';
     ready = true;
-    form.elements.namedItem('mode').value = location.hash === '#ai' ? 'ai' : 'normal';
     updateMode();
     openTopicLink();
   } catch (err) {

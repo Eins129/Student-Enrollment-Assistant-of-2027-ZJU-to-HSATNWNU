@@ -19,16 +19,22 @@
   --serif:"Campus Song","Noto Serif SC","Songti SC","STSong","SimSun",serif;
   --gold:#ffdf9a;
   --shell:min(86%,1260px);
+  --side-safe:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   --ease:cubic-bezier(.2,.76,.24,1);
 }
 body { border:0; }
 :focus-visible { outline-color:#cf8d28; }
-.site-head { position:relative; z-index:5; color:#fff; }
-.site-bar,.welcome,.welcome-base { width:var(--shell); margin-inline:auto; }
-.site-bar { display:flex; align-items:center; justify-content:space-between; min-height:clamp(80px,11vh,108px); border-bottom:1px solid #fafbff36; }
+.site-head { position:relative; padding-top:env(safe-area-inset-top,0px); z-index:5; color:#fff; }
+.site-bar,.welcome,.welcome-base { width:90%; width:var(--shell); margin-right:auto; margin-left:auto; }
+.site-bar {
+  position:relative;
+  max-width:calc(100% - 2 * var(--side-safe) - 24px);
+  display:flex; align-items:center; justify-content:space-between; min-height:80px; min-height:clamp(80px,11vh,108px); border-bottom:1px solid #fafbff36; }
 .campus-logo, #site-links, #site-links a, .external, .welcome-links, .welcome-links a { display:flex; align-items:center; }
-.campus-logo img { display:block; width:clamp(156px,13vw,198px); height:auto; }
-#site-links { gap:clamp(20px,3.1vw,48px); }
+.campus-logo img { display:block; width:156px; width:clamp(156px,13vw,198px); height:auto; }
+@media(min-width:781px){
+  #site-links a+a { margin-left:20px; margin-left:clamp(20px,3.1vw,48px); }
+}
 #site-links a { position:relative; font-size:15px; font-weight:500; line-height:1.6; color:#f4f7ff; letter-spacing:.04em; padding:12px 0; text-decoration:none; }
 #site-links a::after { content:""; position:absolute; left:50%; bottom:3px; height:2px; background:var(--gold); width:calc(100% - 6px); transform:translateX(-50%) scaleX(0); transition:transform .22s var(--ease); }
 #site-links a[aria-current]::after { width:30px; height:1px; bottom:4px; transform:translateX(-50%); }
@@ -43,6 +49,7 @@ body { border:0; }
 #site-links .external svg { transition:transform .25s var(--ease); }
 @media(hover:hover) and (pointer:fine) {
   #site-links a:not(.external):hover::after { transform:translateX(-50%); }
+  #site-links a:not(.external):focus-visible::after { transform:translateX(-50%); }
   #site-links a:hover { color:var(--gold); }
   #site-links .external:hover { border-color:var(--gold); background:#ffffff12; }
   #site-links .external:hover svg { transform:translate(2px,-2px); }
@@ -56,7 +63,7 @@ body { border:0; }
 @media(max-width:780px){
   .site-bar { min-height:72px; }
   .campus-logo img { width:144px; }
-  .menubtn { display:grid; place-items:center; width:44px; height:44px; margin-right:-8px; }
+  .menubtn { display:grid; place-items:center; width:44px; height:44px; }
   .menubtn { border:1px solid transparent; border-radius:50%; }
   .menubtn[aria-expanded=true] { background:#b7dbff20; border-color:currentColor; }
   .menubtn path { transform-origin:12px 12px; transition:transform .32s var(--ease), opacity .18s; }
@@ -64,21 +71,37 @@ body { border:0; }
   .menubtn[aria-expanded=true] path:nth-child(2) { opacity:0; }
   .menubtn[aria-expanded=true] path:last-child { transform:rotate(-45deg) translateY(-6px); }
   #site-links a[aria-current]::before { left:auto; right:8px; bottom:calc(50% - 2px); }
-  #site-links { display:none; position:absolute; left:5%; top:calc(100% + 5px); width:90%; padding:10px 22px; background:#062a58fa; border-radius:15px; border:1px solid #a1c6e642; box-shadow:0 24px 56px #051c343d; }
-  #site-links.open { display:block; max-height:calc(100dvh - 86px); overflow-y:auto; overscroll-behavior-y:contain; }
+  #site-links { display:none; position:absolute; left:0; top:calc(100% + 5px); width:100%; padding:10px 22px; background:#062a58fa; border-radius:15px; border:1px solid #a1c6e642; box-shadow:0 24px 56px #051c343d; }
+  #site-links.open {
+    display:block; overflow-y:auto; overscroll-behavior-y:contain;
+    max-height:calc(100vh - 86px);
+    max-height:calc(var(--menu-height,100vh - 86px) - env(safe-area-inset-bottom,0px));
+  }
   #site-links a, #site-links .external { padding:13px 3px; border:0; border-radius:0; font-size:15px; justify-content:space-between; }
   #site-links a+a { border-top:1px solid #cbe8ff29; }
   #site-links a::after { display:none; }
   @media(max-height:360px) {
-    #site-links.open { max-height:calc(100dvh - 78px); padding-block:5px; }
-    #site-links a, #site-links .external { min-height:44px; padding-block:7px; }
+    #site-links.open { padding-top:5px; padding-bottom:5px; }
+    #site-links a, #site-links .external { min-height:44px; padding-top:7px; padding-bottom:7px; }
   }
 }
 
+/* 横握时把五个入口放到同一排，保留页面的可见高度和足够大的触控区。 */
+@media(min-width:580px) and (max-width:780px) and (max-height:440px) {
+  #site-links.open { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) 1.55fr; padding:5px; }
+  #site-links.open a { justify-content:center; padding:8px 0; min-height:46px; font-size:14px; border:0; }
+  #site-links.open a+a { border-left:1px solid #cbe8ff29; }
+  #site-links a[aria-current]::before { left:50%; right:auto; bottom:2px; }
+}
+@media(min-width:781px) and (max-width:960px) and (max-height:560px) {
+  #site-links a+a { margin-left:16px; }
+  #site-links a { font-size:14px; }
+  #site-links .external { padding:6px 10px; }
+}
 /* 触屏保留双指缩放和原生滚动。按住即反馈，松开后不用再点空白处取消悬停。 */
 :root .touch-pressed { filter:brightness(.9); transition-duration:0s; }
 @media(hover:none),(pointer:coarse) {
-  :is(button,a,summary,.modes label,.thinking) {
+  button,a,summary,.modes label,.thinking {
     touch-action:manipulation;
     -webkit-tap-highlight-color:transparent;
   }
@@ -100,7 +123,7 @@ body { border:0; }
 
 /* 内页共用导航和排版，各页的插画和控件见 interior.css。 */
 .inside { scroll-padding-top:20px; }
-.inside .wrap, .inside .site-bar { width:min(90%,1140px); }
+.inside .wrap, .inside .site-bar { width:90%; width:min(90%,1140px); }
 .inside .site-bar { min-height:78px; }
 .inside .campus-logo img { width:151px; }
 .inside .skyline { position:absolute; inset:0 0 auto; height:355px; z-index:-1; background-color:#07346e; }
@@ -203,45 +226,98 @@ thead th { background:#e5eff9; color:#224c75; }
 .up-link[hidden] { display:none; }
 @media(hover:none),(pointer:coarse) {
   .inside { scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
-  .up-link { bottom:max(18px,env(safe-area-inset-bottom)); }
+  .up-link { bottom:max(18px,env(safe-area-inset-bottom)); right:max(14px,env(safe-area-inset-right)); }
 }
-/* 以合成层平移、缩放和渐显完成过渡。旧页保持铺满视口，避免边缘闪白。 */
+/* 整页只做合成层渐显和位移。旧页始终铺满屏幕，校名沿用跨页的同一条运动轨迹。 */
 @keyframes arrive { from { opacity:0; transform:translateY(8px); } }
-@keyframes lake-open { from { opacity:0; transform:translateY(14px); } }
-@keyframes records-open { from { opacity:0; transform:translateX(min(4vw,30px)); } }
-@keyframes lamp-open { from { opacity:0; transform:scale(1.045); } }
-@keyframes leave { to { transform:scale(1.012); } }
-@keyframes search-in { from { opacity:.32; transform:translateX(-8px); } }
-@keyframes chat-in { from { opacity:.32; transform:translateX(8px); } }
-@keyframes menu-unfold { from { opacity:.12; transform:translateY(-6px) scaleY(.96); } }
 @keyframes appear { from { opacity:0; } }
+@keyframes lake-open { from { opacity:0; transform:translateY(var(--lift)) scale(1.015); } }
+@keyframes lotus-open { from { opacity:0; transform:translateX(var(--slide)) scale(1.04); } }
+@keyframes records-open { from { opacity:0; transform:translateX(var(--slide)); } }
+@keyframes lamp-open { from { opacity:.06; transform:scale(1.075); } }
+@keyframes leave { to { transform:scale(1.026); } }
+@keyframes search-in { from { opacity:.2; transform:translateX(-12px); } }
+@keyframes chat-in { from { opacity:.2; transform:translateY(10px); } }
+@keyframes menu-unfold { from { opacity:.08; transform:translateY(-5px) scale(.965,.92); } }
+@keyframes gleam {
+  0% { opacity:0; transform:translateX(0) scaleX(.16); }
+  35% { opacity:.85; }
+  100% { opacity:0; transform:translateX(300%) scaleX(.44); }
+}
+@keyframes sparkle { from { opacity:.35; transform:rotate(-32deg) scale(.64); } }
+@keyframes page-turn { from { opacity:.15; transform:translateX(13px); } }
+
 @media(max-width:780px),(max-aspect-ratio:11/10) { html.landing { --origin:34% 67%; } }
 @media(prefers-reduced-motion:no-preference){
-  @view-transition { navigation:auto; }
-  html { scroll-behavior:smooth; --page-duration:.38s; }
-  @media(pointer:coarse),(max-width:780px) { html { --page-duration:.31s; } }
-  ::view-transition { pointer-events:none; }
-  ::view-transition-old(root),::view-transition-new(root) {
-    mix-blend-mode:normal; animation:var(--page-duration) cubic-bezier(.24,.65,.22,1) both;
+  html { scroll-behavior:smooth; --page-duration:.42s; --lift:22px; --slide:38px; }
+  html.returning { --lift:-22px; --slide:-38px; }
+  @media(pointer:coarse),(max-width:780px) {
+    html { --page-duration:.33s; --lift:14px; --slide:22px; }
+    html.returning { --lift:-14px; --slide:-22px; }
   }
-  ::view-transition-old(root) { animation-name:leave; }
-  .landing::view-transition-new(root) { animation-name:lamp-open; transform-origin:var(--origin,58% 48%); }
-  .records::view-transition-new(root) { animation-name:records-open; }
-  .home::view-transition-new(root) { animation-name:lake-open; }
-  ::view-transition-group(school-name) { animation-duration:var(--page-duration); animation-timing-function:var(--ease); }
-  .campus-logo { view-transition-name:school-name; }
-  /* 直接打开页面时逐项呈现，跨页时跟随整页，避免同一段标题移动两次。 */
-  .landing:not(.from-campus) .welcome-copy > *, .inside:not(.from-campus) .mast > :not(form) { animation:arrive .42s var(--ease) backwards; }
+  /* 整页快照需要浏览器能隔离校名过渡组。部分早期实现从长问答列表进入统计页会退出。 */
+  @supports (view-transition-group:contain) {
+    @view-transition { navigation:auto; }
+    ::view-transition { pointer-events:none; }
+    ::view-transition-old(root),::view-transition-new(root) {
+      mix-blend-mode:normal; animation:var(--page-duration) cubic-bezier(.23,.68,.2,1) both;
+    }
+    ::view-transition-old(root) { animation-name:leave; }
+    .landing::view-transition-new(root) { animation-name:lamp-open; transform-origin:var(--origin,58% 48%); }
+    .records::view-transition-new(root) { animation-name:records-open; }
+    .home::view-transition-new(root) { animation-name:lake-open; transform-origin:50% 78%; }
+    .home.enter-ai::view-transition-new(root) { animation-name:lotus-open; transform-origin:70% 35%; }
+    ::view-transition-group(school-name) { animation-duration:var(--page-duration); animation-timing-function:var(--ease); }
+    .campus-logo { view-transition-name:school-name; view-transition-group:contain; }
+  }
+
+  /* 地址直达或没有跨页快照时，只展开标题、题签和按钮。 */
+  .landing:not(.from-campus) .welcome-copy > *,
+  .inside:not(.from-campus) .mast > :not(form) { animation:arrive .42s var(--ease) backwards; }
   .landing:not(.from-campus) .welcome-copy h1 { animation-delay:.05s; }
   .landing:not(.from-campus) .welcome-copy .introduction { animation-delay:.1s; }
   .landing:not(.from-campus) .welcome-copy .welcome-links { animation-delay:.15s; }
+  .inside:not(.from-campus):not(.switched) .skyline::before,
+  .inside:not(.from-campus):not(.switched) .skyline > .scene-fx {
+    animation:appear .46s var(--ease) backwards;
+  }
+  .home:not(.from-campus) .mast > h1 { animation-name:search-in; }
+  .home.enter-ai:not(.from-campus) .mast > h1 { animation-name:chat-in; }
+  .records:not(.from-campus) .mast > :not(form) { animation-name:page-turn; }
+  .inside:not(.from-campus) .mast > .subtitle { animation-delay:.06s; }
+  .records:not(.from-campus) .mast > nav { animation-delay:.11s; }
+
+  /* 一缕反光沿导航分隔线掠过，问答方式切回时反向。 */
+  .site-bar::after,.home.ai-mode .site-bar::before {
+    content:""; pointer-events:none; position:absolute; bottom:-4px; left:0; width:25%; height:7px;
+    color:var(--gold); opacity:0; animation:gleam .7s .045s var(--ease);
+    background:radial-gradient(ellipse 50% 13% at center,currentColor,transparent),
+      radial-gradient(ellipse 3% 50% at center,currentColor,transparent);
+  }
+  .landing[data-scene=day] .site-bar::after { color:#1163a2; }
+  .home.switched .site-bar::after { animation:gleam .53s ease-out reverse; }
+  .home.ai-mode .site-bar::after { content:none; }
+  .home.switched.ai-mode .site-bar::before { animation-duration:.53s; }
   .up-link:not([hidden]),.result:not([hidden]),.entry[open] .reply,.turn,.program-info,#filters[open] .fields {
     animation:arrive .24s var(--ease) backwards;
   }
-  #site-links.open { transform-origin:top; animation:menu-unfold .2s var(--ease) backwards; }
-  .switched #local-search:not([hidden]),.switched .mast :is(#title,#subtitle) { animation:search-in .24s var(--ease) backwards; }
-  .switched #chat:not([hidden]),.switched:has(#ask[data-mode=ai]) .mast :is(#title,#subtitle) { animation:chat-in .24s var(--ease) backwards; }
-  #site-links a,.modes span,.searchbox,.copy,#categories button,.mast nav a,#group-years button, .link-btn { transition:background-color .2s, border-color .2s, color .2s, box-shadow .2s; }
+  #site-links.open { transform-origin:95% 0; animation:menu-unfold .22s var(--ease) backwards; }
+  #site-links.open a { animation:arrive .19s var(--ease) backwards; }
+  #site-links.open a:nth-child(2) { animation-delay:.025s; }
+  #site-links.open a:nth-child(3) { animation-delay:.05s; }
+  #site-links.open a:nth-child(4) { animation-delay:.075s; }
+  #site-links.open a:nth-child(5) { animation-delay:.1s; }
+  .switched #local-search:not([hidden]),.switched .mast #title,.switched .mast #subtitle {
+    animation:search-in .25s var(--ease) backwards;
+  }
+  .switched #chat:not([hidden]),.switched.ai-mode .mast #title,.switched.ai-mode .mast #subtitle {
+    animation:chat-in .3s var(--ease) backwards;
+  }
+  .switched .mast #subtitle { animation-delay:.04s; }
+  .switched .modes input:checked + span svg { animation:sparkle .33s var(--ease); }
+  #site-links a,.modes span,.searchbox,.copy,#categories button,.mast nav a,#group-years button, .link-btn {
+    transition:background-color .2s, border-color .2s, color .2s, box-shadow .2s;
+  }
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after { transition:none !important; animation:none !important; }

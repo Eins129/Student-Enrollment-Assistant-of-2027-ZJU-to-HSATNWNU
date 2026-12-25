@@ -13,7 +13,7 @@
 body, h1, h2, h3, p, ul { margin: 0; }
 body { border-top: 4px solid var(--ink); }
 [hidden] { display: none !important; }
-:empty:is(.notice, #conditions, #summary) { display: none; }
+.notice:empty, #conditions:empty, #summary:empty { display: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button, summary, select { cursor: pointer; }
 button { background: none; padding: 0; border: 0; }
@@ -42,7 +42,7 @@ h1 { font: 700 clamp(23px, 5.7vw, 36px)/1.35 "Songti SC", "STSong", "SimSun", se
 .toolbar { flex-wrap: wrap; gap: 8px 12px; }
 .modes { gap: 3px; padding: 3px; border-radius: 10px; background: #eff3f6; }
 .modes label { position: relative; cursor: pointer; }
-.modes input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.modes input { position: absolute; top: 0; left: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .modes span { font-size: 14px; font-weight: 600; color: #435972; border-radius: 7px; padding: 7px 10px; gap: 6px; }
 .modes label:hover span { background: #dfe8ef; }
 .modes input:checked + span { background: var(--action); color: #fff; box-shadow: 0 2px 5px #162d521f; }
@@ -129,8 +129,8 @@ footer .links a { font-size: 13px; }
   #categories button { font-size: 13px; padding-inline: 10px; }
   #subcategories { gap: 2px; }
   #subcategories button { font-size: 13px; }
-  .entry > summary:has(.tag) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding-block: 14px; }
-  .entry > summary:has(.tag)::after { grid-area: 1 / 2 / 3 / 3; }
+  :not(.ranked) > li > .entry > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding-block: 14px; }
+  :not(.ranked) > li > .entry > summary::after { grid-area: 1 / 2 / 3 / 3; }
   .entry .tag { color: var(--muted); }
 }
 @media (min-width: 360px) and (max-width: 430px) {
@@ -196,7 +196,7 @@ footer .links a { font-size: 13px; }
 .prompts strong { display: block; color: var(--action); margin-bottom: 3px; }
 .prompts strong::after { content: " ↗"; float: right; font-weight: 400; }
 .prompts button:hover { background: #e7edf9; }
-#messages { max-height: clamp(200px, 48dvh, 640px); overflow-y: auto; padding: 0 10px 0 2px; margin-bottom: 10px; scrollbar-width: thin; scrollbar-color: #bbc9d9 transparent; overflow-wrap: anywhere; }
+#messages { max-height: 48vh; max-height: clamp(200px, 48vh, 640px); max-height: clamp(200px, 48dvh, 640px); overflow-y: auto; padding: 0 10px 0 2px; margin-bottom: 10px; scrollbar-width: thin; scrollbar-color: #bbc9d9 transparent; overflow-wrap: anywhere; }
 .turn { padding: 18px 0 8px; }
 .user-question { background: #eaf0fa; border-radius: 14px 14px 2px; margin: 0 0 18px auto; width: fit-content; max-width: 86%; white-space: pre-wrap; padding: 10px 16px; }
 .speaker { color: var(--action); font-size: 13px; font-weight: 650; margin-bottom: 7px; }
@@ -209,7 +209,7 @@ footer .links a { font-size: 13px; }
 .formatted code { background: #edf2f7; padding: 2px 4px; border-radius: 4px; }
 .composer { border: 1px solid #a7b8cf; border-radius: 12px; padding: 12px; }
 .composer:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px #3d508f14; }
-#chat-input { display: block; padding: 0 2px; margin: 0; border: none; outline: none; resize: none; min-height: 54px; max-height: min(25dvh, 220px); }
+#chat-input { display: block; padding: 0 2px; margin: 0; border: none; outline: none; resize: none; min-height: 54px; max-height: 25vh; max-height: min(25vh, 220px); max-height: min(25dvh, 220px); }
 .actions, .actions button, .thinking, .thinking span { display: flex; align-items: center; }
 .actions { margin-top: 9px; gap: 12px; color: var(--muted); font-size: 12px; }
 .thinking { gap: 6px; cursor: pointer; font-size: 13px; }
@@ -236,6 +236,7 @@ footer .links a { font-size: 13px; }
   .shortcut, #chat-status:not(:empty) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .actions button { margin-left: auto; padding-inline: 12px; }
   #messages { padding: 0 4px; }
+  #chat-input, #question { font-size: 16px; }
   .composer { padding: 10px; }
   #suggestions { padding: 10px 0 12px; }
   #chat { margin-top: 10px; }

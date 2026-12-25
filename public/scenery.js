@@ -1,3 +1,4 @@
+import {setupDialog} from './dialog.js';
 import {unlitShore} from './lamps.js';
 import {paintScene} from './paintings.js';
 
@@ -41,7 +42,7 @@ open.innerHTML = `<svg class="pen" viewBox="0 0 24 24" aria-hidden="true">
 </svg><span>校园画卷</span>`;
 document.querySelector('.section-name').append(open);
 
-const gallery = document.createElement('dialog');
+const gallery = setupDialog(document.createElement('dialog'));
 gallery.className = 'gallery';
 gallery.setAttribute('aria-label', '校园画卷');
 gallery.innerHTML = `
@@ -140,7 +141,7 @@ function draw(now) {
     ctx.rect(0,0,width,height);
     ctx.clip();
     if(index===0){
-      daylight??=unlitShore(large?image:cover,(width,height)=>
+      if(!daylight)daylight=unlitShore(large?image:cover,(width,height)=>
         Object.assign(document.createElement('canvas'),{width,height}));
       ctx.drawImage(daylight.strip,daylight.x,daylight.y);
     }
@@ -210,26 +211,37 @@ function updateCover(){
   refresh();
 }
 if(search)new MutationObserver(updateCover).observe(search,{attributes:true,attributeFilter:['data-mode']});
-const resize=new ResizeObserver(refresh);
-resize.observe(banner);
-resize.observe(detail);
-new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting;
-  if(!gallery.open)refresh();
-}).observe(sky);
-new MutationObserver(refresh).observe(gallery,{attributes:true,attributeFilter:['open']});
+if(window.ResizeObserver){
+  const resize=new ResizeObserver(refresh);
+  resize.observe(banner);
+  resize.observe(detail);
+}else window.addEventListener('resize',refresh);
+if(window.IntersectionObserver){
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(!gallery.open)refresh();
+  }).observe(sky);
+}else visible=true;
+
+// 部分内核仅在 details 上派发 toggle。始终按查看器的实际开关状态锁定背景与刷新动效。
+function viewerState(){
+  photoOpen=!!document.querySelector('.photo-viewer[open]');
+  document.documentElement.classList.toggle('viewing',gallery.open || photoOpen);
+  refresh();
+}
+new MutationObserver(viewerState).observe(gallery,{attributes:true,attributeFilter:['open']});
+window.addEventListener('photochange',viewerState);
 for(const img of [image,cover])img.addEventListener('load',refresh);
 window.addEventListener('scroll',()=>{
   if(touch.matches && visible && !gallery.open)scrollingUntil=performance.now()+110;
 },{passive:true});
-// 问答实拍占据顶层时停掉背后的动景，关闭后按当前视口恢复。
 document.addEventListener('toggle',event=>{
-  if(!event.target.matches('.photo-viewer'))return;
-  photoOpen=event.target.open;
-  refresh();
+  if(event.target.matches('.photo-viewer'))viewerState();
 },true);
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('pageshow',refresh);
-reduce.addEventListener('change',refresh);
-touch.addEventListener('change',refresh);
+for(const query of [reduce,touch]){
+  if(query.addEventListener)query.addEventListener('change',refresh);
+  else query.addListener(refresh);
+}
 updateCover();

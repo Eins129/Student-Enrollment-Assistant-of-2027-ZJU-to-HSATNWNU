@@ -14,6 +14,7 @@ public/*
 !public/ask.html
 !public/header.html
 !public/campus.js
+!public/dialog.js
 !public/campus.css
 !public/art/
 public/art/*
@@ -32,6 +33,7 @@ public/fonts/*
 !public/lake-frame.js
 !public/lake-worker.js
 !public/sky.js
+!public/architecture.js
 !public/shoreline.js
 !public/lamps.js
 !public/water.js

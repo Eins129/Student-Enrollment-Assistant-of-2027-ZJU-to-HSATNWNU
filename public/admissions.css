@@ -28,7 +28,7 @@ td.source { font-size: 13px; }
 td.source a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #91afc9; }
 td.source a + a { margin-left: 12px; }
 .major { min-width: 195px; max-width: 265px; white-space: normal; }
-#major-table :is(th, td), #group-table :is(th, td) { padding-inline: 10px; }
+#major-table th, #major-table td, #group-table th, #group-table td { padding-inline: 10px; }
 .controls { padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.55fr 2fr auto; align-items: end; gap: 12px; background: #eef3f6; border-radius: 12px; margin-bottom: 14px; }
 .controls label { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 650; }
 .controls select, .controls input { min-width: 0; width: 100%; height: 40px; font-size: 15px; font-weight: 400; border-radius: 6px; border: 1px solid #beced9; padding-inline: 7px; background: white; }
@@ -93,7 +93,7 @@ section[id] .program-info p { margin:7px 0; font-size:13px; color:#213f59; line-
 .program-info { position:sticky; left:0; display:grid; grid-template-columns:1.3fr 1fr; gap:24px; padding:12px 18px; max-width:min(1120px,91vw); margin:0; border-left:3px solid #6999b7; background:#f0f6fa; overflow-wrap:anywhere; white-space:normal; }
 .program-info > div:first-child p:first-child { font-weight:650; }
 #major-table .expanded-row td { position:static; background:#f0f6fa; padding:0; border:0; }
-tr:has(.major button[aria-expanded=true]) { background:#f8fcff; }
+tr.expanded { background:#f8fcff; }
 #major-table th.major { vertical-align:top; }
 #major-table td { vertical-align:top; line-height:1.65; }
 .sort-label { margin-left:auto; color:var(--muted); font-size:13px; }
@@ -113,7 +113,7 @@ tr:has(.major button[aria-expanded=true]) { background:#f8fcff; }
   .highlight small { font-size:12px; }
   .highlight strong { line-height:1.15; font-size:26px; }
   #group-years { flex:1; max-width:380px; }
-  #group-years button { flex:1; padding-inline:10px; }
+  #group-years button { flex:1; padding:5px 10px; }
   .major { min-width:145px; max-width:42vw; }
   .program-info { grid-template-columns:1fr; gap:8px; }
   .sort-label { order:3; margin:0; width:100%; }
@@ -125,7 +125,7 @@ tr:has(.major button[aria-expanded=true]) { background:#f8fcff; }
 .chart-switch { display:flex; padding:3px; gap:3px; border:1px solid #ccddeb; border-radius:25px; background:#edf4fb; }
 .chart-switch button { padding:6px 16px; color:#305779; font-size:14px; font-weight:600; border-radius:24px; }
 .chart-switch button[aria-pressed=true] { color:#fff; background:#104880; box-shadow:0 2px 5px #0b346829; }
-#groups .summary-head:has(.chart-switch:not([hidden])) #group-years { margin-left:auto; }
+#groups .summary-head.with-charts #group-years { margin-left:auto; }
 #handbook-study .origin { background:#e1f1ee; color:#0f635b; }
 .handbook-figure {
   margin:12px 0;
@@ -164,8 +164,8 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
 .chart-list small { display:inline-block; margin-left:10px; color:var(--muted); font-size:12px; font-weight:400; }
 .chart-list a { font-weight:700; color:var(--color); margin-right:5px; }
 .chart-list a::after { content:" ↗"; font-weight:400; }
-.chart-list a::before { content:""; position:absolute; inset:0; border-radius:7px; }
-.chart-list li:has(a:focus-visible)::before {
+.chart-list a::before { content:""; position:absolute; top:0;bottom:0;left:0;right:0; border-radius:7px; }
+.chart-list li:focus-within::before {
   content:""; position:absolute; inset:0 -6px; border-radius:7px; outline:2px solid #b37825;
 }
 .chart-list a:focus-visible { outline:none; }
@@ -210,12 +210,12 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
 #study-chart .chart-list li { padding:10px 0; }
 #study-chart .bar-track { height:14px; }
 @media(hover:hover) and (pointer:fine) {
-  .chart-list li:has(a):hover .bar-track { background:#d9e8f4; }
-  .chart-list li:has(a):hover a { text-decoration:underline; }
+  .chart-list li.linked:hover .bar-track { background:#d9e8f4; }
+  .chart-list li.linked:hover a { text-decoration:underline; }
   .chart-switch button[aria-pressed=false]:hover { background:white; }
 }
 @media(max-width:920px) {
-  #groups .summary-head:has(.chart-switch:not([hidden])) .section-heading::after { display:none; }
+  #groups .summary-head.with-charts .section-heading::after { display:none; }
   .handbook-figure { grid-template-columns:minmax(0,1fr) 314px; gap:16px; padding:18px; }
   .handbook-figure h3 { font-size:18px; }
   .chart-note { padding:12px; }
@@ -226,10 +226,10 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
 }
 @media(max-width:780px) {
   .records .mast nav .nav-extra { display:none; }
-  #groups .summary-head:has(.chart-switch:not([hidden])) .section-heading { flex-basis:100%; }
-  #groups .summary-head:has(.chart-switch:not([hidden])) .section-heading::after { display:block; right:0; }
-  #groups .summary-head:has(.chart-switch:not([hidden])) #group-years { flex:1; min-width:0; }
-  #groups #group-years button { min-width:44px; font-size:13px; padding-inline:3px; }
+  #groups .summary-head.with-charts .section-heading { flex-basis:100%; }
+  #groups .summary-head.with-charts .section-heading::after { display:block; right:0; }
+  #groups .summary-head.with-charts #group-years { flex:1; min-width:0; }
+  #groups #group-years button { min-width:44px; font-size:13px; padding:6px 3px; }
   .handbook-figure { grid-template-columns:minmax(0,1fr); padding:10px 16px 14px; }
   .chart-note { padding:15px; }
   .rank-chart .chart-note p { font-size:13px; }
@@ -243,7 +243,7 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
   #groups .summary-head { gap:8px; }
   #groups .section-heading { gap:6px; }
   #groups .section-heading h2 { font-size:18px; }
-  .chart-switch button { padding-inline:9px; font-size:13px; }
+  .chart-switch button { padding:6px 9px; font-size:13px; }
   .chart-list li { column-gap:4px; }
 }
 @media(max-width:460px) {
@@ -256,7 +256,7 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
   #groups .summary-head { gap:7px 5px; }
   #groups #group-years { gap:1px; padding:2px; }
   #groups #group-years button { font-size:12px; }
-  .chart-switch button { min-width:44px; padding-inline:2px; }
+  .chart-switch button { min-width:44px; padding:6px 2px; }
   .chart-switch { gap:1px; }
 }
 @media(prefers-reduced-motion:no-preference) {
@@ -284,7 +284,7 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
 #groups .single-subject { grid-template-columns:minmax(0,1fr); }
 #groups .single-subject h3 { font-size:18px; }
 #handbook > p:first-child { color:#284f66; }
-#handbook li:has(a):active, #group-subjects button:active { background:#e5f2f5; }
+#handbook li.linked:active, #group-subjects button:active { background:#e5f2f5; }
 .rank-chart li a::before { z-index:1; }
 @media(hover:hover) and (pointer:fine) {
   #group-subjects button[aria-pressed=false]:hover, #back-to-groups:hover { background:#eaf3f4; }
@@ -294,7 +294,7 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
 }
 @media(max-width:1100px) {
   #groups .summary-head .section-heading { flex-basis:100%; }
-  #groups .summary-head:has(.chart-switch:not([hidden])) #group-years { margin-left:0; }
+  #groups .summary-head.with-charts #group-years { margin-left:0; }
 }
 @media(max-width:780px),(pointer:coarse) {
   #group-subjects button, #back-to-groups, #group-notes summary, #group-notes a, .program-info a { min-height:44px; }
@@ -319,9 +319,9 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
   #majors-title { font-size:18px; }
   #back-to-groups { padding-inline:8px; font-size:13px; }
   #majors .controls { grid-template-columns:repeat(2,minmax(0,1fr)) auto; gap:10px; padding:12px; }
-  #majors .controls label:is(:nth-child(2),:nth-child(4),:nth-child(5)) { grid-column:span 2; }
+  #majors .controls label:nth-child(2), #majors .controls label:nth-child(4), #majors .controls label:nth-child(5) { grid-column:span 2; }
   #majors #reset-table { padding-inline:6px; min-height:44px; }
-  #majors .controls :is(input,select) { height:44px; }
+  #majors .controls input, #majors .controls select { height:44px; }
   #majors .controls label { gap:3px; }
   #majors .details-title { margin-top:16px; }
   #majors .sort-label { width:auto; margin:0; order:0; }
@@ -329,37 +329,37 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
   #majors .sort-label select { max-width:clamp(128px,49vw,200px); margin-left:4px; height:44px; }
   #majors #export { min-height:44px; padding-inline:10px; }
   #scores th, #scores td { padding-inline:7px; }
-  #scores :is(.science,.arts,.medicine) { min-width:56px; }
+  #scores .science, #scores .arts, #scores .medicine { min-width:56px; }
   /* 直接把同一行表格改排成上下两行，保留原表头和每条数据的关联。 */
-  :is(#group-table,#distribution,#major-table) { max-height:none; overflow:clip; }
-  :is(#group-table,#distribution,#major-table) :is(table,tbody) { display:block; }
-  :is(#group-table,#distribution,#major-table) thead {
+  #group-table,#distribution,#major-table { max-height:none; overflow:hidden; overflow:clip; }
+  #group-table table, #distribution table, #major-table table, #group-table tbody, #distribution tbody, #major-table tbody { display:block; }
+  #group-table thead, #distribution thead, #major-table thead {
     position:absolute; width:1px; height:1px; margin:-1px;
     overflow:hidden; clip-path:inset(50%); white-space:nowrap;
   }
-  :is(#group-table,#distribution,#major-table) tbody tr {
+  #group-table tbody tr, #distribution tbody tr, #major-table tbody tr {
     display:flex; flex-wrap:wrap; align-items:center; gap:5px 9px; padding:12px 14px;
   }
-  :is(#group-table,#distribution,#major-table) tbody tr + tr { border-top:1px solid #dce7ee; }
-  :is(#group-table,#distribution,#major-table) tbody tr > :is(th,td) {
+  #group-table tbody tr + tr, #distribution tbody tr + tr, #major-table tbody tr + tr { border-top:1px solid #dce7ee; }
+  #group-table tbody tr > *, #distribution tbody tr > *, #major-table tbody tr > * {
     position:static; border:0; padding:0; font-size:13px; min-width:0; line-height:1.5;
   }
-  :is(#group-table,#distribution,#major-table) tr > :empty { display:none; }
-  :is(#group-table,#distribution,#major-table) .track-tag { padding:2px 5px; font-size:12px; }
-  :is(#group-table,#distribution,#major-table) .school { font-weight:600; }
-  :is(#group-table,#distribution,#major-table) tr:not(.expanded-row)::before {
+  #group-table tr > :empty, #distribution tr > :empty, #major-table tr > :empty { display:none; }
+  #group-table .track-tag, #distribution .track-tag, #major-table .track-tag { padding:2px 5px; font-size:12px; }
+  #group-table .school, #distribution .school, #major-table .school { font-weight:600; }
+  #group-table tr:not(.expanded-row)::before, #distribution tr:not(.expanded-row)::before, #major-table tr:not(.expanded-row)::before {
     content:""; order:1; flex:0 0 100%; height:0; margin-block:-2px;
   }
-  :is(#group-table,#distribution,#major-table) tbody tr > td.num {
+  #group-table tbody tr > td.num, #distribution tbody tr > td.num, #major-table tbody tr > td.num {
     order:2; flex:1 1 auto; text-align:left; font-weight:650; font-size:16px; color:#0c477c;
   }
-  :is(#group-table,#distribution,#major-table) tbody td.num::before {
+  #group-table tbody td.num::before, #distribution tbody td.num::before, #major-table tbody td.num::before {
     content:attr(data-label); display:block; font-size:12px; font-weight:400; color:var(--muted);
   }
   #group-table tbody tr > td.group { order:2; min-width:53px; color:var(--blue); font-weight:600; }
   #group-table tbody tr > .group a { display:inline-flex; align-items:center; min-height:40px; padding-inline:6px; }
   #group-table tbody tr > .group a::before { inset:-2px; }
-  #group-table .group:not(:has(a))::after, #major-table td.group::after { content:" 组"; }
+  #group-table .group:not(.linked)::after, #major-table td.group::after { content:" 组"; }
   #group-table tbody tr > td.rank { color:#0a7269; }
   #group-table .source { order:3; }
   #group-table .source a { display:inline-flex; align-items:center; min-height:44px; }
@@ -370,8 +370,8 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
     flex:1; display:grid; grid-template-columns:auto 2.2ch minmax(24px,1fr); gap:5px;
   }
   #distribution tbody tr > td.admitted { margin-left:auto; }
-  #distribution tbody tr:has(.admitted) > td.plan { grid-template-columns:auto 2.2ch minmax(15px,1fr); }
-  #distribution tbody tr:has(.admitted) > td.admitted { min-width:74px; }
+  #distribution.with-admitted tbody tr > td.plan { grid-template-columns:auto 2.2ch minmax(15px,1fr); }
+  #distribution.with-admitted tbody tr > td.admitted { min-width:74px; }
   #distribution tbody tr > td.count { min-width:80px; }
   #distribution tbody td.plan progress { display:block; order:1; align-self:center; height:9px; width:100%; margin:0; min-width:0; }
   #major-table tbody th.major { flex:0 0 100%; max-width:none; }
@@ -380,13 +380,13 @@ section[id] .chart-note p { margin:16px 0 0; font-size:14px; text-wrap:pretty; }
   #major-table tbody tr > td.num { flex:0 1 auto; min-width:56px; padding-right:6px; }
   #major-table tbody tr > td.num::before { white-space:normal; }
   /* 学制、再选要求、学费和完整来源均可在专业名称下展开，避免重复显示。 */
-  #major-table tbody td:is(.duration,.requirements,.tuition) { display:none; }
+  #major-table tbody td.duration,#major-table tbody td.requirements,#major-table tbody td.tuition { display:none; }
   #major-table tbody tr.expanded-row { padding:0; border-top:none; }
   #major-table .expanded-row td { width:100%; }
   #major-table .program-info { position:static; max-width:none; padding:10px 14px; }
 }
 @media(max-width:375px) {
-  :is(#group-table,#distribution,#major-table) tbody tr { padding-inline:9px; column-gap:6px; }
+  #group-table tbody tr, #distribution tbody tr, #major-table tbody tr { padding-inline:9px; column-gap:6px; }
   #majors .controls { padding:8px; gap:8px; }
   #majors .controls select { padding-inline:4px; }
   #majors #reset-table { padding-inline:3px; }

@@ -1,6 +1,8 @@
 /* 启真湖畔。以同一个画框给建筑、湖面、近岸灯座定位。 */
 .landing {
-  --shell:min(86%,1480px);
+  --shell:86%;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
   --title:#072f5e;
   --text:#153c5d;
   --trim:#885113;
@@ -23,17 +25,21 @@
   --sky:#061d47;
 }
 .landing body {
-  min-height:100svh;
+  min-height:var(--view-height,100vh);
+  min-height:100dvh;
   display:grid;
   grid-template-rows:auto 1fr auto;
   isolation:isolate;
   position:relative;
 }
+@media(min-width:1101px) {
+  .landing .site-bar,.welcome,.welcome-base { max-width:1480px; }
+}
 .panorama {
-  position:absolute; z-index:-1; inset:0; overflow:hidden; pointer-events:none;
+  position:absolute; top:0; right:0; bottom:0; left:0; z-index:-1; overflow:hidden; pointer-events:none;
   background:var(--sky) url("/art/shore.webp") center/cover no-repeat;
 }
-#lake,.panorama::before,.panorama::after { position:absolute; inset:0; width:100%; height:100%; }
+#lake,.panorama::before,.panorama::after { position:absolute; top:0; left:0; width:100%; height:100%; }
 #lake { display:block; opacity:0; }
 #lake.ready { opacity:1; }
 [data-scene=night] .panorama { background-color:#0a3366; background-blend-mode:multiply; }
@@ -41,7 +47,7 @@
 [data-scene=day] .panorama:not(.static) { background:linear-gradient(#58aee6,#d7f3f7 61%,#64b5ca 78%,#08365e); }
 [data-scene=night] .panorama:not(.static) { background:linear-gradient(#041533,#16497a 65%,#09214b); }
 [data-scene=day] .introduction { text-shadow:0 1px 5px #f3fcffe0; }
-@media(min-width:781px) and (max-width:1050px) and (aspect-ratio>11/10) {
+@media(min-width:781px) and (max-width:1050px) and (min-aspect-ratio:1101/1000) {
   .landing .panorama::before {
     background:linear-gradient(#f2fbffbb,transparent 24%),
       linear-gradient(90deg,#f3fcfff7,#edf8fff0 33%,#e9f5ffb8 46%,transparent 57%);
@@ -55,6 +61,7 @@
 .panorama::before {
   background:linear-gradient(180deg,#eaf7ffe6,transparent 25%),
     linear-gradient(90deg,#f3fbffff,#eff9fff2 25%,#edf8ffbc 36%,transparent 54%);
+  -webkit-mask-image:linear-gradient(black 54%,#000a 69%,transparent 89%);
   mask-image:linear-gradient(black 54%,#000a 69%,transparent 89%);
 }
 .panorama::after {
@@ -65,11 +72,11 @@
 .panorama::before { opacity:var(--daylight,1); }
 .panorama::after { opacity:calc(1 - var(--daylight,1)); }
 .landing body::after {
-  content:""; position:absolute; pointer-events:none; inset:auto 0 0; height:max(115px,17svh);
+  content:""; position:absolute; pointer-events:none; bottom:0; left:0; right:0; height:115px; height:max(115px,17svh);
   z-index:-1; background:linear-gradient(0deg,#041c3bfa,#05204199 45%,transparent);
 }
 /* 日光下校标转为求是蓝，夜间用原白色校标。 */
-.landing .site-bar { min-height:clamp(82px,11.4svh,118px); }
+.landing .site-bar { min-height:88px; min-height:clamp(82px,11.4svh,118px); }
 [data-scene=day] .campus-logo img {
   filter:brightness(0) saturate(100%) invert(17%) sepia(90%) saturate(1634%) hue-rotate(191deg) brightness(90%);
 }
@@ -83,12 +90,13 @@
   [data-scene=day] #site-links .external:hover { background:white; }
   [data-scene=day] #site-links a::after { background:#095090; }
 }
-.welcome { align-self:center; padding:clamp(41px,6svh,98px) 0 clamp(80px,13svh,196px); }
+.welcome { align-self:center; padding:48px 0 80px; padding:clamp(41px,6svh,98px) 0 clamp(80px,13svh,196px); }
 .welcome-copy { width:fit-content; }
 .motto { font-size:clamp(16px,1.22vw,21px); color:var(--trim); letter-spacing:.55em; gap:15px; }
 .motto::before,.motto::after { content:""; height:1px; width:52px; background:linear-gradient(90deg,transparent,currentColor); }
 .motto::after { transform:rotate(180deg); margin-left:-.55em; }
 .welcome h1 {
+  font:700 48px/1.35 var(--serif);
   font:700 clamp(44px,min(4.65vw,8.35svh),82px)/1.35 var(--serif);
   letter-spacing:.046em; margin:18px 0 24px -.035em; color:var(--title);
 }
@@ -96,8 +104,9 @@
 .introduction { font-size:clamp(16px,1.23vw,21px); letter-spacing:.02em; line-height:1.96; font-weight:450; }
 [data-scene=night] .welcome-copy { text-shadow:0 2px 12px #0116348a; }
 [data-scene=day] .welcome h1 { text-shadow:0 1px 9px #f6fdff80; }
-.welcome-links { gap:18px; margin-top:clamp(27px,4.2svh,58px); }
+.welcome-links { --spacing:18px; margin-top:28px; margin-top:clamp(27px,4.2svh,58px); }
 .welcome-links a {
+  min-height:54px; padding:0 22px;
   min-height:clamp(54px,4vw,64px); padding:0 clamp(20px,1.9vw,34px);
   justify-content:center; gap:10px; border:1px solid var(--edge); border-radius:6px 19px;
   background:var(--button-bg); color:var(--title);
@@ -107,10 +116,10 @@
 .welcome-links .go { gap:23px; border-color:transparent; background:var(--cta); color:var(--on-cta); }
 .welcome-links a { position:relative; isolation:isolate; overflow:hidden; }
 .welcome-links .go::before {
-  content:""; position:absolute; inset:4px; border-radius:3px 15px;
-  border:1px solid color-mix(in srgb,var(--on-cta) 26%,transparent); pointer-events:none;
+  content:""; position:absolute; top:4px; left:4px; right:4px; bottom:4px; border-radius:3px 15px;
+  border:1px solid #ffffff40; border:1px solid color-mix(in srgb,var(--on-cta) 26%,transparent); pointer-events:none;
 }
-.welcome-links .archives { border-radius:26px 6px 6px 26px; }
+.welcome-links .archives { margin-left:var(--spacing); border-radius:26px 6px 6px 26px; }
 .welcome-links a::after {
   content:""; position:absolute; z-index:-1; inset:0;
   background:linear-gradient(115deg,transparent 30%,#fff3 46%,transparent 65%);
@@ -129,7 +138,7 @@
 .welcome-base {
   border-color:#f6faff52;
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 20px;
-  font-size:13px; color:#fff; padding:14px 0 clamp(20px,3.4svh,42px); line-height:1.65;
+  font-size:13px; color:#fff; padding:14px 0 24px; padding:14px 0 clamp(20px,3.4svh,42px); line-height:1.65;
   text-shadow:0 1px 5px #001b40;
 }
 .credits { display:flex; align-items:center; gap:0 20px; flex-wrap:wrap; }
@@ -139,7 +148,7 @@
   min-height:44px; width:156px; padding:0 16px; font-weight:500; font-size:14px;
 }
 .day-switch::before {
-  content:""; position:absolute; inset:4px 50% 4px 4px; z-index:-1;
+  content:""; position:absolute; top:4px; right:50%; bottom:4px; left:4px; z-index:-1;
   border-radius:40px; background:#fff4d9; box-shadow:0 2px 8px #03192e3d;
 }
 .day-switch[aria-checked=true]::before { transform:translateX(100%); }
@@ -175,38 +184,41 @@
   .welcome-base { padding-block:9px 16px; }
 }
 @media(max-width:780px),(max-aspect-ratio:11/10){
-  .landing { --shell:88%; --space:clamp(213px,33svh,465px); }
-  .landing .site-bar { min-height:clamp(68px,8.6svh,96px); }
+  .landing { --shell:88%; --space:33vh; }
+  @supports(height:1svh){ .landing { --space:clamp(213px,33svh,465px); } }
+  .landing .site-bar { min-height:68px; min-height:clamp(68px,8.6svh,96px); }
   .panorama::before {
     background:linear-gradient(155deg,#effafffc,#eef9ff9e 46%,transparent 72%);
+    -webkit-mask-image:linear-gradient(black 37%,transparent 67%);
     mask-image:linear-gradient(black 37%,transparent 67%);
   }
   .panorama::after { background:linear-gradient(155deg,#021433b0,#04153b62 43%,transparent 66%); }
   .landing body::after { height:97px; }
-  .welcome { align-self:start; padding:clamp(23px,4.3svh,74px) 0 var(--space); }
+  .welcome { align-self:start; padding:26px 0 var(--space); padding:clamp(23px,4.3svh,74px) 0 var(--space); }
   .motto { font-size:15px; gap:11px; }
   .motto::before,.motto::after { width:35px; }
-  .welcome h1 { font-size:clamp(30px,9.25vw,54px); line-height:1.4; margin:11px 0 16px -.03em; }
-  .introduction { max-width:29em; font-size:clamp(14px,3.75vw,17px); line-height:1.85; text-wrap:balance; }
+  .welcome h1 { font-size:9.25vw; font-size:clamp(30px,9.25vw,54px); line-height:1.4; margin:11px 0 16px -.03em; }
+  .introduction { max-width:29em; font-size:14px; font-size:clamp(14px,3.75vw,17px); line-height:1.85; text-wrap:balance; }
   .introduction br { display:none; }
-  .welcome-links { gap:12px; margin-top:22px; }
+  .welcome-links { --spacing:12px; margin-top:22px; }
   .welcome-links a { min-height:46px; padding:0 16px; font-size:14px; gap:7px; border-radius:5px 15px; }
   .welcome-links .go { gap:13px; }
   .welcome-links .go svg { width:23px; }
-  .welcome-base { border-top:none; flex-direction:row; justify-content:space-between; gap:5px; width:94%; padding:5px 0 max(12px,env(safe-area-inset-bottom)); }
+  .welcome-base { border-top:none; flex-direction:row; justify-content:space-between; gap:5px; width:94%; padding:5px 0 12px; padding:5px 0 max(12px,env(safe-area-inset-bottom)); }
   .credits { flex-direction:column; gap:2px; font-size:11px; }
   .day-switch { width:134px; font-size:13px; padding-inline:13px; gap:4px; }
   .day-switch svg { width:16px; }
   .filing { text-align:center; }
 }
 @media(max-width:780px) and (max-height:745px){
-  .landing { --space:clamp(134px,calc(100svh - 434px),230px); }
+  .landing { --space:25vh; }
+  @supports(height:1svh){ .landing { --space:clamp(134px,calc(100svh - 434px),230px); } }
   .landing .site-bar { min-height:60px; }
   .welcome { padding-top:15px; }
-  .welcome h1 { margin-block:6px 10px; font-size:min(9.2vw,36px); }
+  .welcome h1 { margin:6px 0 10px -.03em; font-size:min(9.2vw,36px); }
   .introduction { font-size:14px; }
   .welcome-links { margin-top:15px; }
-  .welcome-base { gap:4px; padding-bottom:7px; }
+  .welcome-base { gap:4px; padding-bottom:7px; padding-bottom:max(7px,env(safe-area-inset-bottom)); }
 }
 @media(max-width:370px){
   .welcome-links a { font-size:13px; padding-inline:12px; }
@@ -217,4 +229,62 @@
 @media(max-height:650px) and (max-width:780px) {
   .introduction { font-size:13px; }
   .welcome { padding-top:10px; }
+}
+
+/* 横屏小窗沿用宽景，左侧排文字，右侧保留星辰灯和双塔。 */
+@media(min-width:520px) and (min-aspect-ratio:5/4) and (max-height:560px){
+  html.landing { --origin:59% 47%; --shell:90%; }
+  .landing .site-bar { min-height:52px; }
+  .landing .campus-logo img { width:126px; }
+  .landing .panorama::before {
+    background:linear-gradient(#effaffcf,transparent 26%),
+      linear-gradient(90deg,#f3fbfffb,#edf8fff2 32%,#eaf5ff96 47%,transparent 58%);
+    -webkit-mask-image:linear-gradient(black 65%,#000b 76%,transparent 92%);
+    mask-image:linear-gradient(black 65%,#000b 76%,transparent 92%);
+  }
+  .landing .panorama::after {
+    background:linear-gradient(90deg,#031637eb,#06234ca6 36%,transparent 58%),
+      linear-gradient(#021132af,transparent 29%);
+  }
+  .landing body::after { height:78px; }
+  .welcome { align-self:center; padding:6px 0; }
+  .welcome-copy { max-width:52vw; }
+  .motto { font-size:13px; gap:10px; }
+  .motto::before,.motto::after { width:29px; }
+  .welcome h1 { margin:4px 0 7px -.02em; line-height:1.24; font-size:26px; font-size:clamp(24px,8vh,37px); }
+  .introduction { font-size:12px; font-size:clamp(12px,1.72vw,14px); line-height:1.55; letter-spacing:0; }
+  .introduction br { display:block; }
+  .welcome-links { --spacing:9px; margin-top:12px; }
+  .welcome-links a { min-height:44px; padding:0 12px; font-size:13px; gap:6px; }
+  .welcome-links .go { gap:10px; }
+  .welcome-links .go svg { width:22px; }
+  .welcome-base { width:90%; padding:4px 0 6px; padding-bottom:max(6px,env(safe-area-inset-bottom)); font-size:11px; border-top:none; }
+  .credits { gap:0; line-height:1.55; }
+  .day-switch { width:132px; font-size:13px; padding:0 13px; gap:4px; }
+  .day-switch svg { width:16px; }
+}
+@media(orientation:landscape) and (max-height:560px){
+  .welcome,.welcome-base { max-width:calc(100% - 2 * var(--side-safe) - 24px); }
+}
+@media(max-height:355px) and (min-width:520px) {
+  .welcome { padding:2px 0; }
+  .welcome-links { margin-top:7px; }
+  .welcome h1 { margin-top:2px; margin-bottom:4px; }
+  .welcome-links a { padding:0 10px; }
+  .introduction br { display:none; }
+}
+
+/* 宽屏逐步展开文字区，限定最大字号，让星辰灯和双塔始终在标题右侧。 */
+@media(min-width:1920px) and (min-height:920px){
+  .landing .site-bar,.welcome,.welcome-base { max-width:clamp(1480px,77vw,2640px); }
+  .landing .site-bar { min-height:clamp(118px,6.15vw,170px); }
+  .landing .campus-logo img { width:clamp(198px,10.3vw,292px); }
+  .landing #site-links a { font-size:clamp(15px,.8vw,23px); }
+  .landing #site-links .external { font-size:clamp(14px,.74vw,21px); padding:.5em 1.07em; }
+  .motto,.introduction { font-size:clamp(21px,1.1vw,32px); }
+  .welcome h1 { font-size:clamp(82px,min(4.28vw,8.35vh),140px); margin-block:.22em .3em; }
+  .welcome-links a { font-size:clamp(20px,1.04vw,28px); min-height:3.2em; padding-inline:1.7em; }
+  .welcome-base { font-size:clamp(13px,.68vw,19px); }
+  .day-switch { font-size:clamp(14px,.73vw,20px); width:11.1em; min-height:3.14em; padding:0 1.15em; }
+  .day-switch svg { width:1.33em; height:1.33em; }
 }
