@@ -1,6 +1,8 @@
 name = "student-enrollment-assistant-of-2027-zju-to-hsatnwnu"
 main = "cloudflare/worker.mjs"
 compatibility_date = "2026-06-01"
+# 保持 DeepSeek 请求拒绝重定向，避免密钥被转发。
+compatibility_flags = ["fetch_redirect_error"]
 preview_urls = false
 
 [build]
