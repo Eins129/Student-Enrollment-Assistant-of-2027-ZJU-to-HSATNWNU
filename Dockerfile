@@ -1,6 +1,6 @@
 FROM node:24-alpine
 WORKDIR /app
-COPY server.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs ./
+COPY server.mjs web-assets.mjs http-policy.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs ./
 COPY data/*.json ./data/
 COPY public/photos/*.webp ./public/photos/
 COPY public/index.html public/app.js public/match.mjs public/style.css ./public/
@@ -12,6 +12,8 @@ COPY public/sky.js public/architecture.js public/shoreline.js public/lamps.js pu
 COPY public/art/ink-lake.svg public/art/ink-lotus.svg public/art/ink-ginkgo.svg ./public/art/
 COPY public/art/shore.webp public/art/lotus.webp public/art/library.webp ./public/art/
 COPY public/fonts/sans-sc.woff2 public/fonts/serif-sc.woff2 public/fonts/OFL-sans.txt public/fonts/OFL-serif.txt ./public/fonts/
+COPY public/record-routes.mjs public/record-views.css public/record-charts.js public/record-charts.css ./public/
+COPY public/art/lagoon.webp public/art/grove.webp public/art/portal.webp public/art/lamplit.webp public/art/ink-arches.svg public/art/ink-study.svg ./public/art/
 USER node
-ENV HOST=0.0.0.0 PORT=3000 SITE_MODE=public
+ENV HOST=0.0.0.0 PORT=3000
 CMD ["node", "server.mjs"]

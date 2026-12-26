@@ -57,9 +57,8 @@ body { border:0; }
 
 .motto,.section-name { display:flex; align-items:center; gap:16px; letter-spacing:.5em; font-family:var(--serif); font-size:17px; font-weight:600; color:var(--gold); }
 .motto::before,.section-name::before { content:""; width:46px; height:1px; background:currentColor; }
-#demo::before { content:""; display:inline-block; margin-right:7px; height:6px; width:6px; border-radius:50%; background:var(--gold); vertical-align:.15em; }
 .filing { flex-basis:100%; }
-.filing a { color:white; }
+.landing .filing a { color:white; }
 @media(max-width:780px){
   .site-bar { min-height:72px; }
   .campus-logo img { width:144px; }
@@ -131,8 +130,6 @@ body { border:0; }
 .inside .mast h1 { color:#fff; font:650 clamp(30px,3vw,40px)/1.4 var(--serif); margin:8px 0 0; letter-spacing:.025em; }
 .section-name { font-size:13px; gap:10px; font-family:inherit; font-weight:500; letter-spacing:.19em; }
 .section-name::before { width:26px; }
-.section-name #demo { padding-left:12px; font-size:12px; border-left:1px solid #ffffff52; color:#e3edff; letter-spacing:.03em; line-height:1.12; }
-.section-name #demo::before { content:none; }
 .inside .subtitle { color:#e1eeff; margin:6px 0 0; font-size:15px; }
 .inside h2 { color:#13375c; letter-spacing:.03em; font-size:22px; }
 .inside h2:not(#result-question)::before { content:""; display:inline-block; width:4px; border-radius:3px; height:.93em; background:#155594; margin-right:10px; vertical-align:-.065em; }
@@ -194,7 +191,6 @@ thead th { background:#e5eff9; color:#224c75; }
   .inside .mast h1 { font-size:clamp(23px,6.4vw,30px); }
   .inside .subtitle { font-size:13px; }
   .section-name { font-size:12px; }
-  .section-name #demo { font-size:11px; }
   .inside .site-bar { min-height:65px; }
   .inside .campus-logo img { width:132px; }
   #ask { border-radius:14px; padding:13px 12px 12px; margin-top:19px; }

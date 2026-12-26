@@ -1,3 +1,4 @@
+import {applySite} from './campus.js';
 import {setupDialog} from './dialog.js';
 import {rankQuestions,inScope} from './match.mjs';
 
@@ -34,7 +35,7 @@ let topic = '';
 let category = '';
 let illustrated = false;
 const photoFilter = byId('illustrated');
-let demo = true;
+let allowAI = false;
 let ready = false;
 let requestId = 0;
 let aiAvailable = false;
@@ -279,9 +280,7 @@ function renderAnswer(data, admissions = '') {
     references.append(node('summary','参考来源与查询入口 · '+sources.length),linkList(sources));
     body.append(references);
   } else if(sources.length) body.append(node('h3','参考来源与查询入口'),linkList(sources));
-  // 答复复制时保留演示和 AI 标识。
   const text = [
-    demo ? '【内部演示·内容待复核】' : '',
     data.ai === true ? '【AI 生成，请核对原文】' : '',
     data.answer,
     note,
@@ -517,7 +516,6 @@ function updateMode() {
   byId('subtitle').textContent = ai ? '咨询招生政策、专业选择、备考和校园生活' : '查阅浙江大学在甘肃的招生资料';
   byId('chat-feedback').textContent = '';
   byId('service').textContent = !ai ? '输入关键词或大致问法，按相关性查找'
-    : !ready ? '正在检查 AI 服务…'
     : aiAvailable ? 'DeepSeek · 回答仅供参考，请核对重要信息'
     : 'AI 服务未启用，当前仅返回本地检索结果';
   byId('chat').hidden = !ai;
@@ -555,8 +553,17 @@ for (const radio of form.querySelectorAll('input[name=mode]')) {
     updateMode();
   });
 }
+function requestedMode() {
+  if (!allowAI && location.hash === '#ai') {
+    history.replaceState(null, '', '/ask');
+    document.documentElement.classList.remove('enter-ai');
+    window.dispatchEvent(new Event('modechange'));
+  }
+  return location.hash === '#ai' ? 'ai' : 'normal';
+}
 function readMode() {
-  const mode = location.hash === '#ai' ? 'ai' : 'normal';
+  if (!ready) return;
+  const mode = requestedMode();
   if (mode === form.elements.namedItem('mode').value) return;
   clearAnswer();
   form.elements.namedItem('mode').value = mode;
@@ -680,7 +687,7 @@ form.addEventListener('submit', async event => {
   activeRequest = new AbortController();
   result.hidden = true;
   setBusy(true);
-  byId('notice').textContent = '正在检索本地资料…';
+  byId('notice').textContent = '正在检索招生资料…';
   const params = formValues();
   params.question = params.question.trim();
   if(topic) params.topic=topic;
@@ -908,37 +915,21 @@ async function askAI() {
   }
 }
 
-function setupFooter(info) {
-  const footer = document.querySelector('footer');
-  if (info.owner) footer.append(node('p', '主办单位　' + info.owner));
-  if (info.contact) footer.append(node('p', '咨询与纠错　' + info.contact));
-  const registrations = [];
-  if (info.icp) registrations.push({ title: info.icp, url: 'https://beian.miit.gov.cn/' });
-  if (info.police && info.policeUrl) registrations.push({ title: info.police, url: info.policeUrl });
-  if (registrations.length) footer.append(linkList(validLinks(registrations)));
-}
-
 async function init() {
-  // 先采用入口指定的模式，不等整份题库传完再更换横幅。
-  form.elements.namedItem('mode').value = location.hash === '#ai' ? 'ai' : 'normal';
-  updateMode();
   byId('notice').textContent = '正在加载常见问题…';
   try {
     const data = await request('/api/faq');
-    demo = data.mode !== 'public';
-    byId('demo').hidden = !demo;
+    applySite(data);
+    allowAI = data.allowAI !== false;
+    form.querySelector('.modes').hidden = !allowAI;
+    form.querySelector('input[value="ai"]').disabled = !allowAI;
     items = data.items;
     byId('links').append(linkList(validLinks(data.links)));
-    if (data.footer) setupFooter(data.footer);
     aiAvailable = data.ai === true;
-    if (!demo) {
-      const link = byId('school-intro').querySelector('a');
-      link.href = '/admissions#groups';
-      link.textContent = '甘肃专业组分组表';
-    }
     setupPhotoLinks();
     setupCategories();
     byId('notice').textContent = '';
+    form.elements.namedItem('mode').value = requestedMode();
     ready = true;
     updateMode();
     openTopicLink();

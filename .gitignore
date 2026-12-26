@@ -21,7 +21,11 @@ backups/
 .DS_Store
 Thumbs.db
 
-# Share the project's VS Code settings and test tasks only.
+# Share the project's VS Code settings and tasks only.
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
+
+/dist/
+.wrangler/
+.dev.vars*

@@ -19,10 +19,7 @@
       "能源与环境系统工程"
     ],
     "alternateSource": "ma21",
-    "includesSource": "ma21",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "includesSource": "ma21"
   },
   {
     "year": 2026,
@@ -43,10 +40,7 @@
     "includes": [
       "材料科学与工程",
       "高分子材料与工程"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -63,10 +57,7 @@
     "majorCode": "B1",
     "majorCodeSource": "ma34",
     "duration": "4年",
-    "tuition": 6900,
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "tuition": 6900
   },
   {
     "year": 2026,
@@ -89,10 +80,7 @@
       "生态学",
       "化学",
       "地理信息科学"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -113,10 +101,7 @@
       "计算机科学与技术",
       "软件工程",
       "信息安全"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -137,10 +122,7 @@
       "电子科学与技术",
       "微电子科学与工程",
       "信息工程"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -162,10 +144,7 @@
       "海洋工程与技术",
       "海洋科学"
     ],
-    "note": "海洋科学含与信息工程的双学士学位项目。前两年在紫金港校区，后两年在舟山校区。投档成绩应达到所在省份特殊类型招生控制分数线。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "海洋科学含与信息工程的双学士学位项目。前两年在紫金港校区，后两年在舟山校区。投档成绩应达到所在省份特殊类型招生控制分数线。"
   },
   {
     "year": 2026,
@@ -188,10 +167,7 @@
       "建筑学",
       "城乡规划"
     ],
-    "note": "建筑学可为四年制工学学位或五年制建筑学学位。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "建筑学可为四年制工学学位或五年制建筑学学位。"
   },
   {
     "year": 2026,
@@ -211,10 +187,7 @@
     "includes": [
       "人工智能",
       "智能工程与创意设计"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -237,10 +210,7 @@
       "电子信息工程",
       "生物医学工程",
       "飞行器设计与工程"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -266,10 +236,7 @@
       "会计学",
       "工商管理"
     ],
-    "note": "含数字金融双学士学位项目，涉及金融学和数学与应用数学。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "含数字金融双学士学位项目，涉及金融学和数学与应用数学。"
   },
   {
     "year": 2026,
@@ -290,10 +257,7 @@
     "includes": [
       "物理学",
       "工程力学"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -309,10 +273,7 @@
     "groupSource": "sv04",
     "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
     "duration": "4年",
-    "tuition": 5300,
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "tuition": 5300
   },
   {
     "year": 2026,
@@ -344,10 +305,7 @@
       "电子信息工程",
       "储能科学与工程"
     ],
-    "note": "理工类专业任选。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "理工类专业任选。"
   },
   {
     "year": 2026,
@@ -369,10 +327,7 @@
       "海洋工程与技术",
       "海洋科学"
     ],
-    "note": "海洋科学含与信息工程的双学士学位项目。前两年在紫金港校区，后两年在舟山校区。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "海洋科学含与信息工程的双学士学位项目。前两年在紫金港校区，后两年在舟山校区。"
   },
   {
     "year": 2026,
@@ -392,10 +347,7 @@
     "includes": [
       "材料科学与工程",
       "高分子材料与工程"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -416,10 +368,7 @@
       "机械工程",
       "自动化",
       "储能科学与工程"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -451,10 +400,7 @@
       "土地资源管理",
       "法学"
     ],
-    "note": "人文社科类专业任选。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "人文社科类专业任选。"
   },
   {
     "year": 2026,
@@ -474,10 +420,7 @@
     "includes": [
       "物理学",
       "工程力学"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -498,10 +441,7 @@
       "数学与应用数学",
       "信息与计算科学",
       "统计学"
-    ],
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    ]
   },
   {
     "year": 2026,
@@ -519,10 +459,7 @@
     "majorCodeSource": "ma34",
     "duration": "4年",
     "tuition": 5300,
-    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。"
   },
   {
     "year": 2026,
@@ -546,10 +483,7 @@
       "环境科学",
       "环境工程"
     ],
-    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。"
   },
   {
     "year": 2026,
@@ -572,10 +506,7 @@
       "过程装备与控制工程",
       "能源与环境系统工程"
     ],
-    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。"
   },
   {
     "year": 2026,
@@ -597,10 +528,7 @@
       "人工智能",
       "智能工程与创意设计"
     ],
-    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "note": "投档成绩应达到所在省份特殊类型招生控制分数线。"
   },
   {
     "year": 2026,
@@ -616,10 +544,7 @@
     "groupSource": "sv05",
     "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
     "duration": "5年",
-    "tuition": 6000,
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "tuition": 6000
   },
   {
     "year": 2026,
@@ -635,10 +560,7 @@
     "groupSource": "sv05",
     "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
     "duration": "5年",
-    "tuition": 6000,
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "tuition": 6000
   },
   {
     "year": 2026,
@@ -654,10 +576,7 @@
     "groupSource": "sv05",
     "groupBasis": "按院校、科类、计划类别及选科对应唯一专业组",
     "duration": "4年",
-    "tuition": 6000,
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "tuition": 6000
   },
   {
     "year": 2025,
@@ -674,10 +593,7 @@
     "plan": 5,
     "planSource": "ma12",
     "majorCode": "AQ",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -694,10 +610,7 @@
     "plan": 4,
     "planSource": "ma12",
     "majorCode": "AU",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -714,10 +627,7 @@
     "plan": 3,
     "planSource": "ma12",
     "majorCode": "AS",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -734,10 +644,7 @@
     "plan": 5,
     "planSource": "ma12",
     "majorCode": "AW",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -754,10 +661,7 @@
     "plan": 4,
     "planSource": "ma12",
     "majorCode": "AR",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -774,10 +678,7 @@
     "plan": 8,
     "planSource": "ma12",
     "majorCode": "AT",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -794,10 +695,7 @@
     "plan": 3,
     "planSource": "ma12",
     "majorCode": "AV",
-    "majorCodeSource": "ma33",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorCodeSource": "ma33"
   },
   {
     "year": 2025,
@@ -812,10 +710,7 @@
     "rank": 158,
     "source": "ma19",
     "plan": 4,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -830,10 +725,7 @@
     "rank": 158,
     "source": "ma19",
     "plan": 7,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -848,10 +740,7 @@
     "rank": 147,
     "source": "ma19",
     "plan": 2,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -866,10 +755,7 @@
     "rank": 119,
     "source": "ma19",
     "plan": 3,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -884,10 +770,7 @@
     "rank": 111,
     "source": "ma19",
     "plan": 2,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -902,10 +785,7 @@
     "rank": 111,
     "source": "ma19",
     "plan": 2,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -920,10 +800,7 @@
     "rank": 77,
     "source": "ma19",
     "plan": 1,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -938,10 +815,7 @@
     "rank": 97,
     "source": "ma20",
     "plan": 2,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -956,10 +830,7 @@
     "rank": 84,
     "source": "ma20",
     "plan": 1,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -974,10 +845,7 @@
     "rank": 531,
     "source": "ma26",
     "plan": 2,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2025,
@@ -992,10 +860,7 @@
     "rank": 434,
     "source": "ma26",
     "plan": 1,
-    "planSource": "ma12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma12"
   },
   {
     "year": 2024,
@@ -1016,10 +881,7 @@
     "avg": 639,
     "avgSource": "ma30",
     "max": 653,
-    "maxSource": "ma30",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma30"
   },
   {
     "year": 2024,
@@ -1037,10 +899,7 @@
     "admittedSource": "ma11",
     "trackSource": "ma31",
     "plan": 4,
-    "planSource": "ma16",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma16"
   },
   {
     "year": 2024,
@@ -1057,10 +916,7 @@
     "plan": 5,
     "planSource": "ma16",
     "admitted": 5,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1077,10 +933,7 @@
     "plan": 2,
     "planSource": "ma16",
     "admitted": 2,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1097,10 +950,7 @@
     "plan": 4,
     "planSource": "ma16",
     "admitted": 4,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1118,10 +968,7 @@
     "planSource": "ma16",
     "admitted": 9,
     "admittedSource": "ma11",
-    "majorSource": "ma32",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "majorSource": "ma32"
   },
   {
     "year": 2024,
@@ -1138,10 +985,7 @@
     "plan": 3,
     "planSource": "ma16",
     "admitted": 3,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1158,10 +1002,7 @@
     "plan": 7,
     "planSource": "ma16",
     "admitted": 16,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1178,10 +1019,7 @@
     "plan": 1,
     "planSource": "ma16",
     "admitted": 2,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1196,10 +1034,7 @@
     "rank": 81,
     "source": "ma17",
     "plan": 3,
-    "planSource": "ma16",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma16"
   },
   {
     "year": 2024,
@@ -1214,10 +1049,7 @@
     "rank": 81,
     "source": "ma17",
     "plan": 4,
-    "planSource": "ma16",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma16"
   },
   {
     "year": 2024,
@@ -1234,10 +1066,7 @@
     "plan": 1,
     "planSource": "ma16",
     "admitted": 1,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1254,10 +1083,7 @@
     "plan": 2,
     "planSource": "ma16",
     "admitted": 2,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1274,10 +1100,7 @@
     "plan": 1,
     "planSource": "ma16",
     "admitted": 1,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1289,10 +1112,7 @@
     "requirements": "首选物理，再选化学",
     "plan": 1,
     "source": "ma16",
-    "trackSource": "ma31",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "trackSource": "ma31"
   },
   {
     "year": 2024,
@@ -1303,10 +1123,7 @@
     "major": "理科试验班类（含商务大数据分析双学士学位项目）",
     "requirements": "首选物理，再选化学",
     "plan": 3,
-    "source": "ma16",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma16"
   },
   {
     "year": 2024,
@@ -1323,10 +1140,7 @@
     "admitted": 2,
     "admittedSource": "ma11",
     "plan": 2,
-    "planSource": "ma24",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma24"
   },
   {
     "year": 2024,
@@ -1343,10 +1157,7 @@
     "plan": 1,
     "planSource": "ma24",
     "admitted": 1,
-    "admittedSource": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma11"
   },
   {
     "year": 2024,
@@ -1369,10 +1180,7 @@
     "groupSource": "ma30",
     "plan": 1,
     "planSource": "ma30",
-    "requirementsSource": "ma30",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "requirementsSource": "ma30"
   },
   {
     "year": 2024,
@@ -1384,10 +1192,7 @@
     "requirements": "首选物理，再选化学",
     "min": 664,
     "admitted": 2,
-    "source": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma11"
   },
   {
     "year": 2024,
@@ -1399,10 +1204,7 @@
     "requirements": "首选物理，再选化学",
     "min": 664,
     "admitted": 1,
-    "source": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma11"
   },
   {
     "year": 2024,
@@ -1414,10 +1216,7 @@
     "requirements": "首选物理，再选化学",
     "min": 662,
     "admitted": 1,
-    "source": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma11"
   },
   {
     "year": 2024,
@@ -1429,10 +1228,7 @@
     "requirements": "首选物理，再选化学",
     "min": 660,
     "admitted": 1,
-    "source": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma11"
   },
   {
     "year": 2024,
@@ -1444,10 +1240,7 @@
     "requirements": "首选物理，再选化学",
     "min": 651,
     "admitted": 2,
-    "source": "ma11",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma11"
   },
   {
     "year": 2023,
@@ -1457,10 +1250,7 @@
     "school": "浙江大学",
     "major": "工科试验班（建筑与土木）",
     "plan": 1,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1481,10 +1271,7 @@
     "minSource": "ma29",
     "rankSource": "ma29",
     "maxSource": "ma29",
-    "admittedSource": "ma29",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma29"
   },
   {
     "year": 2023,
@@ -1494,10 +1281,7 @@
     "school": "浙江大学",
     "major": "工科试验班（车辆工程、机械工程等）",
     "plan": 4,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1516,10 +1300,7 @@
     "max": 654,
     "maxSource": "ma29",
     "admitted": 6,
-    "admittedSource": "ma29",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma29"
   },
   {
     "year": 2023,
@@ -1529,10 +1310,7 @@
     "school": "浙江大学",
     "major": "工科试验班（材料、化工与高分子）",
     "plan": 3,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1542,10 +1320,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班（含数字金融双学士学位项目）",
     "plan": 2,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1564,10 +1339,7 @@
     "max": 615,
     "maxSource": "ma29",
     "admitted": 1,
-    "admittedSource": "ma29",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma29"
   },
   {
     "year": 2023,
@@ -1586,10 +1358,7 @@
     "max": 652,
     "maxSource": "ma29",
     "admitted": 1,
-    "admittedSource": "ma29",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma29"
   },
   {
     "year": 2023,
@@ -1608,10 +1377,7 @@
     "max": 657,
     "maxSource": "ma29",
     "admitted": 2,
-    "admittedSource": "ma29",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma29"
   },
   {
     "year": 2023,
@@ -1621,10 +1387,7 @@
     "school": "浙江大学",
     "major": "工科试验班（建筑与土木）",
     "plan": 4,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1634,10 +1397,7 @@
     "school": "浙江大学",
     "major": "工科试验班（车辆工程、机械工程等）",
     "plan": 9,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1647,10 +1407,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班（含数字金融双学士学位项目）",
     "plan": 5,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1660,10 +1417,7 @@
     "school": "浙江大学",
     "major": "工科试验班（材料、化工与高分子）",
     "plan": 5,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1673,10 +1427,7 @@
     "school": "浙江大学",
     "major": "理科试验班类（含商务大数据分析双学士学位项目）",
     "plan": 4,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1686,10 +1437,7 @@
     "school": "浙江大学",
     "major": "工科试验班（信息）",
     "plan": 3,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1699,10 +1447,7 @@
     "school": "浙江大学",
     "major": "理科试验班（生命、环境、化学与地学）",
     "plan": 2,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1721,10 +1466,7 @@
     "max": 635,
     "maxSource": "ma29",
     "admitted": 2,
-    "admittedSource": "ma29",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "admittedSource": "ma29"
   },
   {
     "year": 2023,
@@ -1736,10 +1478,7 @@
     "plan": 1,
     "duration": "8年",
     "tuition": 6900,
-    "source": "ma13",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma13"
   },
   {
     "year": 2023,
@@ -1751,10 +1490,7 @@
     "plan": 1,
     "duration": "5年",
     "tuition": 6000,
-    "source": "ma22",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma22"
   },
   {
     "year": 2022,
@@ -1771,10 +1507,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 601,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1791,10 +1524,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 600,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1811,10 +1541,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 641,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1831,10 +1558,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 634,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1851,10 +1575,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 630,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1871,10 +1592,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 641,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1891,10 +1609,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 646,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1911,10 +1626,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 632,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1931,10 +1643,7 @@
     "source": "ma01",
     "planSource": "ma02",
     "max": 641,
-    "maxSource": "ma28",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "maxSource": "ma28"
   },
   {
     "year": 2022,
@@ -1944,10 +1653,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "plan": 1,
-    "source": "ma02",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma02"
   },
   {
     "year": 2022,
@@ -1957,10 +1663,7 @@
     "school": "浙江大学",
     "major": "工科试验班（车辆工程、能源与环境系统工程等）",
     "plan": 4,
-    "source": "ma02",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma02"
   },
   {
     "year": 2022,
@@ -1972,10 +1675,7 @@
     "plan": 4,
     "duration": "5年",
     "tuition": 6000,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2022,
@@ -1987,10 +1687,7 @@
     "plan": 9,
     "duration": "4年",
     "tuition": 6000,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2022,
@@ -2002,10 +1699,7 @@
     "plan": 5,
     "duration": "4年",
     "tuition": 5300,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2022,
@@ -2017,10 +1711,7 @@
     "plan": 5,
     "duration": "4年",
     "tuition": 6000,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2022,
@@ -2032,10 +1723,7 @@
     "plan": 4,
     "duration": "4年",
     "tuition": 5300,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2022,
@@ -2047,10 +1735,7 @@
     "plan": 3,
     "duration": "4年",
     "tuition": 6000,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2022,
@@ -2062,10 +1747,7 @@
     "plan": 2,
     "duration": "4年",
     "tuition": 5300,
-    "source": "sv12",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "sv12"
   },
   {
     "year": 2021,
@@ -2079,10 +1761,7 @@
     "avg": 658,
     "max": 658,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2096,10 +1775,7 @@
     "avg": 656,
     "max": 656,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2113,10 +1789,7 @@
     "avg": 655,
     "max": 655,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2130,10 +1803,7 @@
     "avg": 655,
     "max": 658,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2147,10 +1817,7 @@
     "avg": 652,
     "max": 655,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2164,10 +1831,7 @@
     "avg": 633,
     "max": 633,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2181,10 +1845,7 @@
     "avg": 629,
     "max": 629,
     "source": "ma03",
-    "planSource": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma04"
   },
   {
     "year": 2021,
@@ -2194,10 +1855,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "plan": 1,
-    "source": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma04"
   },
   {
     "year": 2021,
@@ -2207,10 +1865,7 @@
     "school": "浙江大学",
     "major": "工科试验班（材料、化工与高分子）",
     "plan": 3,
-    "source": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma04"
   },
   {
     "year": 2021,
@@ -2220,10 +1875,7 @@
     "school": "浙江大学",
     "major": "医学试验班（竺可桢学院巴德年医学班）",
     "plan": 1,
-    "source": "ma04",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma04"
   },
   {
     "year": 2020,
@@ -2235,10 +1887,7 @@
     "plan": 1,
     "min": 648,
     "source": "ma05",
-    "planSource": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma06"
   },
   {
     "year": 2020,
@@ -2248,10 +1897,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "plan": 1,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2261,10 +1907,7 @@
     "school": "浙江大学",
     "major": "理科试验班类",
     "plan": 3,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2274,10 +1917,7 @@
     "school": "浙江大学",
     "major": "工科试验班（机械与材料）",
     "plan": 2,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2287,10 +1927,7 @@
     "school": "浙江大学",
     "major": "工科试验班（信息）",
     "plan": 6,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2300,10 +1937,7 @@
     "school": "浙江大学",
     "major": "工科试验班（电气与自动化）",
     "plan": 1,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2313,10 +1947,7 @@
     "school": "浙江大学",
     "major": "工科试验班（竺可桢学院图灵班）",
     "plan": 1,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2326,10 +1957,7 @@
     "school": "浙江大学",
     "major": "工科试验班（建筑与土木）",
     "plan": 1,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2339,10 +1967,7 @@
     "school": "浙江大学",
     "major": "工科试验班（航空航天与过程装备）",
     "plan": 2,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2352,10 +1977,7 @@
     "school": "浙江大学",
     "major": "工科试验班（能源、化工与高分子）",
     "plan": 3,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2020,
@@ -2365,10 +1987,7 @@
     "school": "浙江大学",
     "major": "机器人工程（竺可桢学院）",
     "plan": 1,
-    "source": "ma06",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma06"
   },
   {
     "year": 2019,
@@ -2380,10 +1999,7 @@
     "plan": 1,
     "min": 665,
     "source": "ma07",
-    "planSource": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma08"
   },
   {
     "year": 2019,
@@ -2395,10 +2011,7 @@
     "plan": 2,
     "min": 664,
     "source": "ma07",
-    "planSource": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma08"
   },
   {
     "year": 2019,
@@ -2410,10 +2023,7 @@
     "plan": 1,
     "min": 661,
     "source": "ma07",
-    "planSource": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma08"
   },
   {
     "year": 2019,
@@ -2425,10 +2035,7 @@
     "plan": 3,
     "min": 661,
     "source": "ma07",
-    "planSource": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma08"
   },
   {
     "year": 2019,
@@ -2440,10 +2047,7 @@
     "plan": 1,
     "min": 660,
     "source": "ma07",
-    "planSource": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma08"
   },
   {
     "year": 2019,
@@ -2455,10 +2059,7 @@
     "plan": 1,
     "min": 635,
     "source": "ma07",
-    "planSource": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planSource": "ma08"
   },
   {
     "year": 2019,
@@ -2468,10 +2069,7 @@
     "school": "浙江大学",
     "major": "工科试验班（竺可桢学院交叉创新平台）",
     "plan": 1,
-    "source": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma08"
   },
   {
     "year": 2019,
@@ -2481,10 +2079,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "plan": 1,
-    "source": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma08"
   },
   {
     "year": 2019,
@@ -2494,10 +2089,7 @@
     "school": "浙江大学",
     "major": "工科试验班（能源、化工与高分子）",
     "plan": 2,
-    "source": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma08"
   },
   {
     "year": 2019,
@@ -2507,10 +2099,7 @@
     "school": "浙江大学",
     "major": "工科试验班（航空航天与过程装备）",
     "plan": 2,
-    "source": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma08"
   },
   {
     "year": 2019,
@@ -2520,10 +2109,7 @@
     "school": "浙江大学",
     "major": "工科试验班（信息）",
     "plan": 6,
-    "source": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma08"
   },
   {
     "year": 2019,
@@ -2533,10 +2119,7 @@
     "school": "浙江大学",
     "major": "工科试验班（建筑与土木）",
     "plan": 1,
-    "source": "ma08",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma08"
   },
   {
     "year": 2018,
@@ -2546,10 +2129,7 @@
     "school": "浙江大学",
     "major": "工科试验班（竺可桢学院交叉创新平台）",
     "min": 667,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2559,10 +2139,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "min": 666,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2572,10 +2149,7 @@
     "school": "浙江大学",
     "major": "工科试验班（机械与材料）",
     "min": 663,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2585,10 +2159,7 @@
     "school": "浙江大学",
     "major": "工科试验班（建筑与土木）",
     "min": 662,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2598,10 +2169,7 @@
     "school": "浙江大学",
     "major": "理科试验班类（数学、物理等）",
     "min": 661,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2611,10 +2179,7 @@
     "school": "浙江大学",
     "major": "工科试验班（信息）",
     "min": 661,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2624,10 +2189,7 @@
     "school": "浙江大学",
     "major": "理科试验班类（生命环境化学地学）",
     "min": 661,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2637,10 +2199,7 @@
     "school": "浙江大学",
     "major": "工科试验班（能源化工高分子）",
     "min": 660,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2650,10 +2209,7 @@
     "school": "浙江大学",
     "major": "工科试验班（电气与自动化）",
     "min": 660,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2663,10 +2219,7 @@
     "school": "浙江大学",
     "major": "工科试验班（航空航天与过程装备）",
     "min": 660,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2018,
@@ -2676,10 +2229,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "min": 609,
-    "source": "ma09",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma09"
   },
   {
     "year": 2017,
@@ -2689,10 +2239,7 @@
     "school": "浙江大学",
     "major": "理科试验班类",
     "min": 645,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2702,10 +2249,7 @@
     "school": "浙江大学",
     "major": "工科试验班（机械与能源）",
     "min": 645,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2715,10 +2259,7 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "min": 644,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2728,10 +2269,7 @@
     "school": "浙江大学",
     "major": "工科试验班（信息）",
     "min": 644,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2741,10 +2279,7 @@
     "school": "浙江大学",
     "major": "工科试验班（材料与化工）",
     "min": 644,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2754,10 +2289,7 @@
     "school": "浙江大学",
     "major": "工科试验班（建筑与土木）",
     "min": 643,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2767,10 +2299,7 @@
     "school": "浙江大学",
     "major": "工科试验班（电气与自动化）",
     "min": 643,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2780,10 +2309,7 @@
     "school": "浙江大学",
     "major": "工科试验班（竺可桢学院交叉创新平台）",
     "min": 643,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2793,10 +2319,7 @@
     "school": "浙江大学",
     "major": "工科试验班（航空航天与过程装备）",
     "min": 643,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2806,10 +2329,7 @@
     "school": "浙江大学",
     "major": "理科试验班类（生命、环境、化学与地学）",
     "min": 643,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   },
   {
     "year": 2017,
@@ -2819,9 +2339,6 @@
     "school": "浙江大学",
     "major": "社会科学试验班",
     "min": 610,
-    "source": "ma10",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "ma10"
   }
 ]

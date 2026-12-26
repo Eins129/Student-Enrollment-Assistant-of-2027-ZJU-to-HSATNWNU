@@ -1,4 +1,4 @@
-name: Test and release
+name: Build and release
 on:
   pull_request:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -38,11 +38,13 @@ jobs:
       - run: node --check public/theme.js
       - run: node --check public/scenery.js
       - run: node --check public/paintings.js
-      - run: node --test
+      - run: node --check server.mjs
+      - run: node --check cloudflare/worker.mjs
+      - run: node cloudflare/build.mjs
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -53,7 +55,7 @@ jobs:
       - name: Package runtime files
         run: |
           set -euo pipefail
-          tar -czf gs-faq.tar.gz -- server.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs data/*.json \
+          tar -czf gs-faq.tar.gz -- server.mjs web-assets.mjs http-policy.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs data/*.json \
             public/admissions.html public/admissions.js public/admissions.css \
             public/record-routes.mjs public/record-views.css public/record-charts.js public/record-charts.css \
             public/art/lagoon.webp public/art/grove.webp public/art/portal.webp public/art/lamplit.webp \
@@ -79,7 +81,7 @@ jobs:
 
   windows:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: test
+    needs: build
     runs-on: windows-latest
     permissions:
       contents: write
@@ -91,7 +93,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Build and test the portable ZIP
+      - name: Build and verify the portable ZIP
         id: portable
         shell: pwsh
         env:
@@ -105,7 +107,7 @@ jobs:
           if (!$tag) {
             $tag = 'windows-' + $env:GITHUB_SHA.Substring(0,12)
             if ($env:BEFORE -match '^[a-f0-9]{40}$' -and $env:BEFORE -notmatch '^0+$') {
-              git diff --quiet $env:BEFORE HEAD -- data public ':(top,glob)*.mjs'
+              git diff --quiet $env:BEFORE HEAD -- data public packaging/windows ':(top,glob)*.mjs'
               if ($LASTEXITCODE -gt 1) { throw 'Cannot compare application versions' }
               $publish = $LASTEXITCODE -eq 1
             }

@@ -16,10 +16,7 @@
     "batchSource": "sv11",
     "plan": 3,
     "planSource": "ma21",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2026,
@@ -38,10 +35,7 @@
     "batchSource": "sv11",
     "plan": 1,
     "planSource": "ma34",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2026,
@@ -60,10 +54,7 @@
     "batchSource": "sv11",
     "plan": 23,
     "planSource": "ma21",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2026,
@@ -82,10 +73,7 @@
     "batchSource": "sv11",
     "plan": 7,
     "planSource": "ma34",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2026,
@@ -104,10 +92,7 @@
     "batchSource": "sv11",
     "plan": 2,
     "planSource": "ma34",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2026,
@@ -126,10 +111,7 @@
     "batchSource": "sv11",
     "plan": 30,
     "planSource": "ma34",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2026,
@@ -148,10 +130,7 @@
     "batchSource": "sv11",
     "plan": 4,
     "planSource": "ma27",
-    "planBasis": "按同组分专业计划相加",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "planBasis": "按同组分专业计划相加"
   },
   {
     "year": 2025,
@@ -163,10 +142,7 @@
     "requirements": "不限",
     "min": 636,
     "rank": 97,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2025,
@@ -178,10 +154,7 @@
     "requirements": "化学",
     "min": 656,
     "rank": 158,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2025,
@@ -193,10 +166,7 @@
     "requirements": "不限",
     "min": 623,
     "rank": 1340,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2025,
@@ -208,10 +178,7 @@
     "requirements": "化学",
     "min": 635,
     "rank": 728,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2025,
@@ -223,9 +190,6 @@
     "min": 640,
     "rank": 531,
     "source": "gMed25",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "requirements": "化学",
     "requirementsSource": "ma26"
   },
@@ -239,10 +203,7 @@
     "requirements": "不限",
     "min": 640,
     "rank": 99,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2024,
@@ -254,10 +215,7 @@
     "requirements": "化学",
     "min": 670,
     "rank": 147,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2024,
@@ -269,10 +227,7 @@
     "requirements": "不限",
     "min": 634,
     "rank": 1499,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2024,
@@ -284,10 +239,7 @@
     "requirements": "化学",
     "min": 640,
     "rank": 1112,
-    "source": "gGroup",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "source": "gGroup"
   },
   {
     "year": 2024,
@@ -298,9 +250,6 @@
     "min": 663,
     "rank": 292,
     "source": "gMed24",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "group": "001",
     "groupSource": "ma25",
     "requirements": "化学",

@@ -26,9 +26,6 @@
       "sv03"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-all"
   },
@@ -65,9 +62,6 @@
       "ma34"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1"
   },
   {
@@ -96,9 +90,6 @@
       "sv02"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "letter"
     ]
@@ -125,9 +116,6 @@
       "gGroup"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-all"
   },
@@ -154,10 +142,7 @@
       "assistant26",
       "catalog26"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S06",
@@ -189,9 +174,6 @@
       "gsReformCopy"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "handbook-all"
   },
   {
@@ -214,9 +196,6 @@
       "ma34"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1"
   },
   {
@@ -237,10 +216,7 @@
       "gsMethod",
       "gsReg"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S09",
@@ -261,10 +237,7 @@
       "gsService",
       "gsCounty"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S10",
@@ -284,10 +257,7 @@
       "gsMethod",
       "gsReg"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S11",
@@ -313,10 +283,7 @@
       "gsReformCopy",
       "ma34"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S12",
@@ -337,10 +304,7 @@
       "gsMethod",
       "gsReformCopy"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S13",
@@ -363,10 +327,7 @@
       "gsReformCopy",
       "zuMajors"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S14",
@@ -389,10 +350,7 @@
       "lookup26",
       "gsReformCopy"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S15",
@@ -412,10 +370,7 @@
       "gsExtra",
       "gsMethod"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S16",
@@ -436,10 +391,7 @@
       "gsCheck",
       "gsEnd"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S17",
@@ -459,10 +411,7 @@
       "gsEnd",
       "gsMethod"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S18",
@@ -486,10 +435,7 @@
       "v2GSLine",
       "v2Group"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S19",
@@ -514,9 +460,6 @@
       "ma27"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-all"
   },
@@ -540,9 +483,6 @@
       "zuMajors"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-all"
   },
@@ -565,9 +505,6 @@
       "v2Flow"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "letter"
     ]
@@ -591,10 +528,7 @@
       "lookup26",
       "ma21"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S23",
@@ -617,9 +551,6 @@
       "v2Group"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-all"
   },
@@ -641,9 +572,6 @@
       "v2Strong"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -663,10 +591,7 @@
       "moe2030Copy",
       "gs"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S26",
@@ -687,9 +612,6 @@
       "zuMajors"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "majors-2026",
     "handbook": "二·Q1",
     "photos": [
@@ -714,9 +636,6 @@
       "gsMethod"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "handbook-all"
   },
   {
@@ -743,9 +662,6 @@
       "lookup26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-2026"
   },
@@ -770,9 +686,6 @@
       "gsCounty"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q1",
     "chart": "handbook-2026"
   },
@@ -799,9 +712,6 @@
       "ma34"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "majors-2026",
     "handbook": "二·Q1"
   },
@@ -825,9 +735,6 @@
       "zuMajors"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "majors-2026",
     "handbook": "二·Q1"
   },
@@ -850,10 +757,7 @@
       "gsMethod",
       "gsService"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S33",
@@ -875,9 +779,6 @@
       "gsExtra"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "envelope"
     ]
@@ -900,10 +801,7 @@
       "gsSpecial",
       "sv02"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S35",
@@ -923,10 +821,7 @@
       "ma34",
       "catalog26"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "S36",
@@ -948,9 +843,6 @@
       "ug"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "envelope",
       "letter"
@@ -986,9 +878,6 @@
       "v2pTraining"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1015,9 +904,6 @@
       "v2pTraining"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1056,9 +942,6 @@
       "zuCharter"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5"
   },
   {
@@ -1092,9 +975,6 @@
       "zuOfficial"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5"
   },
   {
@@ -1131,9 +1011,6 @@
       "zuTuring"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1166,9 +1043,6 @@
       "ugrad"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q6",
     "chart": "handbook-study"
   },
@@ -1206,9 +1080,6 @@
       "gsCounty"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q12",
     "photos": [
       "moot-court"
@@ -1233,9 +1104,6 @@
       "v2pTraining"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1258,9 +1126,6 @@
       "special26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1283,9 +1148,6 @@
       "v2pTest"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1309,9 +1171,6 @@
       "v2pTest"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1333,9 +1192,6 @@
       "gsMethod"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1358,9 +1214,6 @@
       "v2pTraining"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -1387,9 +1240,6 @@
       "ma19"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "app-contest"
@@ -1420,9 +1270,6 @@
       "ma21"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "engineers"
@@ -1460,9 +1307,6 @@
       "tuneTeaching"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1493,9 +1337,6 @@
       "answers25"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1522,9 +1363,6 @@
       "ma21"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1551,9 +1389,6 @@
       "zuEngTrack"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "engineers"
@@ -1585,9 +1420,6 @@
       "zuNews"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1611,9 +1443,6 @@
       "catalog26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "gripper",
@@ -1642,9 +1471,6 @@
       "ma21"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1672,9 +1498,6 @@
       "answers25"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "liangzhu"
@@ -1697,9 +1520,6 @@
       "zuBasic"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -1727,9 +1547,6 @@
       "assistant26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "binjiang"
@@ -1756,9 +1573,6 @@
       "answers25"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5"
   },
   {
@@ -1781,9 +1595,6 @@
       "transferExample"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5"
   },
   {
@@ -1804,9 +1615,6 @@
       "transferExample"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5",
     "photos": [
       "archive"
@@ -1832,9 +1640,6 @@
       "zuGrad"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q6"
   },
   {
@@ -1857,10 +1662,7 @@
       "zuCharter",
       "zuOfficial"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P31",
@@ -1884,9 +1686,6 @@
       "zuCharter"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "haining-open"
     ]
@@ -1910,10 +1709,7 @@
       "zuCharter",
       "zuAid"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P33",
@@ -1940,10 +1736,7 @@
       "zuCharter",
       "photoEnvelope"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P34",
@@ -1964,10 +1757,7 @@
       "zuGrant",
       "zuAid"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P35",
@@ -1986,10 +1776,7 @@
       "zuFees",
       "zuCharter"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P36",
@@ -2012,10 +1799,7 @@
       "ma21",
       "zuCharter"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P37",
@@ -2038,9 +1822,6 @@
       "tuneTeaching"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "ai-project"
     ]
@@ -2066,9 +1847,6 @@
       "special26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -2090,9 +1868,6 @@
       "special26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q11"
   },
   {
@@ -2116,9 +1891,6 @@
       "ma21"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -2145,9 +1917,6 @@
       "zuCharter"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "liangzhu"
@@ -2174,10 +1943,7 @@
       "gsReg",
       "assistant26"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P43",
@@ -2199,10 +1965,7 @@
       "zuCharter",
       "zuOfficial"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P44",
@@ -2222,9 +1985,6 @@
       "transferExample"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5",
     "photos": [
       "archive"
@@ -2251,9 +2011,6 @@
       "catalog26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q5",
     "photos": [
       "haining-open"
@@ -2278,9 +2035,6 @@
       "zuGrad"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q6"
   },
   {
@@ -2301,9 +2055,6 @@
       "zuRobot"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "robot-dog",
       "gripper"
@@ -2329,10 +2080,7 @@
       "zuOfficial",
       "zuFees"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P49",
@@ -2351,10 +2099,7 @@
     "refs": [
       "zuAid"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "P50",
@@ -2381,9 +2126,6 @@
       "zuRobot"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7",
     "photos": [
       "plant-lab"
@@ -2411,9 +2153,6 @@
       "catalog26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q7"
   },
   {
@@ -2453,9 +2192,6 @@
       "assistant26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q1",
     "chart": "handbook-all"
   },
@@ -2497,9 +2233,6 @@
       "v2h02"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q2"
   },
   {
@@ -2542,9 +2275,6 @@
       "v2h01"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q3"
   },
   {
@@ -2583,9 +2313,6 @@
       "fzSleep"
     ],
     "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q2"
   },
   {
@@ -2623,9 +2350,6 @@
       "fzCare"
     ],
     "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q4"
   },
   {
@@ -2661,9 +2385,6 @@
       "v2h07"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q2"
   },
   {
@@ -2702,9 +2423,6 @@
       "st07"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q3"
   },
   {
@@ -2740,9 +2458,6 @@
       "v2h07"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q5"
   },
   {
@@ -2781,9 +2496,6 @@
       "life"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q5"
   },
   {
@@ -2823,10 +2535,7 @@
       "st06",
       "v2h01"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H11",
@@ -2863,9 +2572,6 @@
       "st17"
     ],
     "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q2"
   },
   {
@@ -2902,9 +2608,6 @@
       "v2h07"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q5"
   },
   {
@@ -2937,10 +2640,7 @@
       "st04",
       "st12"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H14",
@@ -2978,9 +2678,6 @@
       "v2h03"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q5"
   },
   {
@@ -3013,10 +2710,7 @@
       "st06",
       "st07"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H16",
@@ -3047,10 +2741,7 @@
       "st03",
       "v2h08"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H17",
@@ -3084,10 +2775,7 @@
       "st06",
       "st03"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H18",
@@ -3121,10 +2809,7 @@
       "st03",
       "v2h09"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H19",
@@ -3154,10 +2839,7 @@
       "st06",
       "v2h09"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H20",
@@ -3186,10 +2868,7 @@
     "refs": [
       "st07"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H21",
@@ -3220,10 +2899,7 @@
     "refs": [
       "st07"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H22",
@@ -3252,10 +2928,7 @@
     "refs": [
       "st08"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H23",
@@ -3285,10 +2958,7 @@
       "st09",
       "st11"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H24",
@@ -3318,10 +2988,7 @@
       "st06",
       "st10"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H25",
@@ -3348,10 +3015,7 @@
     "refs": [
       "st10"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H26",
@@ -3382,10 +3046,7 @@
       "st11",
       "st19"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H27",
@@ -3423,9 +3084,6 @@
       "fzMood"
     ],
     "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q4"
   },
   {
@@ -3460,10 +3118,7 @@
       "st18",
       "v2h10"
     ],
-    "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "manual"
   },
   {
     "id": "H29",
@@ -3496,10 +3151,7 @@
       "v2h10",
       "fzCare"
     ],
-    "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "manual"
   },
   {
     "id": "H30",
@@ -3528,9 +3180,6 @@
       "v2h04"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q5"
   },
   {
@@ -3564,10 +3213,7 @@
       "v2h02",
       "v2h07"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H32",
@@ -3592,10 +3238,7 @@
       "v2h05",
       "v2h06"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H33",
@@ -3622,10 +3265,7 @@
       "v2h06",
       "v2h07"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H34",
@@ -3655,10 +3295,7 @@
       "v2h08",
       "v2h02"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H35",
@@ -3683,10 +3320,7 @@
       "v2h09",
       "st05"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "H36",
@@ -3711,10 +3345,7 @@
       "v2h11",
       "st12"
     ],
-    "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "manual"
   },
   {
     "id": "H37",
@@ -3742,10 +3373,7 @@
       "v2h13",
       "st06"
     ],
-    "mode": "manual",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "manual"
   },
   {
     "id": "F01",
@@ -3784,9 +3412,6 @@
       "v2Group"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q1",
     "chart": "handbook-all"
   },
@@ -3817,9 +3442,6 @@
       "fzMath"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q3"
   },
   {
@@ -3855,9 +3477,6 @@
       "v2h01"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q3",
     "chart": "handbook-all"
   },
@@ -3884,9 +3503,6 @@
       "gsSpecial"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q1",
     "chart": "handbook-all-history",
     "photos": [
@@ -3916,9 +3532,6 @@
       "gMed25"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q1",
     "chart": "handbook-all-physics"
   },
@@ -3945,9 +3558,6 @@
       "gs"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "majors-2026"
   },
   {
@@ -3983,9 +3593,6 @@
       "fzRecap"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "lanzhou-chem"
     ]
@@ -4012,10 +3619,7 @@
       "special26",
       "v2pTraining"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "F09",
@@ -4045,10 +3649,7 @@
       "fzTalk",
       "contacts"
     ],
-    "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "draftable"
   },
   {
     "id": "F10",
@@ -4074,9 +3675,6 @@
       "gsCounty"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "chart": "handbook-2026"
   },
   {
@@ -4100,9 +3698,6 @@
       "v2h02"
     ],
     "mode": "draftable",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q3"
   },
   {
@@ -4137,9 +3732,6 @@
       "assistant26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "一·Q1",
     "chart": "handbook-all"
   },
@@ -4181,9 +3773,6 @@
       "v2Intern"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q2、Q10",
     "photos": [
       "robot-base"
@@ -4223,9 +3812,6 @@
       "tuneOutcomes24"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q4",
     "chart": "handbook-study",
     "photos": [
@@ -4268,9 +3854,6 @@
       "tuneTeaching"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q8",
     "photos": [
       "robot-dog",
@@ -4301,9 +3884,6 @@
       "tuneCivil27"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q12"
   },
   {
@@ -4334,9 +3914,6 @@
       "tuneTeaching"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q8",
     "photos": [
       "robot-base",
@@ -4368,9 +3945,6 @@
       "zuBdn"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q3",
     "photos": [
       "robot-team"
@@ -4404,9 +3978,6 @@
       "zuGrad"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q4",
     "chart": "handbook-study"
   },
@@ -4430,9 +4001,6 @@
       "zuCharter"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q10",
     "photos": [
       "haining-open"
@@ -4459,9 +4027,6 @@
       "uYear"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q8",
     "photos": [
       "career-help"
@@ -4489,9 +4054,6 @@
       "tuneCivil27"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q8",
     "photos": [
       "yumen"
@@ -4523,9 +4085,6 @@
       "catalog26"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q3"
   },
   {
@@ -4550,9 +4109,6 @@
       "answers25"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q2",
     "photos": [
       "ai-project"
@@ -4586,9 +4142,6 @@
       "tuneCivil27"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q12",
     "chart": "handbook-study",
     "photos": [
@@ -4617,9 +4170,6 @@
       "v2Dine"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "canteen-east"
@@ -4650,9 +4200,6 @@
       "v2Transit"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "gate",
@@ -4684,9 +4231,6 @@
       "v2Taste"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "canteen",
@@ -4714,9 +4258,6 @@
       "v2Transit"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "bus"
@@ -4758,9 +4299,6 @@
       "roomPhoto"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "loft",
@@ -4791,9 +4329,6 @@
       "roomPhoto"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "loft"
     ]
@@ -4816,10 +4351,7 @@
       "v2Dorm",
       "v2Arrival"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "L08",
@@ -4844,10 +4376,7 @@
       "v2Dorm",
       "v2Utility"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "L09",
@@ -4876,9 +4405,6 @@
       "v2Dorm"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "lantian",
       "checkin"
@@ -4909,9 +4435,6 @@
       "roomPhoto"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "bunk",
       "journey"
@@ -4943,9 +4466,6 @@
       "v2Bring"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "parcel",
       "parcel-yuhu"
@@ -4970,10 +4490,7 @@
       "v2Dorm",
       "v2Arrival"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "L13",
@@ -5001,9 +4518,6 @@
       "uFood"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "meals",
@@ -5034,9 +4548,6 @@
       "uFood"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "noodles",
@@ -5067,9 +4578,6 @@
       "v2CardApp"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "canteen-east",
@@ -5099,9 +4607,6 @@
       "uFood"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "yinq",
       "busybites"
@@ -5126,9 +4631,6 @@
       "uFood"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "yuhu",
       "midnight"
@@ -5154,9 +4656,6 @@
       "v2Dine"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "minzu"
     ]
@@ -5179,9 +4678,6 @@
       "uFood"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "canteen",
       "visiting"
@@ -5207,10 +4703,7 @@
       "v2CardApp",
       "v2Dine"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "L21",
@@ -5235,9 +4728,6 @@
       "libPhoto"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "study-hall",
       "library"
@@ -5268,9 +4758,6 @@
       "v2Arrival"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "gate",
@@ -5295,10 +4782,7 @@
     "refs": [
       "v2Net"
     ],
-    "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "mode": "fixed"
   },
   {
     "id": "L24",
@@ -5322,9 +4806,6 @@
       "uYear"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "club-drums",
       "club-music"
@@ -5354,9 +4835,6 @@
       "life"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "handbook": "二·Q9",
     "photos": [
       "lake",
@@ -5388,9 +4866,6 @@
       "v2Lib"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "study-room",
       "group-room"
@@ -5418,9 +4893,6 @@
       "life"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "lamp"
     ]
@@ -5448,9 +4920,6 @@
       "v2Arrival"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "lantian",
       "shuttle"
@@ -5476,9 +4945,6 @@
       "life"
     ],
     "mode": "fixed",
-    "status": "draft",
-    "review": "",
-    "validUntil": "",
     "photos": [
       "visitor-bus"
     ]

@@ -631,7 +631,6 @@ thead th { color:#1d4569; background:#e6eff8; }
   .records .mast nav a { flex:1 1 auto; font-size:clamp(11px,3.1vw,13px); }
   .inside .section-name { gap:6px; letter-spacing:.075em; }
   .inside .section-name::before { width:14px; }
-  .inside .section-name #demo { padding-left:7px; }
   #summary:not(:empty) { width:100%; }
   #chat-privacy, #privacy { font-size:12px; }
 }

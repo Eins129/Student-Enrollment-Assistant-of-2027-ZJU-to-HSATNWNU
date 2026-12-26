@@ -48,6 +48,7 @@ h1 { font: 700 clamp(23px, 5.7vw, 36px)/1.35 "Songti SC", "STSong", "SimSun", se
 .modes input:checked + span { background: var(--action); color: #fff; box-shadow: 0 2px 5px #162d521f; }
 .modes input:focus-visible + span { outline: 3px solid #ba7821; outline-offset: 2px; }
 #service { order: 1; width: 100%; color: var(--muted); font-size: 13px; }
+.modes[hidden] + #service { order:initial; width:auto; flex:1; }
 #ask[data-mode="ai"] #service { color: var(--action); }
 #reset { gap: 4px; margin-left: auto; color: var(--muted); }
 .searchbox { padding: 5px; gap: 4px; margin: 12px 0 4px; border: 1px solid #b0c3d3; border-radius: 11px; }

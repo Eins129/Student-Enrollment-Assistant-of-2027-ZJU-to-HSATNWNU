@@ -1,6 +1,6 @@
 # Student Enrollment Assistant of 2027 ZJU to HSATNWNU
 
-**浙江大学甘肃招生智能辅助平台**
+**浙江大学甘肃招生智能辅助平台 · formal version 1.0**
 
 **[直接下载 Windows x64 免安装版](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/latest/download/ZJU-HSATNWNU-2027-Windows-x64.zip)**　·　[版本记录与历史下载](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)
 
@@ -14,7 +14,7 @@
 
 ## 在本机打开
 
-**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。需要保留本版时可[下载 table adjust 1.0](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/table-adjust-1.0/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
+**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。需要保留本版时可[下载 formal version 1.0](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/formal-version-1.0/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
 
 **GitHub 源码**　使用 [Node.js 24](https://nodejs.org/) 即可运行，无须安装 npm 依赖。下载并解压源码后，在含有 `server.mjs` 的目录执行 `node server.mjs`。用 Git 获取时可执行以下命令。
 
@@ -28,11 +28,11 @@ node server.mjs
 
 在 VS Code 中打开项目目录，也可以通过命令面板选择「任务: 运行任务」→「启动招生问答预览」。修改源码、数据或配置后，重启服务并刷新网页。
 
-## 第一次试用
+## 功能导航
 
 以下链接指向本机默认端口。**正常搜索、照片和历年招生均可离线使用**。查看外部出处和使用 AI 问答需要联网。
 
-| 入口 | 可以试试 |
+| 入口 | 使用方法 |
 | --- | --- |
 | [校园首页](http://127.0.0.1:3000/) | 切到夜晚，看星辰灯和月牙楼双塔依次亮起，灯光随湖面晃动。 |
 | [正常搜索](http://127.0.0.1:3000/ask) | 输入“换专页”或“一个月得花多少钱”，按相关性查看问题，展开答复末尾的来源。 |
@@ -45,7 +45,7 @@ node server.mjs
 
 正常搜索会结合问题、关键词、分类、答复和照片说明匹配同义表达、常见错字及分散的汉字。短问题会列出候选项。查分时仍逐项核对年份、科类、计划类型和专业组，建议保留组号前的零。
 
-### 历年招生 · table adjust 1.0
+### 历年招生
 
 [招生目录](http://127.0.0.1:3000/admissions)保留紫金港图书馆和银杏背景。点击任意一张插画即可进入对应页面，浏览器可直接收藏或分享当前图表地址。
 
@@ -68,7 +68,7 @@ node server.mjs
 
 从 [2026 年物理类位次图](http://127.0.0.1:3000/admissions#handbook-2026-physics)可以进入[专业组 005](http://127.0.0.1:3000/admissions#majors-2026-005-physics-zju-regular)。图和表共用同一份数据。[本科深造去向](http://127.0.0.1:3000/admissions#handbook-study)使用 2024 届资料，各项分母见图中说明，境外升学的子项和总项不能相加。
 
-## 可选功能 · DeepSeek 问答
+## 本机可选功能 · DeepSeek 问答
 
 免安装包和仓库不含个人密钥。要启用 AI，请在 `server.mjs` 所在目录把 `.env.example` 复制为 `.env`。已有配置请直接编辑，保留原来的密钥。在 Windows PowerShell 中可以这样打开文件。
 
@@ -91,45 +91,59 @@ DEEPSEEK_API_KEY=
 
 ## 界面和兼容性
 
-首页以北京时间为起点，每 150 秒演示一次昼夜。手动切换约 3.6 秒，途中可再次切换。日月、路灯、建筑窗光与湖面倒影同步变化。内页的「校园画卷」收录《湖畔晴光》《荷风入画》《书香浙里》《启真暮色》。历年招生另有《启真晓色》《绿荫同行》《南门金秋》《灯下夜读》四幅插画。页眉分别有水面微波、树影、银杏叶和灯光动效，点「校园画卷」可以放大当前场景。灯光和景物经过艺术处理，实际亮灯时间以校园安排为准。
+首页以北京时间为起点，每 150 秒完成一次昼夜循环。手动切换约 3.6 秒，途中可再次切换。日月、路灯、建筑窗光与湖面倒影同步变化。内页的「校园画卷」收录《湖畔晴光》《荷风入画》《书香浙里》《启真暮色》。历年招生另有《启真晓色》《绿荫同行》《南门金秋》《灯下夜读》四幅插画。页眉分别有水面微波、树影、银杏叶和灯光动效，点「校园画卷」可以放大当前场景。灯光和景物经过艺术处理，实际亮灯时间以校园安排为准。
 
 页面在后台时暂停绘制，系统开启「减少动态效果」时停用页面转场与湖景自动动画。程序会按设备绘制速度调整湖面精度，缺少后台绘制、视图过渡、原生弹窗或流式解码能力时使用替代方案。手机支持横竖屏、中文输入法和触控图集，桌面支持键盘导航。
 
-table adjust 1.0 在 Windows 上使用 Edge、Chrome for Testing、Playwright Firefox 和 WebKit 验证桌面及模拟触屏布局。厂商内置浏览器、iPhone 和 macOS Safari 的真机表现仍待逐一确认。
+手机厂商的内置浏览器、iPhone 和 macOS Safari 仍需在对应真机上确认显示效果。
+
+## 部署网站
+
+公开站点提供正常搜索、图文问答、附中专题和全部招生图表。线上不显示 AI 入口，也不接受 AI 请求。密钥只供本机使用。请勿把本机端口转发到公网。
+
+### Cloudflare Workers
+
+1. 在 Workers 中连接此 GitHub 仓库，选择 `main` 分支，根目录使用仓库根目录。项目名与 [wrangler.toml](wrangler.toml) 保持一致，即 `student-enrollment-assistant-of-2027-zju-to-hsatnwnu`。
+2. 构建命令留空，部署命令填写 `npx wrangler deploy`。Wrangler 会先执行 `node cloudflare/build.mjs`，再一并发布静态页面和问答接口。无须上传 `.env` 或配置 DeepSeek 密钥。
+3. 发布后打开站点的 `/api/health` 确认返回 `{"ok":true}`，再检查 `/ask` 和 `/admissions`。在 Worker 的「设置 → 域和路由」中添加自定义域名，确认 HTTPS 能正常访问。
+
+在本机执行 `npx wrangler deploy --dry-run` 可检查打包结果，执行 `npx wrangler dev --local` 可本地运行。构建过程只将清单中的静态资源写入 `dist/`。请保留该目录专用于构建。只上传 `public/` 或 `dist/` 将缺少检索接口。
+
+参考 [Workers Builds 配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)、[自定义构建](https://developers.cloudflare.com/workers/wrangler/custom-builds/)和[自定义域名](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)。
+
+### Docker Compose
+
+如使用自有服务器，按 [.env.example](.env.example) 填写 `DOMAIN` 和适用的页脚信息，执行 `docker compose up -d --build`。容器内服务监听 `0.0.0.0:3000`，由 Caddy 对外提供 HTTPS。请按实际使用条件核实素材授权、站点署名和备案要求。
 
 ## 开发与维护
 
-在项目目录执行 `node --test`，或在 VS Code 运行「提交前检查」。推送到 `main` 或提交拉取请求会触发[自动检查](.github/workflows/release.yml)。
+执行 `node cloudflare/build.mjs`，或在 VS Code 运行「提交前检查」。推送到 `main` 或提交拉取请求会触发[自动检查](.github/workflows/release.yml)。
 
 ### 发布 Windows 免安装版
 
-应用代码、网页或资料更新推送至 `main` 后，GitHub Actions 会在测试通过后[打包](packaging/windows/build.ps1)，解压并启动检查，再将 ZIP 和 SHA-256 校验文件发布到 [Releases](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)。各版本使用相同的 ZIP 文件名，顶部链接自动指向最新版。只改文档时会检查打包流程，保留当前下载版本。
+应用代码、网页或资料更新推送至 `main` 后，GitHub Actions 会在构建通过后[打包](packaging/windows/build.ps1)，解压并启动检查，再将 ZIP 和 SHA-256 校验文件发布到 [Releases](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)。各版本使用相同的 ZIP 文件名，顶部链接自动指向最新版。只改文档时会检查打包流程，保留当前下载版本。
 
-有版本名时，将版本标签与 `main` 一并推送，例如 `git push --atomic origin main refs/tags/最终修正1.1`。未指定版本名时使用 `windows-提交短编号`。原有的 `v*` 标签仍用于 Linux 部署包草稿。
+有版本名时，将版本标签与 `main` 一并推送，例如 `git push --atomic origin main refs/tags/formal-version-1.0`。未指定版本名时使用 `windows-提交短编号`。以 `v` 开头的标签保留给 Linux 部署包。
 
 | 位置 | 用途 |
 | --- | --- |
-| [server.mjs](server.mjs) · [engine.mjs](engine.mjs) | 提供页面和接口，筛选可见资料，组织本地答复与 AI 请求。 |
+| [server.mjs](server.mjs) · [engine.mjs](engine.mjs) | 提供页面和接口，组织本地答复与 AI 请求。 |
 | [public/match.mjs](public/match.mjs) · [admissions.mjs](admissions.mjs) | 浏览器与后端共用的问答排序、招生检索及图表数据。 |
 | [data/faq.json](data/faq.json) · [data/sources.json](data/sources.json) · [data/photos.json](data/photos.json) | 每条问答用唯一编号和 `refs` 关联来源，`photos` 关联实拍，`handbook` 记录手册索引。 |
-| [public/](public/) · [test/](test/) | 页面、动画、字体、照片和自动化测试。 |
+| [public/](public/) · [web-assets.mjs](web-assets.mjs) | 页面、动画、字体、照片和公开资源清单。 |
+| [cloudflare/](cloudflare/) · [wrangler.toml](wrangler.toml) | Workers 接口与静态资源构建。 |
 
-### 本机接口
+### 服务接口
 
 | 请求 | 返回或参数 |
 | --- | --- |
 | `GET /api/health` | 检查服务是否可用。 |
-| `GET /api/faq` | 可见问答、常用链接、运行模式与 AI 功能状态。 |
-| `GET /api/admissions` | 校级原表、专业组、专业明细和来源。本机演示另含手册图表。 |
-| `POST /api/ask` | 以 JSON 发送问题。例如 `{"question":"宿舍有独卫吗"}`。默认正常搜索，指定 `"mode":"ai"` 可请求模型。 |
+| `GET /api/site` | 当前站点是否提供 AI 入口及可选的页脚信息。 |
+| `GET /api/faq` | 问答、常用链接、配图及 AI 功能状态。 |
+| `GET /api/admissions` | 校级原表、专业组、专业明细、手册图表和来源。 |
+| `POST /api/ask` | 以 JSON 发送问题。例如 `{"question":"宿舍有独卫吗"}`。默认正常搜索，配置密钥后，本机可指定 `"mode":"ai"` 请求模型。 |
 
 正常搜索接受 1 至 200 字，支持 `year`、`subject`、`track`、`group`、`topic`、`category` 和 `illustrated` 筛选。AI 模式可传入布尔值 `thinking` 和按用户、助手成对排列的 `history`。请求头 `Accept: application/x-ndjson` 启用逐行响应，`delta` 是新增正文，`result` 是最终结果。
-
-### 仓库公开与网站部署
-
-**公开仓库中的草稿、图片和历史版本均可下载。** 运行模式只决定网站展示哪些内容。默认的 `demo` 只监听本机 `127.0.0.1`，请勿把演示端口转发到公网。网页依赖 Node.js 后端，单独托管静态文件无法运行完整功能。
-
-[Compose 配置](compose.yaml)使用 `SITE_MODE=public`，关闭外部 AI 调用，不提供问答实拍及手册图表。启动前需填写 `DOMAIN`、`SITE_OWNER`、`PUBLIC_CONTACT` 和 `ICP_NO`，并至少有一条经审核且有效的问答。审核通过的资料应有 `status: approved`、审核编号 `review` 与有效期 `validUntil`。**当前问答均为草稿，直接以公开模式启动会停止运行。** 日常预览请按本文开头的本机方式启动。
 
 ## 素材与出处
 

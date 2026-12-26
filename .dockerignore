@@ -1,5 +1,7 @@
 **
 !server.mjs
+!web-assets.mjs
+!http-policy.mjs
 !engine.mjs
 !ai-policy.mjs
 !ai-review.mjs
@@ -54,3 +56,13 @@ public/fonts/*
 !public/art/shore.webp
 !public/photos/
 !public/photos/*.webp
+!public/record-routes.mjs
+!public/record-views.css
+!public/record-charts.js
+!public/record-charts.css
+!public/art/lagoon.webp
+!public/art/grove.webp
+!public/art/portal.webp
+!public/art/lamplit.webp
+!public/art/ink-arches.svg
+!public/art/ink-study.svg

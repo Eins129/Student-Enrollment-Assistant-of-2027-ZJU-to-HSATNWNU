@@ -33,17 +33,26 @@ try {
     }
   } finally { $dist.Dispose() }
 
-  # 打包已提交的文件。工作区中未跟踪的 .env、密钥和临时文件不进入压缩包。
-  git -C "$PSScriptRoot/../.." archive --format=zip --prefix=app/ "--output=$work/app.zip" $revision
+  # 仅从同一提交提取运行文件和启动器模板。构建脚本、配置与开发文档不进入程序包。
+  $files = @(
+    '*.mjs', 'data/*.json', 'public/*.html', 'public/*.css', 'public/*.js', 'public/*.mjs',
+    'public/art/qizhen.png', 'public/art/*.svg', 'public/art/*.webp', 'public/photos/*.webp',
+    'public/fonts/*.woff2', 'public/fonts/OFL-*.txt'
+  ) | ForEach-Object { ":(top,glob)$_" }
+  git -C "$PSScriptRoot/../.." archive --format=zip --prefix=app/ "--output=$work/app.zip" $revision -- @files
   if ($LASTEXITCODE -ne 0) { throw '源码导出失败' }
   [IO.Compression.ZipFile]::ExtractToDirectory("$work/app.zip", $site)
   $unsafe = Get-ChildItem "$site/app" -Recurse -File -Force | Where-Object {
-    $_.Name -match '^(?:\.env(?:\..*)?|API key\.txt|.*\.(key|pem|p12|pfx))$' -and $_.Name -ne '.env.example'
+    $_.Name -match '^(?:\.env(?:\..*)?|API key\.txt|.*\.(key|pem|p12|pfx))$'
   }
   if ($unsafe) { throw '发现不应公开的配置文件，停止打包' }
 
-  $templates = "$site/app/packaging/windows"
+  git -C $PSScriptRoot archive --format=zip "--output=$work/templates.zip" $revision -- launch.mjs start.cmd.in guide.txt.in
+  if ($LASTEXITCODE -ne 0) { throw '启动器导出失败' }
+  $templates = "$work/templates"
+  [IO.Compression.ZipFile]::ExtractToDirectory("$work/templates.zip", $templates)
   Copy-Item -LiteralPath "$templates/launch.mjs" -Destination "$site/launch.mjs"
+  [IO.File]::WriteAllText("$site/app/.env.example", "ENABLE_AI=0`r`nENABLE_SEARCH=0`r`nDEEPSEEK_API_KEY=`r`n")
   [IO.File]::WriteAllText("$site/version.txt", $Version)
   $cmd = [IO.File]::ReadAllText("$templates/start.cmd.in").ReplaceLineEndings("`r`n")
   [IO.File]::WriteAllText("$site/启动招生问答.cmd", $cmd)
@@ -52,8 +61,8 @@ try {
   [IO.File]::WriteAllText("$site/使用说明.txt", $guide, [Text.UTF8Encoding]::new($true))
 
   [IO.Compression.ZipFile]::CreateFromDirectory("$work/bundle", "$work/portable.zip", [IO.Compression.CompressionLevel]::Optimal, $false, [Text.Encoding]::UTF8)
-  [IO.Compression.ZipFile]::ExtractToDirectory("$work/portable.zip", "$work/解压 测试")
-  $check = "$work/解压 测试/$name"
+  [IO.Compression.ZipFile]::ExtractToDirectory("$work/portable.zip", "$work/解压 目录")
+  $check = "$work/解压 目录/$name"
   if (!(Test-Path -LiteralPath "$check/启动招生问答.cmd")) { throw '缺少启动文件' }
   & "$check/runtime/node.exe" "$check/launch.mjs" --check
   if ($LASTEXITCODE -ne 0) { throw '免安装包启动检查失败' }

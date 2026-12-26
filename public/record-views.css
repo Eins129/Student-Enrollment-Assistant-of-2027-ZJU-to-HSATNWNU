@@ -150,7 +150,6 @@ html.records.inside .skyline { height:var(--record-height); height:calc(var(--re
 }
 @media(max-width:375px) {
   .records .open-scenes span { display:none; }
-  .records .section-name #demo { padding-left:6px; }
   .records #record-index .index-desc {font-size:11.5px;}
   .records main>section[id] {padding-inline:8px;}
 }

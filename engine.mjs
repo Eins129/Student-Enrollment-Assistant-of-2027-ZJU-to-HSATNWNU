@@ -1,43 +1,46 @@
 import {shouldRefuse} from './ai-review.mjs';
-import { readFileSync } from 'node:fs';
 import {chat,failureMessage} from './deepseek.mjs';
 import {rankQuestions,inScope} from './public/match.mjs';
 import {lookupAdmission,sourceIds,handbookCharts} from './admissions.mjs';
 
-const load = name => JSON.parse(readFileSync(new URL('./data/' + name + '.json', import.meta.url), 'utf8'));
-export const rawData = Object.fromEntries(['faq','scores','groups','majors','policies','records','sources','photos'].map(k=>[k,load(k)]));
+import faq from './data/faq.json' with {type:'json'};
+import scores from './data/scores.json' with {type:'json'};
+import groups from './data/groups.json' with {type:'json'};
+import majors from './data/majors.json' with {type:'json'};
+import policies from './data/policies.json' with {type:'json'};
+import records from './data/records.json' with {type:'json'};
+import sources from './data/sources.json' with {type:'json'};
+import photos from './data/photos.json' with {type:'json'};
+
+export const rawData = {faq,scores,groups,majors,policies,records,sources,photos};
+export const localHost = host => !host || host==='127.0.0.1' || host==='localhost' || host==='::1';
 const day = () => new Date(Date.now()+8*3600000).toISOString().slice(0,10);
 const normalize = s=>s.normalize('NFKC').toLowerCase().replace(/[\s，。！？、？,.!：:“”]/g,'');
 const overview = ['gs','ug','years','special','contacts'];
 const unique = a=>Array.from(new Set(a.filter(Boolean)));
 export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fetch) {
-  const mode=env.SITE_MODE||'demo';
-  if(!['public','demo'].includes(mode)) throw Error('SITE_MODE 仅支持 demo 或 public');
-  const demo=mode==='demo';
-  const footer=demo ? undefined : {owner:env.SITE_OWNER,contact:env.PUBLIC_CONTACT,icp:env.ICP_NO,
+  const allowAI=localHost(env.HOST);
+  const footerFields={owner:env.SITE_OWNER,contact:env.PUBLIC_CONTACT,icp:env.ICP_NO,
     police:env.POLICE_NO,policeUrl:env.POLICE_URL};
-  if(!demo && ![footer.owner,footer.contact,footer.icp].every(x=>x?.trim())) throw Error('缺少主办单位、公开联系方式或备案号');
-  const key=demo && env.DEEPSEEK_API_KEY?.trim();
+  const footer=Object.values(footerFields).some(v=>v?.trim()) ? footerFields : undefined;
+  const site={allowAI,footer};
+  const key=allowAI && env.DEEPSEEK_API_KEY?.trim();
   const ai=!!key && env.ENABLE_AI==='1', search=ai && env.ENABLE_SEARCH==='1';
-  const visible = r=> (demo && r.status==='draft') ||
-    (r.status==='approved' && r.review?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(r.validUntil) && r.validUntil>=day());
   const refs=ids=>unique(ids).map(id=>{
     const s=db.sources[id];
     if(!s?.title || !s.url.startsWith('https://')) throw Error('来源缺失 '+id);
     return {title:s.title,url:s.url};
   });
-  const rows=()=>db.faq.filter(visible);
   const admissions=()=>{
     const sources={};
-    const readTable=name=>(db[name]||[]).filter(visible).map(({status,review,validUntil,locator,...r})=>{
+    const readTable=name=>(db[name]||[]).map(({locator,...r})=>{
       for(const id of sourceIds(r))sources[id]??=refs([id])[0];
       return r;
     });
-    return {mode,footer,...(demo ? {handbook:handbookCharts} : {}),scores:readTable('scores'),groups:readTable('groups'),majors:readTable('majors'),sources};
+    return {...site,handbook:handbookCharts,scores:readTable('scores'),groups:readTable('groups'),majors:readTable('majors'),sources};
   };
-  // 返校交流的原文索引和照片只在本机演示。题库展开与直接提问复用同一份信息。
+  // 题库展开与直接提问复用同一份手册索引和实拍。
   const extras=f=>{
-    if(!demo)return {};
     const info={};
     if(f.handbook)info.handbook=f.handbook;
     if(f.photos?.length)info.photos=f.photos.map(key=>{
@@ -50,18 +53,18 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     return info;
   };
   const meta=()=>({
-    items:rows().map(f=>{
+    items:db.faq.map(f=>{
       const {id,category,question,keywords,answer}=f;
       return {id,category,question,keywords,answer,sources:refs(f.refs),...extras(f)};
     }),
-    links:refs(overview),mode,ai,search,footer
+    links:refs(overview),...site,ai,search
   });
-  if(!demo && !rows().length) throw Error('没有通过审核且在有效期内的 FAQ，已停止公开启动');
+  if(!db.faq.length) throw Error('问答库为空，无法启动');
   meta();
   const reply=(kind,answer,ids=[])=>({kind,answer,sources:refs(ids)});
   const transfer=()=>reply('人工咨询','暂未找到可以核实的答案。请在浙江大学本科招生网查看相应年度的章程或专业介绍。甘肃志愿填报和投档规则请查省教育考试院。仍无法确认时，可通过招生办的各地咨询渠道核实。',['contacts','ug','gs']);
   const faqItem=(id,kind)=> {
-    const f=rows().find(t=>t.id===id);
+    const f=db.faq.find(t=>t.id===id);
     if(!f) return transfer();
     return {...reply(kind || (f.mode==='manual' ? '建议人工沟通' : '常见问题'),f.answer,f.refs),matchedQuestion:f.question,...extras(f)};
   };
@@ -69,10 +72,10 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
   // 正常搜索不进 AI 审核。两种 AI 响应格式共用同一个入口。
   async function ask(params,signal,onDelta){
     if(params.mode!=='ai'){
-      const matches=rankQuestions(rows().filter(f=>inScope(f,params.topic,params.category,demo && params.illustrated)),params.question,demo ? db.photos : null);
+      const matches=rankQuestions(db.faq.filter(f=>inScope(f,params.topic,params.category,params.illustrated)),params.question,db.photos);
       let result=localAnswer(params,matches);
       // 分类仅限定题库，不改变分数、计划检索，也不覆盖隐私和紧急提示。
-      if(params.illustrated && demo && !matches.length && ['相关问题','人工咨询'].includes(result.kind)) {
+      if(params.illustrated && !matches.length && ['相关问题','人工咨询'].includes(result.kind)) {
         result=reply('图文问答','暂时没有找到对应的实拍。关掉“只看图文”，再试试文字答复。');
       }
       if((params.topic || params.category || params.illustrated) && result.matchedQuestion && !matches.some(({item})=>item.question===result.matchedQuestion)){
@@ -94,7 +97,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     if(!ai)return fallback('当前未启用 AI 问答。');
     let reference;
     if(params.question.length<=200){
-      const exact=rows().find(f=>normalize(f.question)===normalize(params.question));
+      const exact=db.faq.find(f=>normalize(f.question)===normalize(params.question));
       if(exact) {
         // 只向模型提供文字及公开参考链接，省去站内图片路径和跳转信息。
         const {kind,answer,sources}=faqItem(exact.id);
@@ -118,7 +121,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     const privacy=()=>reply('隐私提醒','请删除姓名、电话、账号、证件号码和个人成绩截图等信息后重新提问。个人投档、录取结果请考生本人登录甘肃省教育考试院指定平台查询。',['gs']);
     if(/自杀|自伤|轻生|不想活|伤害自己|活不下去|寻死|跳楼|想死|结束生命/.test(q))
       return reply('请立即寻求帮助','请立即联系身边可信任的成年人陪伴，远离危险环境。若正有人身危险，请立即联系当地紧急救援或前往就近急诊。招生问答无法处理紧急情况。',['care','st15']);
-    const ranked=matches||rankQuestions(rows(),question,demo ? db.photos : null);
+    const ranked=matches||rankQuestions(db.faq,question,db.photos);
     const [first,second]=ranked;
     const filtered=year||subject||track||group;
     if(!filtered && first?.score===1)return faqItem(first.item.id);
@@ -151,11 +154,11 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
       return reply('请确认条件','请每次查询一个招生年度、一种科类和计划、一个专业组。请核对输入文字与筛选条件是否一致。',['years','gs']);
     const y=ys[0]||'', sub=subjects[0]||'', tr=tracks[0]||'', gr=groups[0]||'';
     // 只有明确要看图时才跳转，分数、计划、专项资格等问题仍按原口径处理。
-    if(demo && !tr && !gr && /位次图|专业组统计图|位次梯度|五大专业组/.test(q) && ['S04','S28'].includes(first?.item.id)){
+    if(!tr && !gr && /位次图|专业组统计图|位次梯度|五大专业组/.test(q) && ['S04','S28'].includes(first?.item.id)){
       const schoolSubject=sub || (q.includes('历史')?'历史':'');
       const target=schoolSubject==='物理'?'-physics':schoolSubject==='历史'?'-history':'';
       const period=y || (first.item.id==='S28'?'2026':'all');
-      if(period!=='all' && !db.groups.some(g=>visible(g) && String(g.year)===period && (!schoolSubject||g.subject===schoolSubject+'类'))){
+      if(period!=='all' && !db.groups.some(g=>String(g.year)===period && (!schoolSubject||g.subject===schoolSubject+'类'))){
         return reply('专业组位次图',period+' 年没有可核实的对应专业组位次，请核对当年招生资料。',['gs','years']);
       }
       const answer=faqItem(first.item.id==='S28' && period==='2026'?'S28':'S04');
@@ -173,7 +176,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     if(/年排|年级排名|年级第|年级前|全校第|校排|校内排名|校内第|学校排|高中排名|班级排名/.test(q)) return faqItem('H01');
     if(!/强基|转专业|换专业|转系/.test(q) && /稳吗|稳不|能上|能进浙大|保底|有戏|有希望|冲击|可以冲|概率|保证录取|保录|能录|有把握|可以上|能考上|可不可以上/.test(q)&&/分|浙大|录取|位|省排|稳|保底|有戏|冲击|保录/.test(q)) return faqItem('S06');
     if((y || quantitative) && !/强基|怎么报|怎么查|哪里查|查询入口|资格|截止时间|如何报名/.test(q)){
-      const data=lookupAdmission(db,visible,q,{y,sub,tr,gr});
+      const data=lookupAdmission(db,q,{y,sub,tr,gr});
       if(data)return {...reply(data.kind,data.answer,data.ids),admissions:data.admissions};
     }
     if(!y && !filtered && !gr && /(?:国家|高校)专项.*(?:分数线|录取线|投档线|最低分|多少分)/.test(q))
@@ -186,7 +189,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     if(/个人录取|录取查询|录取结果|录取动态|录上了没|被录取了吗|投档状态|怎么查投档|在哪查投档|如何查投档/.test(q)) return faqItem('S03');
     if(/强基/.test(q)) {
       if(/转入|[转换改](?:个|一个)?(?:方向|专业|系|院系)/.test(q)){
-        const p=db.policies.filter(r=>visible(r)&&r.topic==='P02'&&String(r.year)===y);
+        const p=db.policies.filter(r=>r.topic==='P02'&&String(r.year)===y);
         if(p.length===1)return reply('招生简章',p[0].passage,[p[0].source]);
         return faqItem('P02','请查对应年度简章');
       }
@@ -206,7 +209,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
       // 除通用校级查询外，绝不把原表列名当作甘肃具体专业组。
       const rest=q.replace(/20\d{2}|今年|去年|明年|年|甘肃省?|浙江大学|浙大|的|在|普通类|本科批|普通本一批|理工|文史|医药|投档分数线|投档分数|投档线|投档分|分数线|最低分|高考分数|请问一下|请问|我?想问一下|问一下|我想问|想知道|是多少分|多少分|多少|查一下|查询|是|了|为|有|啊|呢|吗|能查到|一共|要|高考|[？?]/g,'');
       if(general && !rest && y){
-        const found=db.scores.filter(r=>visible(r)&&r.province==='甘肃'&&String(r.year)===y);
+        const found=db.scores.filter(r=>r.province==='甘肃'&&String(r.year)===y);
         if(found.length===1) {
           const r=found[0];
           const text=Object.entries(r.columns).map(([k,v])=>k+' '+v+' 分').join('、');
@@ -219,7 +222,7 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
       if(detail && missing.length) return reply('请补充查询条件','请补充'+missing.join('、')+'。如不清楚专业组编号，请先核对当年甘肃招生专业目录中的院校代码和专业组。',['gs','assistant26']);
       // 仅支持常规批次、校本部、单个组的精确数据。其他条件回官方查询。
       const detailRest=rest.replace(/首选|物理|历史|第|专业组|组|国家专项|高校专项|计划人数|招生计划|计划数|招生人数|名额|招多少人|招几人|人|录取线|录取分|投档|类|[0-9]/g,'');
-      const exact=detail&&!missing.length&&!detailRest && db.records.filter(r=>visible(r)&&r.province==='甘肃'&&r.institution==='浙江大学'&&
+      const exact=detail&&!missing.length&&!detailRest && db.records.filter(r=>r.province==='甘肃'&&r.institution==='浙江大学'&&
         String(r.year)===y&&r.subject===sub&&r.track===tr&&r.group===gr&&r.metric===metric);
       if(exact && exact.length===1) {
         const r=exact[0];
@@ -237,5 +240,5 @@ export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fet
     if(confident)return faqItem(first.item.id);
     return reply('相关问题','下方列出了几种相近的问法，点开问题就能看到答复和出处。',ranked.slice(0,3).map(m=>m.item.refs[0]));
   }
-  return {meta,ask,admissions};
+  return {site,meta,ask,admissions};
 }

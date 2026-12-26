@@ -1,4 +1,4 @@
-// 返校手册图 1、图 2 的补充数据，仅供内部交流。浙大各组分数、位次取自现有分组表。
+// 返校手册图 1、图 2 的补充数据。浙大各组分数、位次取自现有分组表。
 export const handbookCharts = {
   title:'《浙江大学赴西北师大附中返校宣讲答疑手册》',
   study:{
@@ -25,14 +25,14 @@ const majorText = text => text.normalize('NFKC').toLowerCase()
 const label = r=>[r.school,r.subject,r.track,r.group && r.group+'组',r.major].filter(Boolean).join(' ');
 
 // 新高考按组查录取。分组来源、分专业计划和实际专业分数分别处理。
-function groupLookup(db,visible,q,{y,sub,tr,gr}){
+function groupLookup(db,q,{y,sub,tr,gr}){
   if(!y || /征集|补录|提前批|强基|艺术|体育|中外|定向|控制线|特控|省控|过线|几率|最高分|平均分|均分|实录|实际录取/.test(q))return;
   const cutoff=/分数线|录取分|投档[分线]|最低分|收分|组线|几分|多少分|录取线|最低位次|排名|位次/.test(q);
   const detail=/学制|学费|学几年|读几年|包含|包括|所含|有哪些方向|有哪些专业/.test(q);
   const size=/计划人数|招多少|招几|名额|招生人数|计划数/.test(q);
   if(!cutoff&&!detail&&!size)return;
   const medical=/医学院|医药/.test(q);
-  const inScope=r=>visible(r)&&String(r.year)===y&&(!sub||r.subject===sub+'类')&&(!tr||r.track===tr)
+  const inScope=r=>String(r.year)===y&&(!sub||r.subject===sub+'类')&&(!tr||r.track===tr)
     &&(!gr||r.group===gr)&&(!medical||r.school==='浙江大学医学院');
   const groups=db.groups.filter(inScope);
   if(!groups.length)return;
@@ -74,9 +74,9 @@ function groupLookup(db,visible,q,{y,sub,tr,gr}){
     ids,admissions:'/admissions#majors-'+y};
 }
 
-export function lookupAdmission(db,visible,q,{y,sub,tr,gr}) {
+export function lookupAdmission(db,q,{y,sub,tr,gr}) {
   q=q.replace(/到底|究竟|一共|能不能帮我查一下/g,'');
-  const groupResult=groupLookup(db,visible,q,{y,sub,tr,gr});
+  const groupResult=groupLookup(db,q,{y,sub,tr,gr});
   if(groupResult)return groupResult;
   q=q.replace(/招生总人数/g,'招生人数');
   if(/征集|补录|提前批|强基|艺术|体育|中外|定向|省控|控制线|一本线|投档线|投档分/.test(q))return;
@@ -99,7 +99,7 @@ export function lookupAdmission(db,visible,q,{y,sub,tr,gr}) {
     .replace(/^[和与及]+|[和与及]+$/g,'');
   if(y && !term && !sub && !medical && !gr && !plan && !actual && !/专业|均分|平均|最高/.test(q)
     && /录取分|录取线|收分/.test(q)){
-    const groups=db.groups.filter(r=>visible(r)&&String(r.year)===y&&(!tr||r.track===tr));
+    const groups=db.groups.filter(r=>String(r.year)===y&&(!tr||r.track===tr));
     if(groups.length){
       const lines=groups.map(r=>label(r)+' 最低 '+r.min+' 分');
       return {kind:'分组录取资料',answer:y+' 年甘肃各组最低分（第三方整理）。\n'+lines.join('。\n')+
@@ -111,12 +111,12 @@ export function lookupAdmission(db,visible,q,{y,sub,tr,gr}) {
   // 没有年份时只对明确的专业词展示历史记录，并逐条注明年份。
   if(!y){
     if(term.length<2 || gr || (!score&&!rank&&!actual&&!/招多少|招几|计划数|招生计划|几个名额/.test(q)))return;
-    const results=[...new Set(db.majors.filter(visible).map(r=>r.year))].sort((a,b)=>b-a)
-      .map(year=>lookupAdmission(db,visible,q,{y:String(year),sub,tr,gr})).filter(Boolean).slice(0,3);
+    const results=[...new Set(db.majors.map(r=>r.year))].sort((a,b)=>b-a)
+      .map(year=>lookupAdmission(db,q,{y:String(year),sub,tr,gr})).filter(Boolean).slice(0,3);
     if(!results.length)return;
     return {kind:'历年专业资料',answer:results.map(r=>r.answer).join('\n'),ids:results.flatMap(r=>r.ids),admissions:results[0].admissions};
   }
-  const matches=r=>visible(r)&&String(r.year)===y&&(!tr||r.track===tr)&&(!gr||r.group===gr)
+  const matches=r=>String(r.year)===y&&(!tr||r.track===tr)&&(!gr||r.group===gr)
     &&(!medical||r.school==='浙江大学医学院')&&(!subject||r.subject===subject);
   const stats=[];
   if(actual)stats.push(['admitted','实录','人']);

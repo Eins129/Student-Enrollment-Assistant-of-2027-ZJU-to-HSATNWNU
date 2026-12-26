@@ -9,10 +9,10 @@ Student Enrollment Assistant of 2027 ZJU to HSATNWNU
    3000 端口已占用时会自动换用空闲端口。
 4. 使用期间保持启动窗口打开。按 Ctrl+C 或关闭这个窗口即可停止本次服务。
 
-二、试用建议
+二、浏览指南
 
 · 首页仅有一个昼夜开关，也可以等候约 150 秒看完整的一天。
-· 在正常搜索中试试“月考有参考价值吗”“宿舍有独卫吗”，点开照片和出处。
+· 在正常搜索中输入“月考有参考价值吗”“宿舍有独卫吗”，可查看回答、照片和出处。
 · 在历年招生中按年份、科类切换位次图与专业组，再点组号查专业。
 · 项目面向 2027 届，历年资料供返校交流参考。
   报考请以浙江大学本科招生网和甘肃省教育考试院当年公告为准。
@@ -21,8 +21,9 @@ Student Enrollment Assistant of 2027 ZJU to HSATNWNU
 
 程序包不含私人密钥。未配置时，正常搜索与统计图可离线使用。
 需要 AI 时，在 app 文件夹内复制 .env.example 并把副本改名为 .env
-（留意文件扩展名，不能是 .env.txt）。按 app\README.md 的说明填写
-自己的 DeepSeek 密钥、设置 ENABLE_AI=1，保存后重启。
+（留意文件扩展名，不能是 .env.txt）。用记事本打开 .env，
+将 ENABLE_AI 改为 1，并在 DEEPSEEK_API_KEY= 后填入自己的 DeepSeek 密钥。
+如需要联网检索，可将 ENABLE_SEARCH 改为 1。保存后重启程序。
 启动器只从 app\.env 读取这三项 AI 配置。AI 请求会发给外部服务，可能计费。
 请勿填写个人隐私。分发程序请使用原始 ZIP，不要把自己配置的 .env 一并发出。
 
@@ -30,8 +31,7 @@ Student Enrollment Assistant of 2027 ZJU to HSATNWNU
 
 项目地址    https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU
 源码快照    @REVISION@
-项目说明    app\README.md
 运行环境    Node.js @NODE@ Windows x64，许可见 runtime\LICENSE
 字体许可    app\public\fonts\OFL-sans.txt、OFL-serif.txt
-素材出处    详见 app\README.md 与 app\data\sources.json
+素材出处    见项目主页、app\data\sources.json 和 app\data\photos.json
 校园照片、校名校标等素材的再发布许可尚未确认，请先核实使用权限。

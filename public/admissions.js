@@ -1,3 +1,4 @@
+import {applySite} from './campus.js';
 import {renderPlanChart,renderScoreChart} from './record-charts.js';
 import {recordRoute,majorAnchor,subjectCodes,sections,yearRange} from './record-routes.mjs';
 
@@ -479,21 +480,8 @@ async function init(){
   if(!res.ok)throw Error();
   const data=await res.json();
   sources=data.sources;
-  el('demo').hidden=data.mode!=='demo';
-  if(data.footer){
-    const {owner,contact,icp,police,policeUrl}=data.footer;
-    const footer=document.querySelector('footer');
-    footer.append(node('p',[owner,contact].join(' · ')));
-    const filing=node('a',icp);
-    filing.href='https://beian.miit.gov.cn/';
-    footer.append(filing,' ');
-    if(police && /^https:\/\//.test(policeUrl||'')){
-      const link=node('a',police);
-      link.href=policeUrl;
-      footer.append(link);
-    }
-  }
-  const book=data.mode==='demo' && data.handbook;
+  applySite(data);
+  const book=data.handbook;
   const rows=data.majors.sort((a,b)=>b.year-a.year||a.school.length-b.school.length||
     ['普通类','国家专项','高校专项'].indexOf(a.track)-['普通类','国家专项','高校专项'].indexOf(b.track)
     ||b.subject.localeCompare(a.subject,'zh-CN')||(b.plan||0)-(a.plan||0));

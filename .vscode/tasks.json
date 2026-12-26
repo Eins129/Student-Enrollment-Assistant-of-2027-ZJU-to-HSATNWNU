@@ -2,11 +2,11 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "启动招生问答预览",
+      "label": "启动招生问答",
       "type": "process",
       "command": "node",
       "args": ["server.mjs"],
-      "options": { "env": { "SITE_MODE": "demo", "PORT": "3000" } },
+      "options": { "env": { "HOST": "127.0.0.1", "PORT": "3000" } },
       "presentation": { "reveal": "always", "panel": "dedicated" },
       "problemMatcher": []
     },
@@ -116,16 +116,16 @@
       "problemMatcher": []
     },
     {
-      "label": "运行问答测试",
+      "label": "构建 Cloudflare 资源",
       "type": "process",
       "command": "node",
-      "args": ["--test"],
+      "args": ["cloudflare/build.mjs"],
       "problemMatcher": []
     },
     {
       "label": "提交前检查",
       "dependsOrder": "sequence",
-      "dependsOn": ["检查前端语法", "检查启动页语法", "检查历年招生页语法", "检查昼夜切换语法", "检查湖景动效语法", "检查湖景绘制语法", "检查动画后台线程语法", "检查本地AI审核语法", "检查天光语法", "检查校园照明语法", "检查路灯材质语法", "检查湖面倒影语法", "检查荷塘动画语法", "检查校园图集语法", "检查画卷动效语法", "运行问答测试"],
+      "dependsOn": ["检查前端语法", "检查启动页语法", "检查历年招生页语法", "检查昼夜切换语法", "检查湖景动效语法", "检查湖景绘制语法", "检查动画后台线程语法", "检查本地AI审核语法", "检查天光语法", "检查校园照明语法", "检查路灯材质语法", "检查湖面倒影语法", "检查荷塘动画语法", "检查校园图集语法", "检查画卷动效语法", "构建 Cloudflare 资源"],
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
     }

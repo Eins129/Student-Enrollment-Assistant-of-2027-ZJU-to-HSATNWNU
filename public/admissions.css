@@ -43,7 +43,6 @@ section[id] .footnote { margin-top: 14px; font-size: 13px; }
   .controls { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
 @media (max-width: 680px) {
-  .bar .demo { order: 3; }
   .mast { padding: 17px 12px 13px; }
   .mast h1 { font-size: clamp(21px, 5.9vw, 28px); }
   .mast nav { gap: 5px; margin-top: 14px; }

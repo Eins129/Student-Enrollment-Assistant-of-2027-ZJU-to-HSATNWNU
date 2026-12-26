@@ -9,10 +9,7 @@
       "理工": 660
     },
     "source": "line18",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2019,
@@ -24,10 +21,7 @@
       "理工": 660
     },
     "source": "line19",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2020,
@@ -39,10 +33,7 @@
       "文科": 648
     },
     "source": "line20",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2021,
@@ -54,10 +45,7 @@
       "文史": 628
     },
     "source": "line21",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2022,
@@ -69,10 +57,7 @@
       "文史": 593
     },
     "source": "line22",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2023,
@@ -85,10 +70,7 @@
       "医药": 635
     },
     "source": "line23",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2024,
@@ -101,10 +83,7 @@
       "医药": 663
     },
     "source": "line24",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   },
   {
     "year": 2025,
@@ -117,9 +96,6 @@
       "医药": 640
     },
     "source": "line25",
-    "locator": "甘肃行",
-    "status": "draft",
-    "review": "",
-    "validUntil": ""
+    "locator": "甘肃行"
   }
 ]

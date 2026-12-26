@@ -11,10 +11,9 @@ services:
       NODE_ENV: production
       HOST: "0.0.0.0"
       PORT: "3000"
-      SITE_MODE: public
-      SITE_OWNER: "${SITE_OWNER:?SITE_OWNER is required}"
-      PUBLIC_CONTACT: "${PUBLIC_CONTACT:?PUBLIC_CONTACT is required}"
-      ICP_NO: "${ICP_NO:?ICP_NO is required}"
+      SITE_OWNER: "${SITE_OWNER:-}"
+      PUBLIC_CONTACT: "${PUBLIC_CONTACT:-}"
+      ICP_NO: "${ICP_NO:-}"
       POLICE_NO: "${POLICE_NO:-}"
       POLICE_URL: "${POLICE_URL:-}"
       ENABLE_AI: "0"

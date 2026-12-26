@@ -120,24 +120,29 @@ if(up){
   });
 }
 
-if ($('.landing')) {
-  // 公开模式沿用问答页的主办与备案信息。演示页无需读取整份题库。
-  if ($('#demo').hidden) {
-    fetch('/api/faq').then(r=>r.json()).then(({footer})=>{
-      if (!footer) return;
-      const info=document.createElement('div');
-      info.className='filing';
-      info.append(footer.owner+' · '+footer.contact+' · ');
-      for(const [url,name] of [['https://beian.miit.gov.cn/',footer.icp],[footer.policeUrl,footer.police]]){
-        if(!name || !url || !url.startsWith('https://')) continue;
-        const a=document.createElement('a');
-        a.href=url;
-        a.textContent=name;
-        info.append(a,' ');
-      }
-      $('.welcome-base').append(info);
-    }).catch(()=>{});
+// 内页沿用各自数据接口的站点信息，首页只请求导航和页脚所需的字段。
+export function applySite({allowAI,footer}) {
+  nav.querySelector('[href="/ask#ai"]').hidden=allowAI===false;
+  if(allowAI && $('#intro-focus'))$('#intro-focus').textContent='提供 AI 升学和备考咨询。';
+  if(!footer)return;
+  const info=document.createElement('div');
+  info.className='filing';
+  const items=[footer.owner,footer.contact].filter(Boolean);
+  for(const [url,name] of [['https://beian.miit.gov.cn/',footer.icp],[footer.policeUrl,footer.police]]){
+    if(!name || !url || !url.startsWith('https://')) continue;
+    const link=document.createElement('a');
+    link.href=url;
+    link.textContent=name;
+    items.push(link);
   }
+  for(const item of items){
+    if(info.hasChildNodes())info.append(' · ');
+    info.append(item);
+  }
+  if(info.hasChildNodes())$('footer').append(info);
+}
+if ($('.landing')) {
+  fetch('/api/site').then(r=>r.ok ? r.json() : null).then(site=>{if(site)applySite(site);}).catch(()=>{});
 }
 
 // 画卷等新图片到达再移动。背景图、描绘细节的画布和图说一起转场，控件保持原位。
