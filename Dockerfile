@@ -3,7 +3,7 @@ WORKDIR /app
 COPY server.mjs web-assets.mjs http-policy.mjs engine.mjs ai-policy.mjs ai-review.mjs deepseek.mjs admissions.mjs ./
 COPY data/*.json ./data/
 COPY public/photos/*.webp ./public/photos/
-COPY public/index.html public/app.js public/match.mjs public/style.css ./public/
+COPY public/index.html public/app.js public/match.mjs public/question-guard.mjs public/robots.txt public/style.css ./public/
 COPY public/ask.html public/header.html public/campus.css public/campus.js public/dialog.js ./public/
 COPY public/art/zju.svg public/art/qizhen.png ./public/art/
 COPY public/admissions.html public/admissions.js public/admissions.css ./public/

@@ -35,7 +35,7 @@ try {
 
   # 仅从同一提交提取运行文件和启动器模板。构建脚本、配置与开发文档不进入程序包。
   $files = @(
-    '*.mjs', 'data/*.json', 'public/*.html', 'public/*.css', 'public/*.js', 'public/*.mjs',
+    '*.mjs', 'data/*.json', 'public/*.html', 'public/robots.txt', 'public/*.css', 'public/*.js', 'public/*.mjs',
     'public/art/qizhen.png', 'public/art/*.svg', 'public/art/*.webp', 'public/photos/*.webp',
     'public/fonts/*.woff2', 'public/fonts/OFL-*.txt'
   ) | ForEach-Object { ":(top,glob)$_" }

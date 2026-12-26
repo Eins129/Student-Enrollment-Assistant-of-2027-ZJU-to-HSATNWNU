@@ -24,6 +24,8 @@ public/art/*
 !public/art/qizhen.png
 !public/app.js
 !public/match.mjs
+!public/question-guard.mjs
+!public/robots.txt
 !public/style.css
 !public/admissions.html
 !public/admissions.js

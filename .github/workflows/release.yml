@@ -1,5 +1,6 @@
 name: Build and release
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -34,7 +35,14 @@ jobs:
       - run: node --check public/lakeside.js
       - run: node --check public/lake-frame.js
       - run: node --check public/lake-worker.js
+      - run: node --check ai-policy.mjs
       - run: node --check ai-review.mjs
+      - run: node --check public/question-guard.mjs
+      - run: node --check deepseek.mjs
+      - run: node --check cloudflare/access.mjs
+      - run: node --check cloudflare/quota.mjs
+      - run: node --check engine.mjs
+      - run: node --check http-policy.mjs
       - run: node --check public/theme.js
       - run: node --check public/scenery.js
       - run: node --check public/paintings.js
@@ -60,7 +68,7 @@ jobs:
             public/record-routes.mjs public/record-views.css public/record-charts.js public/record-charts.css \
             public/art/lagoon.webp public/art/grove.webp public/art/portal.webp public/art/lamplit.webp \
             public/art/ink-study.svg public/art/ink-arches.svg \
-            public/index.html public/style.css public/app.js public/match.mjs \
+            public/index.html public/style.css public/app.js public/match.mjs public/question-guard.mjs public/robots.txt \
             public/ask.html public/header.html public/campus.css public/campus.js public/dialog.js \
             public/art/zju.svg public/art/qizhen.png \
             public/lakeside.css public/lakeside.js public/lake-frame.js public/lake-worker.js public/theme.js public/interior.css public/scenery.js public/paintings.js \
@@ -80,7 +88,7 @@ jobs:
             gs-faq.tar.gz gs-faq.tar.gz.sha256
 
   windows:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: windows-latest
     permissions:
@@ -96,31 +104,19 @@ jobs:
       - name: Build and verify the portable ZIP
         id: portable
         shell: pwsh
-        env:
-          BEFORE: ${{ github.event.before }}
         run: |
           # Named version tags are pushed with main. Reserve v* for the Linux drafts above.
           $tag = git tag --points-at HEAD --sort=-creatordate | Where-Object {
             $_ -cmatch '^[\p{L}\d][\p{L}\d._-]*$' -and $_ -cnotlike 'v*'
           } | Select-Object -First 1
-          $publish = $true
-          if (!$tag) {
-            $tag = 'windows-' + $env:GITHUB_SHA.Substring(0,12)
-            if ($env:BEFORE -match '^[a-f0-9]{40}$' -and $env:BEFORE -notmatch '^0+$') {
-              git diff --quiet $env:BEFORE HEAD -- data public packaging/windows ':(top,glob)*.mjs'
-              if ($LASTEXITCODE -gt 1) { throw 'Cannot compare application versions' }
-              $publish = $LASTEXITCODE -eq 1
-            }
-          }
+          if (!$tag) { $tag = 'windows-' + $env:GITHUB_SHA.Substring(0,12) }
           # Preserve a version title containing spaces when its tag uses hyphens.
           $title = git tag --list --format='%(contents:subject)' $tag
           if (!$title -or $title.Replace(' ','-') -cne $tag) { $title = $tag }
           "title=$title" >> $env:GITHUB_OUTPUT
           ./packaging/windows/build.ps1 -Version $title -OutputDirectory "$env:RUNNER_TEMP/portable"
           "tag=$tag" >> $env:GITHUB_OUTPUT
-          "publish=$($publish.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - name: Publish the Windows download
-        if: steps.portable.outputs.publish == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

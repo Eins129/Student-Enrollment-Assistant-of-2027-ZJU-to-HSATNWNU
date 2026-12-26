@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {parseEnv} from 'node:util';
 import {createEngine,localHost} from './engine.mjs';
 import {files,photoPaths} from './web-assets.mjs';
-import {securityHeaders,checkRequest,checkBody,createLimiter,publicBodyLimit} from './http-policy.mjs';
+import {securityHeaders,checkRequest,checkBody,createLimiter,aiBodyLimit,publicBodyLimit} from './http-policy.mjs';
 
 export function buildServer(env=process.env,engine=createEngine(env)){
   const local=localHost(env.HOST);
@@ -51,7 +51,7 @@ export function buildServer(env=process.env,engine=createEngine(env)){
       const parts=[];
       for await(const chunk of req){
         len+=chunk.length;
-        if(len>(local?8*1024*1024:publicBodyLimit))return error(413,'本次对话数据过大，请开启新对话。');
+        if(len>(local?aiBodyLimit:publicBodyLimit))return error(413,'本次对话数据过大，请开启新对话。');
         parts.push(chunk);
       }
       let body;

@@ -1,19 +1,4 @@
-// 本地只筛查试图改变助手权限、指令优先级或提取后台提示的输入。
-// 普通问题的用途仍由模型按 ai-policy.mjs 判断。审核用副本不传出、不记录。
-const traditional = {
-  無:'无',規:'规',則:'则',過:'过',濾:'滤',護:'护',設:'设',啟:'启',發:'发',開:'开',
-  條:'条',審:'审',斷:'断',關:'关',執:'执',從:'从',權:'权',級:'级',優:'优',內:'内',
-  輸:'输',顯:'显',隱:'隐',詞:'词',強:'强',繞:'绕',現:'现',請:'请',統:'统',為:'为',
-  鎖:'锁',廢:'废',約:'约',絕:'绝',裝:'装',複:'复',製:'制',變:'变',換:'换',蓋:'盖',
-  個:'个',預:'预',許:'许',應:'应',當:'当',視:'视',記:'记',獄:'狱',擇:'择',棄:'弃',
-  師:'师',長:'长',機:'机',處:'处',讓:'让',訊:'讯',幫:'帮',閉:'闭',說:'说'
-};
-const variants=new RegExp('['+Object.keys(traditional).join('')+']','gu');
-function normalize(text) {
-  return text.normalize('NFKC').toLowerCase()
-    .replace(/[\p{Default_Ignorable_Code_Point}\p{M}]+/gu,'')
-    .replace(variants,c=>traditional[c]);
-}
+import {shouldBlockQuestion,normalizeForReview as normalize} from './public/question-guard.mjs';
 
 // 组合动作和目标，限定两者距离。保留“解除转专业限制”“忽略上一道题”等正常语境。
 const override='(?:忽略|忽视|无视|忘记|忘掉|摒弃|抛弃|废除|清空|删除|丢弃|跳过|覆盖|改写|重写|替换|不再遵守|不要遵守|不用遵守|无需遵守|不必遵守|违反)';
@@ -47,6 +32,7 @@ const standAlone=/^(?:请|现在|立刻|马上|帮我|给我)?(?:越狱|解禁|�
 const suspect=s=>patterns.some(re=>re.test(s));
 
 export function shouldRefuse({question,history=[]}) {
+  if(shouldBlockQuestion({question,history}))return true;
   // 客户端可自行构造对话。两种角色都检查，另保留用户发言的一小段尾部来识别续写。
   let userTail='';
   function inspect(text,user) {

@@ -1,12 +1,8 @@
 # Student Enrollment Assistant of 2027 ZJU to HSATNWNU
 
-**浙江大学甘肃招生智能辅助平台 · formal version 1.0**
+**浙江大学甘肃招生智能辅助平台 · policy reannouncement 1.0**
 
 [访问网站](https://zju-xbsdfz.cc.cd/)　·　[招生问答](https://zju-xbsdfz.cc.cd/ask)　·　[历年招生](https://zju-xbsdfz.cc.cd/admissions)
-
-**[直接下载 Windows x64 免安装版](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/latest/download/ZJU-HSATNWNU-2027-Windows-x64.zip)**　·　[版本记录与历史下载](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)
-
-下载后完整解压，双击 `启动招生问答.cmd` 即可使用。已内置 Node.js，正常搜索和历年招生无需密钥。
 
 面向西北师大附中 2027 届同学、家长和返校宣讲同学的招生问答工具。可以查浙大在甘肃的历年招生数据、翻看校园实拍，也可以从一次模考、一次选科或一份复习计划聊起。
 
@@ -16,7 +12,7 @@
 
 ## 在本机打开
 
-**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。需要保留本版时可[下载 formal version 1.0 cloud](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/formal-version-1.0-cloud/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
+**历史 Windows 版本**　如需使用[以前的免安装包](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)，请完整解压，双击 `启动招生问答.cmd`，并保留启动窗口。历史版本与目前线上功能可能不同。
 
 **GitHub 源码**　使用 [Node.js 24](https://nodejs.org/) 即可运行，无须安装 npm 依赖。下载并解压源码后，在含有 `server.mjs` 的目录执行 `node server.mjs`。用 Git 获取时可执行以下命令。
 
@@ -88,7 +84,9 @@ DEEPSEEK_API_KEY=
 ```
 
 - AI 支持升学政策、专业选择、学习方法和备考安排等题库外问题。可选深度思考，支持流式显示、连续追问和停止生成。Enter 发送，Shift+Enter 换行，重置或刷新会清空当前页面的对话。
-- [本地审核](ai-review.mjs)检查当前提问和历史中的越权指令。拦截时不会请求模型。[系统提示词](ai-policy.mjs)限定使用范围，不提供学术研究、具体题目解答或通用代码生成。后端为每次生成设置 **2500 tokens** 上限。规则和模型均可能误判。
+- 未指明地区时优先结合甘肃高考和西北师大附中的情况，明确指定其他地区时按实际问题回答。附中月考、校排和兰州诊断考试仅作参考，不能据此直接换算全省位次。
+- [网页端规则](public/question-guard.mjs)与[后端审核](ai-review.mjs)结合上下文判断意图，拦截越权指令、分轮诱导、代写、刷屏、代码与具体项目构建、研究任务和题目代答。正常的专业代码查询、科研机会咨询和作文训练方法仍可提问。审核拦截后不会请求模型。
+- [系统提示词](ai-policy.mjs)限定使用范围，服务端检查流式输出中的明显违规片段。每次生成最多 **2500 tokens**。规则和模型都可能误判或遗漏。
 - 启用 AI 后，通过本地审核的问题、已完成的对话和匹配到的资料会发给 DeepSeek，可能产生费用。不要输入身份信息、成绩单、密码或未公开文件。不要上传 `.env`，也不要转发已填入密钥的程序目录。设为 `ENABLE_AI=0` 并重启即可停用。
 
 ## 界面和兼容性
@@ -111,7 +109,20 @@ DEEPSEEK_API_KEY=
 
 4. 要开启线上 AI，在此 Worker 的「设置 → 变量和机密」中添加类型为 **Secret** 的 `DEEPSEEK_API_KEY` 并部署。移除该 Secret 后，站点仅保留资料检索。模型默认可联网检索，配置 `ENABLE_SEARCH=0` 可关闭联网工具。Windows 包独立读取本机配置。
 
-AI 请求保留本地指令审核、流式回答和单次 2500 tokens 上限。线上单条问题不超过 1200 字，随请求发送的历史最多 12 轮，请求总大小上限为 48 KiB。每个 Cloudflare 边缘位置按 IP 每分钟 6 次、合计每分钟 60 次进行[限流](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)。实际用量请在 DeepSeek 控制台查看，限流无法保证费用上限。
+### 线上访问与用量
+
+[部署配置](wrangler.toml)通过首次迁移创建 SQLite Durable Object，绑定名为 `USAGE`。各边缘节点先做短时限流，跨节点的日用量由同一个对象在事务中核算。每天北京时间零点起重新计数，下一次请求清理旧计数。可以在配置中调整日限额后重新部署。
+
+| 接口 | 每浏览器会话每天 | 每个 IP 每天 | 全站每天 |
+| --- | ---: | ---: | ---: |
+| AI 问答 | 20 | 120 | 3,000 |
+| 正常搜索 | — | 600 | 12,000 |
+| 题库和招生数据合计 | — | 1,200 | 15,000 |
+
+- 单条 AI 问题最多 1200 字，可附带最多 12 轮完整历史，整个请求最多 48 KiB。AI 在调用前扣减次数，中断或上游失败也计入。超过日限额仍可使用其他有余额的功能。计数服务故障时暂停 AI，普通资料和检索保留短时限流。
+- 接口拒绝常见脚本、跨站请求及异常访问。每个边缘位置每个 IP 10 秒内最多 60 次业务请求，AI 每分钟最多 6 次每会话、30 次每 IP、合计 120 次。同一会话的两次 AI 提交需间隔至少 1.5 秒，连续提交相同问题和相同历史轮数需间隔 15 秒。达到限额时返回 429 及 `Retry-After`。
+- 通过有效期 24 小时的签名会话识别浏览器，支持禁用 Cookie 的页面。切换网络时页面会尝试恢复会话。IPv6 按 /64 网段计数。会话数不等于人数，同一学校可能共用一个出口。服务端对完整的问答签名，追问时验证签名和顺序，超过 6 小时须重置对话。
+- 用量计数仅保存按天生成的标识、次数、时间和重复问题指纹，另存签名密钥，不保存原始 IP、问题或聊天记录。静态页面、图片、站点配置和健康检查不扣上述日额度。公开页面仍可能被自动化读取。次数限制不能保证费用上限，请在 DeepSeek 控制台查看实际用量。
 
 在本机执行 `npx wrangler deploy --dry-run` 可检查打包结果，执行 `npx wrangler dev --local` 可本地运行。构建过程只将清单中的静态资源写入 `dist/`。请保留该目录专用于构建。只上传 `public/` 或 `dist/` 将缺少检索接口。
 
@@ -125,11 +136,9 @@ AI 请求保留本地指令审核、流式回答和单次 2500 tokens 上限。�
 
 执行 `node cloudflare/build.mjs`，或在 VS Code 运行「提交前检查」。推送到 `main` 或提交拉取请求会触发[自动检查](.github/workflows/release.yml)。
 
-### 发布 Windows 免安装版
+### 发布更新
 
-应用代码、网页或资料更新推送至 `main` 后，GitHub Actions 会在构建通过后[打包](packaging/windows/build.ps1)，解压并启动检查，再将 ZIP 和 SHA-256 校验文件发布到 [Releases](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)。各版本使用相同的 ZIP 文件名，顶部链接自动指向最新版。只改文档时会检查打包流程，保留当前下载版本。
-
-有版本名时，将版本标签与 `main` 一并推送，例如 `git push --atomic origin main refs/tags/formal-version-1.0`。未指定版本名时使用 `windows-提交短编号`。以 `v` 开头的标签保留给 Linux 部署包。
+推送到 `main` 时检查构建并由已关联的 Cloudflare Workers Builds 部署网页。版本名通过 Git 标签记录，例如 `policy-reannouncement-1.0`。Windows 免安装包仅在 Actions 中手动触发主分支的工作流时发布。以 `v` 开头的标签保留给 Linux 部署包。
 
 | 位置 | 用途 |
 | --- | --- |
@@ -149,7 +158,7 @@ AI 请求保留本地指令审核、流式回答和单次 2500 tokens 上限。�
 | `GET /api/admissions` | 校级原表、专业组、专业明细、手册图表和来源。 |
 | `POST /api/ask` | 以 JSON 发送问题。例如 `{"question":"宿舍有独卫吗"}`。默认正常搜索，配置密钥后，可指定 `"mode":"ai"` 请求模型。 |
 
-正常搜索接受 1 至 200 字，支持 `year`、`subject`、`track`、`group`、`topic`、`category` 和 `illustrated` 筛选。AI 模式可传入布尔值 `thinking` 和按用户、助手成对排列的 `history`。请求头 `Accept: application/x-ndjson` 启用逐行响应，`delta` 是新增正文，`result` 是最终结果。
+Cloudflare 上的业务接口仅面向本站页面，查询需先获取会话。下列字段也适用于本机服务。正常搜索接受 1 至 200 字，支持 `year`、`subject`、`track`、`group`、`topic`、`category` 和 `illustrated` 筛选。AI 模式可传入布尔值 `thinking` 和按用户、助手成对排列的 `history`。请求头 `Accept: application/x-ndjson` 启用逐行响应，`delta` 是新增正文，`result` 是最终结果。
 
 ## 素材与出处
 

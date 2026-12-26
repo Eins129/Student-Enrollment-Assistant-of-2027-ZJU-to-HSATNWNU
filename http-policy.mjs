@@ -5,6 +5,7 @@ export const securityHeaders={
 };
 
 export const publicBodyLimit=4096;
+export const aiBodyLimit=48*1024;
 
 export function createLimiter(perIP=30,total=1200){
   const minute=new Map();
@@ -48,5 +49,12 @@ function validBody(b){
 
 export function checkBody(body,allowAI){
   if(body?.mode==='ai' && !allowAI)return [403,'此站点仅提供资料检索。'];
+  if(body?.mode==='ai'){
+    if(typeof body.question==='string' && body.question.length>1200)return [400,'请将问题控制在 1200 字以内。'];
+    if(Array.isArray(body.history) && (body.history.length>24 ||
+      body.history.some(m=>typeof m?.content==='string' && m.content.length>(m.role==='user'?1200:10000)))){
+      return [413,'对话过长，请重置后再提问。'];
+    }
+  }
   if(!validBody(body))return [400,body?.mode==='ai'?'请检查提问内容和对话记录。':'请填写 1 至 200 字的问题，并检查搜索模式与筛选条件。'];
 }

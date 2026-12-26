@@ -1,6 +1,7 @@
 import {applySite} from './campus.js';
 import {setupDialog} from './dialog.js';
 import {rankQuestions,inScope} from './match.mjs';
+import {shouldBlockQuestion} from './question-guard.mjs';
 
 const byId = id => document.getElementById(id);
 const form = byId('ask');
@@ -12,6 +13,10 @@ const submitLabel = byId('submit-label');
 const chatInput = byId('chat-input');
 const messages = byId('messages');
 const conversation = [];
+let contextToken='';
+let sessionToken='';
+const retryAt = {ai:0, normal:0};
+const dailyLimit = {ai:false, normal:false};
 const isAI = () => form.elements.namedItem('mode').value === 'ai';
 const filterKeys = ['year', 'subject', 'track', 'group'];
 const currentYear = new Date().getFullYear();
@@ -41,6 +46,7 @@ let requestId = 0;
 let aiAvailable = false;
 let activeRequest;
 let pendingTurn;
+let previewTimer=0, previewFrame=0, questionsPending=true;
 
 function node(tag, text = '', css = '') {
   const el = document.createElement(tag);
@@ -138,13 +144,17 @@ function photoPager(track, onChange) {
   }
   previous.addEventListener('click',()=>go(current-1));
   next.addEventListener('click',()=>go(current+1));
+  let scrollFrame=0;
   track.addEventListener('scroll',()=>{
-    if(track.childElementCount<2)return;
-    const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
-    if(step>0){
+    if(scrollFrame)return;
+    scrollFrame=requestAnimationFrame(()=>{
+      scrollFrame=0;
+      if(track.childElementCount<2 || !track.isConnected)return;
+      const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
+      if(step<=0)return;
       const index=Math.round(track.scrollLeft/step);
       if(index!==current)update(index);
-    }
+    });
   },{passive:true});
   function arrows(event) {
     if(event.key!=='ArrowLeft' && event.key!=='ArrowRight')return;
@@ -336,7 +346,16 @@ function setupPhotoLinks(){
 }
 
 const hasPhotos=item=>item.photos && item.photos.length>0;
+function cancelPreview() {
+  clearTimeout(previewTimer);
+  if(previewFrame)cancelAnimationFrame(previewFrame);
+  previewTimer=previewFrame=0;
+}
 function renderQuestions() {
+  cancelPreview();
+  // AI 直达链接先显示对话，切回正常检索时才创建题库条目。
+  questionsPending=!ready || isAI();
+  if(questionsPending)return;
   const query = question.value.trim();
   const photos=byId('campus-photos');
   photos.hidden = !photos.childElementCount || topic!=='UL' || Boolean(category || query || illustrated);
@@ -525,6 +544,7 @@ function updateMode() {
   for (const key of filterKeys) form.elements.namedItem(key).disabled = ai;
   chatInput.disabled = !ai;
   if (ai) resizeChatInput();
+  else if(questionsPending)renderQuestions();
   setBusy(false);
 }
 
@@ -590,6 +610,9 @@ function openTopicLink(){
 }
 window.addEventListener('hashchange',()=>{ readMode(); openTopicLink(); });
 window.addEventListener('pageshow', readMode);
+window.addEventListener('pagehide',()=>{
+  if(activeRequest)clearAnswer();
+});
 byId('close').addEventListener('click', () => {
   clearAnswer();
   question.focus();
@@ -601,6 +624,7 @@ byId('reset').addEventListener('click', () => {
   HTMLFormElement.prototype.reset.call(form);
   form.elements.namedItem('mode').value = mode;
   conversation.length = 0;
+  contextToken='';
   messages.textContent='';
   messages.hidden = true;
   byId('suggestions').hidden = false;
@@ -634,32 +658,85 @@ byId('all').addEventListener('click', () => {
 });
 filters.addEventListener('input', () => { updateFilters(); clearAnswer(); });
 form.elements.namedItem('group').addEventListener('invalid', () => { filters.open = true; });
-// 拼音输入法确认汉字后再匹配，一帧内多次输入只重排一次题库。
-let previewFrame=0;
+// 合并快速连打，中文上屏后再匹配，避免在输入法选词时重复重建列表。
+let composing=false;
+form.addEventListener('compositionstart',()=>{
+  composing=true;
+  cancelPreview();
+});
+form.addEventListener('compositionend',()=>{ composing=false; });
 function previewQuestions(event) {
   if(event.isComposing)return;
   question.setCustomValidity('');
   if(location.hash.startsWith('#faq-'))history.replaceState(null,'',topicPath(topic));
-  clearAnswer();
-  if(!previewFrame)previewFrame=requestAnimationFrame(()=>{
-    previewFrame=0;
-    renderQuestions();
-  });
+  if(activeRequest || !result.hidden || byId('notice').textContent)clearAnswer();
+  cancelPreview();
+  questionsPending=true;
+  previewTimer=setTimeout(()=>{
+    previewFrame=requestAnimationFrame(renderQuestions);
+  },question.value.trim()?70:0);
 }
 question.addEventListener('input',previewQuestions);
 question.addEventListener('compositionend',previewQuestions);
+
+// 仅当服务端明确表示尚未处理请求、需要刷新会话时重发一次。
+// 普通搜索和 AI 分别遵守 Retry-After，超时、断流和限流时都不重发。
+function cooldown(mode) {
+  const seconds=Math.ceil((retryAt[mode]-Date.now())/1000);
+  if(seconds<=0)return '';
+  if(dailyLimit[mode])return mode==='ai' ? '今天的 AI 次数已用完，北京时间零点后恢复。仍可使用正常搜索。'
+    : '今天的查询次数已用完，请在北京时间零点后再试。';
+  const wait=seconds<60 ? seconds+' 秒' : Math.ceil(seconds/60)+' 分钟';
+  return '请在 '+wait+' 后再试。';
+}
+
+async function fetchSite(url,options,mode='normal') {
+  const base={credentials:'same-origin',cache:'no-store',signal:options.signal,
+    headers:{'X-Enrollment-Request':'1'}};
+  // 有些内置浏览器不保留 cookie，会话凭据仅在本页内存中使用。
+  function rememberSession(response) {
+    const value=response.headers.get('X-Enrollment-Session');
+    if(value)sessionToken=value;
+  }
+  for(let attempt=0; ;attempt++){
+    const init={...base,...options,headers:{...base.headers,...options.headers}};
+    if(init.method==='POST' && sessionToken)init.headers['X-Enrollment-Session']=sessionToken;
+    let response=await fetch(url,init);
+    if(response.ok){
+      if(url==='/api/faq' || url==='/api/site')rememberSession(response);
+      return response;
+    }
+    let problem=await response.json().catch(()=>null);
+    if(!attempt && response.status===403 && problem && problem.code==='SESSION_REQUIRED'){
+      response=await fetch('/api/site',base);
+      if(response.ok){
+        rememberSession(response);
+        continue;
+      }
+      problem=await response.json().catch(()=>null);
+    }
+    if(response.status===429){
+      const after=response.headers.get('Retry-After') || '';
+      const until=/^\d+$/.test(after) ? Date.now()+Number(after)*1000 : Date.parse(after);
+      dailyLimit[mode]=problem && problem.daily===true;
+      retryAt[mode]=Number.isFinite(until) ? until : Date.now()+10000;
+      throw Error(cooldown(mode) || '请求较多，请稍后重试。');
+    }
+    throw Error(problem && problem.error || '服务暂不可用，请稍后再试。');
+  }
+}
 
 // 题库加载和普通搜索共用超时处理，旧手机也可以中断上一条检索。
 async function request(url, options = {}, controller = new AbortController()) {
   let expired=false;
   const timer=setTimeout(()=>{expired=true;controller.abort();},45000);
   try {
-    const response = await fetch(url, { ...options, signal:controller.signal });
+    const response = await fetchSite(url, { ...options, signal:controller.signal });
     if (!(response.headers.get('content-type') || '').includes('application/json')) {
       throw new Error('服务暂不可用，请稍后再试。');
     }
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || '查询失败，请稍后重试。');
+    if (data.error) throw new Error(data.error);
     return data;
   } catch(err) {
     if(expired)throw new DOMException('查询超时','TimeoutError');
@@ -676,8 +753,16 @@ function showError(err) {
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!ready || activeRequest) return;
-  if (isAI()) return askAI();
+  if (!ready || composing || activeRequest) return;
+  if (isAI()) {
+    if(allowAI)return askAI();
+    return;
+  }
+  const wait=cooldown('normal');
+  if (wait) {
+    byId('notice').textContent=wait;
+    return;
+  }
   if (!question.value.trim()) {
     question.setCustomValidity('请先输入问题。');
     question.reportValidity();
@@ -722,7 +807,10 @@ form.addEventListener('submit', async event => {
   }
 });
 
+let inputFrame=0;
 function resizeChatInput() {
+  if(inputFrame)cancelAnimationFrame(inputFrame);
+  inputFrame=0;
   chatInput.style.height = 'auto';
   chatInput.style.height = chatInput.scrollHeight + 'px';
 }
@@ -755,13 +843,13 @@ function editPrompt(text) {
 
 chatInput.addEventListener('input', () => {
   chatInput.setCustomValidity('');
-  resizeChatInput();
+  if(!inputFrame)inputFrame=requestAnimationFrame(resizeChatInput);
   revealComposer();
 });
 chatInput.addEventListener('keydown', event => {
-  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  if (event.key !== 'Enter' || event.shiftKey || composing || event.isComposing || event.keyCode === 229) return;
   event.preventDefault();
-  if (ready && !activeRequest) byId('send').click();
+  if (!event.repeat && ready && !activeRequest) byId('send').click();
 });
 for (const prompt of byId('suggestions').querySelectorAll('button')) {
   prompt.addEventListener('click', () => editPrompt(prompt.querySelector('span').textContent));
@@ -772,17 +860,16 @@ byId('stop').addEventListener('click', () => {
 });
 
 // 逐行解析，可跨任意字节边界，末行允许没有换行符。
-async function askStream(payload, signal, onDelta) {
+async function askStream(body, signal, onDelta) {
   // 内核缺少响应流时直接请求同一接口的 JSON 答复，避免重发问题。
   const canStream=typeof ReadableStream!=='undefined' && typeof TextDecoder!=='undefined' && 'body' in Response.prototype;
-  const response = await fetch('/api/ask', {
-    method:'POST', headers:{'Content-Type':'application/json', Accept:canStream?'application/x-ndjson':'application/json'},
-    body: JSON.stringify(payload), signal
-  });
+  const headers={'Content-Type':'application/json',Accept:canStream?'application/x-ndjson':'application/json'};
+  if(conversation.length && contextToken)headers['X-Enrollment-Context']=contextToken;
+  const response = await fetchSite('/api/ask', {method:'POST',headers,body,signal},'ai');
   const type = response.headers.get('content-type') || '';
   if (type.includes('application/json')) {
     const data = await response.json();
-    if (!response.ok || data.error) throw Error(data.error || '发送失败，请稍后重试。');
+    if (data.error) throw Error(data.error);
     return data.result || data;
   }
   if (!type.includes('ndjson') || !response.body) throw Error('问答服务暂不可用。');
@@ -849,16 +936,31 @@ function markInterrupted(turn, reason) {
   byId('chat-feedback').textContent = reason;
 }
 
+function promptNotice(message) {
+  byId('chat-feedback').textContent=message;
+  chatInput.setCustomValidity(message);
+  chatInput.reportValidity();
+  chatInput.setCustomValidity('');
+}
+
 async function askAI() {
+  const wait=cooldown('ai');
+  if(wait)return promptNotice(wait);
   const query = chatInput.value.trim();
-  if (!query) {
-    chatInput.setCustomValidity('请先输入问题。');
-    chatInput.reportValidity();
-    return;
+  if (!query)return promptNotice('请先输入问题。');
+  if (query.length>1200)return promptNotice('请将问题控制在 1200 字以内。');
+  const payload = {mode:'ai', question:query, history:conversation, thinking:byId('thinking').checked};
+  const body=JSON.stringify(payload);
+  // 不截断早期上下文，前后端检查同样的整段历史。
+  if(conversation.length>=24 || new Blob([body]).size>48*1024){
+    return promptNotice('这段对话已经很长了，请先重置，再问新的问题。');
+  }
+  if(shouldBlockQuestion(payload)){
+    return promptNotice('请直接提问升学、备考或校园生活方面的问题。');
   }
   const id = ++requestId;
-  activeRequest = new AbortController();
-  const payload = {mode:'ai', question:query, history:conversation, thinking:byId('thinking').checked};
+  const controller=new AbortController();
+  activeRequest=controller;
   const entry = node('article', '', 'turn');
   const reply = node('div', '', 'assistant');
   const label = node('div', payload.thinking ? '正在深度思考…' : '正在思考…', 'speaker');
@@ -882,15 +984,20 @@ async function askAI() {
   setBusy(true);
   messages.scrollTop = messages.scrollHeight;
   byId('chat').scrollIntoView({block:touchInput.matches?'start':'nearest'});
+  let expired=false;
+  const timer=setTimeout(()=>{expired=true;controller.abort();},135000);
   try {
-    const data = await askStream(payload, activeRequest.signal, delta => {
+    const data = await askStream(body, controller.signal, delta => {
       if (requestId !== id || !delta) return;
       turn.buffer+=delta;
       if(!turn.frame)turn.frame=requestAnimationFrame(()=>flushDelta(turn));
     });
     if (requestId !== id) return;
-    flushDelta(turn);
     if (!data || typeof data.answer !== 'string' || !data.answer.trim()) throw Error('未收到有效答复，请重试。');
+    // 末帧已有完整答复，无需再绘制一次缓冲中的片段。
+    if(turn.frame)cancelAnimationFrame(turn.frame);
+    turn.frame=0;
+    turn.buffer='';
     followChat(() => {
       label.textContent = data.ai === true ? 'DeepSeek · AI 生成，请核对重要信息' : data.kind || '本地答复';
       if (data.truncated) label.textContent = 'DeepSeek · AI 生成，回复未完成';
@@ -903,11 +1010,13 @@ async function askAI() {
     byId('chat-feedback').textContent = '答复已显示在本次对话中。';
     if (data.ai === true && !data.refused && !data.truncated) {
       conversation.push({role:'user',content:query}, {role:'assistant',content:data.answer});
+      contextToken=typeof data.contextToken==='string' ? data.contextToken : '';
     }
   } catch (err) {
-    if (requestId === id) markInterrupted(pendingTurn, err.name === 'TimeoutError' ? '等待超时，请重试。'
+    if (requestId === id) markInterrupted(turn, expired || err.name === 'TimeoutError' ? '等待超时，请重试。'
       : err.name === 'Error' ? err.message : '连接中断，请稍后重试。');
   } finally {
+    clearTimeout(timer);
     if (requestId === id) {
       activeRequest = pendingTurn = undefined;
       setBusy(false);
@@ -931,8 +1040,8 @@ async function init() {
     byId('notice').textContent = '';
     form.elements.namedItem('mode').value = requestedMode();
     ready = true;
-    updateMode();
     openTopicLink();
+    updateMode();
   } catch (err) {
     showError(err);
   }

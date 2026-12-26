@@ -48,6 +48,8 @@ export const files=new Map([
   ['/art/lamplit.webp', ['art/lamplit.webp','image/webp']],
   ['/admissions.css', ['admissions.css','text/css']],
   ['/app.js', ['app.js','text/javascript']],
+  ['/question-guard.mjs', ['question-guard.mjs','text/javascript']],
+  ['/robots.txt', ['robots.txt','text/plain']],
   ['/match.mjs', ['match.mjs','text/javascript']],
   ['/style.css', ['style.css','text/css']]
 ].map(([path,[name,type]])=>{

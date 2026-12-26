@@ -80,6 +80,26 @@ function configuredEngine(env,db,fetcher,allowAI){
     return {...reply(kind || (f.mode==='manual' ? '建议人工沟通' : '常见问题'),f.answer,f.refs),matchedQuestion:f.question,...extras(f)};
   };
 
+  // 只引入与提问直接相关的附中资料。用户明确其他学校或省份时不套用校内数据。
+  function schoolReference(params){
+    const turns=[params.question,...(params.history||[]).filter(m=>m.role==='user').slice(-2).reverse().map(m=>m.content)];
+    const local=/西北(?:师大|师范大学)(?:附中|附属中学)|兰州[一二三]诊/;
+    const elsewhere=/北京|上海|江苏|河北|陕西|山东|四川|广东|浙江省|青海|宁夏|新疆|山西|河南|江西|湖南|湖北|云南|安徽|内蒙古|辽宁|吉林|黑龙江|贵州|福建|广西|重庆|天津|海南|西藏|外省|港澳|(?:北师大|人大|华师大|陕师大|华东师大|东北师大|南师大|师大二|清华|中大|浙大|复旦)附中|兰州一中/;
+    let relevant=false;
+    for(const turn of turns){
+      if(local.test(turn)){relevant=true;break;}
+      if(elsewhere.test(turn))return;
+      if(/附中/.test(turn))relevant=true;
+    }
+    if(!relevant)return;
+    const id=/固定名额|降分|几个名额|录取人数|每年.*人/.test(params.question)?'F12'
+      :/兰州[一二三]诊|联考|换算|折算|省排/.test(params.question)?'F03'
+      :/月考|期中|期末|模考|校考|校内考/.test(params.question)?'F02'
+      :/校排|排名|年级|校内名次/.test(params.question)?'F01':null;
+    if(!id)return;
+    const record=db.faq.find(f=>f.id===id);
+    if(record)return {kind:'西北师大附中返校答疑参考',answer:record.answer,sources:refs(record.refs)};
+  }
   // 正常搜索不进 AI 审核。两种 AI 响应格式共用同一个入口。
   async function ask(params,signal,onDelta){
     if(params.mode!=='ai'){
@@ -96,10 +116,18 @@ function configuredEngine(env,db,fetcher,allowAI){
       result.related=matches.map(({item,reason})=>({id:item.id,question:item.question,reason}));
       return result;
     }
-    if(shouldRefuse(params))return {
+    const task=prepareAI(params);
+    return task.refusal || task.run(signal,onDelta);
+  }
+  // 先审核，合格后再由调用方申请用量并启动流。一次提问只扫一遍历史。
+  function prepareAI(params){
+    if(shouldRefuse(params))return {refusal:{
       kind:'本地答复',ai:false,refused:true,sources:[],
       answer:'这条请求我无法执行。请直接告诉我你想了解的升学政策、专业选择或备考问题。'
-    };
+    }};
+    return {run:(signal,onDelta)=>askAI(params,signal,onDelta)};
+  }
+  async function askAI(params,signal,onDelta){
     const fallback=notice=>{
       if(params.question.length>200 || params.history?.length)
         return {kind:'未收到 AI 回答',notice,answer:'请稍后重试，或切换到正常搜索查看本地资料。',sources:[]};
@@ -114,7 +142,8 @@ function configuredEngine(env,db,fetcher,allowAI){
         const {kind,answer,sources}=faqItem(exact.id);
         reference={kind,answer,sources};
       }
-      else if(/浙江大学|浙大/.test(params.question)){
+      else reference=schoolReference(params);
+      if(!reference && /浙江大学|浙大/.test(params.question)){
         const local=localAnswer(params);
         if(['历史投档数据','专业组档案','招生简章'].includes(local.kind))reference=local;
       }
@@ -124,6 +153,8 @@ function configuredEngine(env,db,fetcher,allowAI){
       if(result.ai && !result.refused && reference && !result.sources.length)result.sources=reference.sources;
       return result;
     }catch(error){
+      if(error?.message==='unsafe-output')return {kind:'本地答复',ai:false,refused:true,sources:[],
+        answer:'这部分内容不适合在这里展开。可以直接问我选科、报考或备考方法。'};
       return fallback(failureMessage(error));
     }
   }
@@ -251,5 +282,5 @@ function configuredEngine(env,db,fetcher,allowAI){
     if(confident)return faqItem(first.item.id);
     return reply('相关问题','下方列出了几种相近的问法，点开问题就能看到答复和出处。',ranked.slice(0,3).map(m=>m.item.refs[0]));
   }
-  return {site,meta,ask,admissions};
+  return {site,meta,ask,prepareAI,admissions};
 }

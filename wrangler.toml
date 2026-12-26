@@ -5,6 +5,24 @@ compatibility_date = "2026-06-01"
 compatibility_flags = ["fetch_redirect_error"]
 preview_urls = false
 
+[vars]
+# 按北京时间每日归零。普通资料与 AI 分开计数。
+AI_DAILY_BROWSER = "20"
+AI_DAILY_IP = "120"
+AI_DAILY_SITE = "3000"
+SEARCH_DAILY_IP = "600"
+SEARCH_DAILY_SITE = "12000"
+DATA_DAILY_IP = "1200"
+DATA_DAILY_SITE = "15000"
+
+[[durable_objects.bindings]]
+name = "USAGE"
+class_name = "DailyUsage"
+
+[[migrations]]
+tag = "usage-v1"
+new_sqlite_classes = ["DailyUsage"]
+
 [build]
 command = "node cloudflare/build.mjs"
 watch_dir = ["public", "data", "web-assets.mjs", "http-policy.mjs"]
@@ -17,9 +35,29 @@ html_handling = "auto-trailing-slash"
 [[ratelimits]]
 name = "AI_IP_LIMITER"
 namespace_id = "202701"
-simple = { limit = 6, period = 60 }
+simple = { limit = 30, period = 60 }
 
 [[ratelimits]]
 name = "AI_SITE_LIMITER"
 namespace_id = "202702"
-simple = { limit = 60, period = 60 }
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "API_BURST"
+namespace_id = "202703"
+simple = { limit = 60, period = 10 }
+
+[[ratelimits]]
+name = "SEARCH_IP_LIMITER"
+namespace_id = "202704"
+simple = { limit = 90, period = 60 }
+
+[[ratelimits]]
+name = "DATA_IP_LIMITER"
+namespace_id = "202705"
+simple = { limit = 180, period = 60 }
+
+[[ratelimits]]
+name = "AI_BROWSER_LIMITER"
+namespace_id = "202706"
+simple = { limit = 6, period = 60 }

@@ -139,6 +139,7 @@ let visible=false, bannerIndex=-1, frameId=0, last=0, elapsed=0, target=null, sc
 
 function draw(now) {
   frameId=0;
+  if(document.hidden || photoOpen || (!gallery.open && !visible))return;
   if(!target)target=prepare();
   if(!target)return;
   const {ctx,canvas,index,width,height,zoom,x,y}=target;
@@ -169,10 +170,12 @@ function draw(now) {
   if(page && !large){
     if(waitingForPage!==page) {
       waitingForPage=page;
-      page.finished.then(()=>{
+      const resume=()=>{
+        if(waitingForPage!==page)return;
         waitingForPage=null;
         refresh();
-      });
+      };
+      page.finished.then(resume,resume);
     }
     return;
   }
@@ -204,8 +207,9 @@ function prepare() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     return;
   }
-  // 只降低手机横幅透明动效的采样密度。静态原画与展开的画卷保留细节。
-  const ratio=Math.min(devicePixelRatio||1,touch.matches && !large ? 1.5 : 2,1720/clientWidth);
+  // 只限制透明动效的像素预算，避免长屏画布占用过多显存。静态原画保留细节。
+  const ratio=Math.min(devicePixelRatio||1,touch.matches && !large ? 1.5 : 2,1720/clientWidth,
+    2400/clientHeight,Math.sqrt(3000000/(clientWidth*clientHeight)));
   const w=Math.round(clientWidth*ratio), h=Math.round(clientHeight*ratio);
   if(canvas.width!==w)canvas.width=w;
   if(canvas.height!==h)canvas.height=h;
@@ -238,7 +242,21 @@ if(window.IntersectionObserver){
     visible=entry.isIntersecting;
     if(!gallery.open)refresh();
   }).observe(sky);
-}else visible=true;
+}else{
+  // 老内核没有交叉观察器时，滚出页头同样停画。每帧至多读一次布局。
+  let pending=0;
+  function measure(){
+    pending=0;
+    const rect=sky.getBoundingClientRect();
+    const next=rect.bottom>0 && rect.top<window.innerHeight;
+    if(next===visible)return;
+    visible=next;
+    if(!gallery.open)refresh();
+  }
+  const check=()=>{if(!pending)pending=requestAnimationFrame(measure);};
+  for(const name of ['scroll','resize','pageshow'])window.addEventListener(name,check,{passive:true});
+  measure();
+}
 
 // 部分内核仅在 details 上派发 toggle。始终按查看器的实际开关状态锁定背景与刷新动效。
 function viewerState(){
@@ -270,21 +288,30 @@ function previewCards(){
   if(!ctx)return;
   const thumb=new Image();
   const grid=document.getElementById('record-index');
-  let frame=0,lastFrame=0,active=null,index=0;
+  let frame=0,lastFrame=0,active=null,index=0,dx,dy;
+  const observer=window.IntersectionObserver && new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.target===active && !entry.isIntersecting)stop();
+  });
   function stop(){
+    if(!active)return;
+    if(observer)observer.unobserve(active);
     active=null;
     cancelAnimationFrame(frame);
+    frame=0;
     canvas.remove();
   }
+  function ready(){
+    if(active && !frame && thumb.complete && thumb.naturalWidth)frame=requestAnimationFrame(preview);
+  }
+  thumb.addEventListener('load',ready);
+  thumb.addEventListener('error',stop);
   function preview(now){
     if(!active || document.hidden || reduce.matches || touch.matches || grid.hidden || gallery.open)return stop();
-    if(now-lastFrame>=65 && thumb.complete && thumb.naturalWidth){
+    if(now-lastFrame>=65){
       lastFrame=now;
       const width=thumb.naturalWidth,height=thumb.naturalHeight;
       const w=canvas.width,h=canvas.height;
       const z=Math.max(w/width,h/height);
-      const css=getComputedStyle(active);
-      const dx=parseFloat(css.backgroundPositionX)/100,dy=parseFloat(css.backgroundPositionY)/100;
       ctx.clearRect(0,0,w,h);
       ctx.save();
       ctx.translate((w-width*z)*(Number.isFinite(dx)?dx:.5),(h-height*z)*(Number.isFinite(dy)?dy:.5));
@@ -297,15 +324,21 @@ function previewCards(){
   for(const card of grid.querySelectorAll('a')){
     const art=card.querySelector('.print');
     function start(){
-      if(reduce.matches || touch.matches || active===art || grid.hidden)return;
+      if(document.hidden || gallery.open || reduce.matches || touch.matches || active===art || grid.hidden)return;
       stop();
       active=art;
+      if(observer)observer.observe(art);
       index=recordArt[card.hash.slice(1)];
       thumb.src=views[index].url;
+      // 背景定位只在换卡或尺寸变化时改变，读一次即可。图片尚未加载时不空转。
+      const css=getComputedStyle(art);
+      dx=parseFloat(css.backgroundPositionX)/100;
+      dy=parseFloat(css.backgroundPositionY)/100;
       canvas.width=art.clientWidth;
       canvas.height=art.clientHeight;
       art.append(canvas);
-      frame=requestAnimationFrame(preview);
+      lastFrame=0;
+      ready();
     }
     card.addEventListener('mouseenter',start);
     card.addEventListener('focus',start);
@@ -314,5 +347,6 @@ function previewCards(){
   }
   document.addEventListener('visibilitychange',stop);
   window.addEventListener('resize',stop);
+  if(!observer)window.addEventListener('scroll',stop,{passive:true});
 }
 if(records)previewCards();

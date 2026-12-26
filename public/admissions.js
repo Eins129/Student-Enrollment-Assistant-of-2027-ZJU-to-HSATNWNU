@@ -217,7 +217,9 @@ function download(rows){
 function setupMajors(rows){
   const filterIds=['major-year','subject','track','school'];
   const year=el('major-year');
-  let selected;
+  const searchText=new Map(rows.map(r=>[r,normalize([r.major,r.group,r.majorCode,r.batch,r.school,r.subject,
+    r.track,r.requirements,...(r.includes||[])].join(' '))]));
+  let selected,matched;
   const back=el('back-to-groups');
   back.onclick=event=>{
     if(!history.state || !history.state.from || event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
@@ -252,12 +254,19 @@ function setupMajors(rows){
     for(const k of ['subject','track','school']){
       for(const option of el(k).options)option.hidden=Boolean(option.value&&!inYear.some(r=>r[k]===option.value));
     }
-    const terms=el('term').value.trim().split(/\s+/).map(normalize);
-    const matches=selected ? inYear.filter(r=>groupKey(r)===groupKey(selected)) :
-      inYear.filter(r=>['subject','track','school'].every(key=>!el(key).value||r[key]===el(key).value)
-      && terms.every(term=>normalize([r.major,r.group,r.majorCode,r.batch,r.school,r.subject,r.track,r.requirements,...(r.includes||[])].join(' ')).includes(term)));
-    renderPlanChart(el('plan-chart'),matches);
-    distribution(matches);
+    const terms=term.value.trim().split(/\s+/).map(normalize).filter(Boolean);
+    const filters=['subject','track','school'].map(k=>[k,el(k).value]).filter(([,value])=>value);
+    const group=selected && groupKey(selected);
+    matched=selected ? inYear.filter(r=>groupKey(r)===group) :
+      inYear.filter(r=>filters.every(([key,value])=>r[key]===value)
+      && terms.every(text=>searchText.get(r).includes(text)));
+    renderPlanChart(el('plan-chart'),matched);
+    distribution(matched);
+    renderTable();
+  }
+  // 只变更排序时保留原有环图、分布表、图表焦点与分组选择。
+  function renderTable(){
+    const matches=matched.slice();
     const sort=el('sort');
     for(const option of sort.options)option.hidden=!!option.value&&!matches.some(r=>Number.isFinite(r[option.value]));
     if(sort.selectedOptions[0] && sort.selectedOptions[0].hidden)sort.value='';
@@ -301,7 +310,7 @@ function setupMajors(rows){
   }
   term.addEventListener('input',editTerm);
   term.addEventListener('compositionend',editTerm);
-  el('sort').addEventListener('change',render);
+  el('sort').addEventListener('change',renderTable);
   el('reset-table').onclick=()=>{
     reset();
     replaceFilter('#majors');
@@ -476,7 +485,7 @@ function studyChart({title,study:{year,indicators,links}}){
 }
 
 async function init(){
-  const res=await fetch('/api/admissions');
+  const res=await fetch('/api/admissions',{headers:{'X-Enrollment-Request':'1'},credentials:'same-origin',cache:'no-store'});
   if(!res.ok)throw Error();
   const data=await res.json();
   sources=data.sources;
@@ -538,8 +547,9 @@ async function init(){
 
   // 大屏使用浏览器的视口转场。触屏和低内存设备只合成标题、卡片等小区域。
   const compact=matchMedia('(max-width:800px), (pointer:coarse)');
-  let turn;
+  let turn,sequence=0;
   function navigate(){
+    const ticket=++sequence;
     if(turn)turn.skipTransition();
     if(!document.startViewTransition || !window.CSS || !CSS.supports('view-transition-group:contain') ||
         !animate.matches || compact.matches ||
@@ -548,14 +558,23 @@ async function init(){
       return;
     }
     root.classList.add('record-turn');
-    const next=document.startViewTransition(()=>locate());
+    // 取消转场不会自动取消其 DOM 回调，连续点击时只应用最后一次导航。
+    let next;
+    try{
+      next=document.startViewTransition(()=>{if(sequence===ticket)locate();});
+    }catch{
+      root.classList.remove('record-turn');
+      locate();
+      return;
+    }
     turn=next;
-    next.finished.finally(()=>{
+    const finish=()=>{
       if(turn===next){
         turn=null;
         root.classList.remove('record-turn');
       }
-    });
+    };
+    next.finished.then(finish,finish);
   }
   function locate(initial=false){
     const route=recordRoute(location.hash,links);

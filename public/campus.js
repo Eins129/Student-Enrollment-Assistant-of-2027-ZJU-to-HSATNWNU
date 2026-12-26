@@ -142,7 +142,7 @@ export function applySite({allowAI,footer}) {
   if(info.hasChildNodes())$('footer').append(info);
 }
 if ($('.landing')) {
-  fetch('/api/site').then(r=>r.ok ? r.json() : null).then(site=>{if(site)applySite(site);}).catch(()=>{});
+  fetch('/api/site',{headers:{'X-Enrollment-Request':'1'},credentials:'same-origin',cache:'no-store'}).then(r=>r.ok ? r.json() : null).then(site=>{if(site)applySite(site);}).catch(()=>{});
 }
 
 // 画卷等新图片到达再移动。背景图、描绘细节的画布和图说一起转场，控件保持原位。

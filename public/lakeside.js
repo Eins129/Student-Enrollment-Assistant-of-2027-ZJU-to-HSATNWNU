@@ -17,8 +17,16 @@ function schedule(){
   if(!queued && !busy && !document.hidden && frame && (worker||render))
     queued=requestAnimationFrame(draw);
 }
+// 只计前台等待时间。后台冻结或 BFCache 恢复后，旧线程不再回帧时可退回主线程。
+function watchWorker(){
+  clearTimeout(timer);
+  if(worker && busy && !document.hidden)timer=setTimeout(()=>{
+    if(worker && busy && !document.hidden)fallback();
+  },5000);
+}
 function redraw(){
   version++;
+  watchWorker();
   last=-Infinity;
   cancelAnimationFrame(queued);
   queued=0;
@@ -57,7 +65,7 @@ let quality,frames,total,interval;
 function resetBudget(){
   quality=!worker && frame && frame.compact ? .88 : 1;
   frames=total=0;
-  interval=worker && frame && frame.compact && !economy ? 15 : 31;
+  interval=1000/(worker && frame && frame.compact && !economy ? 60 : 30);
 }
 function measure(cost){
   if(motion.matches)return;
@@ -69,8 +77,8 @@ function measure(cost){
   const compact=frame.compact;
   if(mean>(compact?21:28) && quality>.76)quality=Math.max(.76,quality-.12);
   else if(mean<(compact?10:17) && quality<1)quality=Math.min(1,quality+.06);
-  if(mean>15)interval=31;
-  else if(mean<12 && worker && compact && !economy)interval=15;
+  if(mean>15)interval=1000/30;
+  else if(mean<12 && worker && compact && !economy)interval=1000/60;
   frames=total=0;
 }
 function present(level,cost){
@@ -85,15 +93,16 @@ function present(level,cost){
 function draw(now){
   queued=0;
   if(document.hidden || !frame)return;
-  if(now-last<interval)return schedule();
-  last=now;
+  // 以计划帧时刻为准，避免在 90 / 144 Hz 屏上固定跳帧。慢帧不追赶。
+  if(now-last<interval-.8)return schedule();
+  last=Math.max(last+interval,now-interval*.45);
   const still=motion.matches;
   const sampling=still?1:quality;
   const state={...frame,version,still,time:still?0:now/1000,phase:window.campusTime.sample(Date.now()),
     quality:sampling,dpr:frame.dpr*sampling};
   if(worker){
     busy=true;
-    try{worker.postMessage(state);}catch{fallback();}
+    try{worker.postMessage(state);watchWorker();}catch{fallback();}
   }else{
     const t=performance.now();
     try{
@@ -149,8 +158,11 @@ async function fallback(){
 }
 
 async function start(){
-  if(art.decode)await art.decode();
-  else if(!art.complete)await new Promise((resolve,reject)=>{art.onload=resolve;art.onerror=reject;});
+  // 部分 WebView 里 decode() 可能失败，仍可等待原图的 load 事件。
+  const loaded=()=>art.complete || new Promise((resolve,reject)=>{art.onload=resolve;art.onerror=reject;});
+  if(art.decode) {
+    try{await art.decode();}catch{await loaded();}
+  }else await loaded();
   if(art.naturalWidth===0)return stillImage();
   // 桌面端同样把材质初始化和逐像素倒影移出主线程，翻页时不占用导航动画的时间。
   const background=window.Worker && window.createImageBitmap &&
@@ -185,7 +197,6 @@ async function start(){
       worker.onerror=event=>{event.preventDefault();fallback();};
       worker.onmessageerror=fallback;
       worker.postMessage({art:bitmap},[bitmap]);
-      timer=setTimeout(fallback,5000);
       resetBudget();
       return schedule();
     }catch{
