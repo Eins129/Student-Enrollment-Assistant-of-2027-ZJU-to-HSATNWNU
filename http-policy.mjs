@@ -6,14 +6,15 @@ export const securityHeaders={
 
 export const publicBodyLimit=4096;
 
-export function createLimiter(){
+export function createLimiter(perIP=30,total=1200){
   const minute=new Map();
   let epoch=-1, count=0;
   return ip=>{
     const now=Math.floor(Date.now()/60000);
     if(now!==epoch){minute.clear();epoch=now;count=0;}
     const hits=minute.get(ip)||0;
-    if(++count>1200 || hits>=30)return false;
+    if(count>=total || hits>=perIP)return false;
+    count++;
     minute.set(ip,hits+1);
     return true;
   };

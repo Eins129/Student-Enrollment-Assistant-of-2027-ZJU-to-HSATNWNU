@@ -19,7 +19,18 @@ const normalize = s=>s.normalize('NFKC').toLowerCase().replace(/[\s，。！？�
 const overview = ['gs','ug','years','special','contacts'];
 const unique = a=>Array.from(new Set(a.filter(Boolean)));
 export function createEngine(env=process.env, db=rawData, fetcher=globalThis.fetch) {
-  const allowAI=localHost(env.HOST);
+  return configuredEngine(env,db,fetcher,localHost(env.HOST));
+}
+
+// 只有 Worker 显式传入的 Secret 才能启用站点 AI。Node 对外监听时仍禁用 AI。
+export function createWorkerEngine({DEEPSEEK_API_KEY,ENABLE_SEARCH}) {
+  const key=typeof DEEPSEEK_API_KEY==='string' ? DEEPSEEK_API_KEY.trim() : '';
+  return configuredEngine({
+    DEEPSEEK_API_KEY:key,ENABLE_AI:'1',ENABLE_SEARCH:ENABLE_SEARCH==='0'?'0':'1'
+  },rawData,globalThis.fetch,!!key);
+}
+
+function configuredEngine(env,db,fetcher,allowAI){
   const footerFields={owner:env.SITE_OWNER,contact:env.PUBLIC_CONTACT,icp:env.ICP_NO,
     police:env.POLICE_NO,policeUrl:env.POLICE_URL};
   const footer=Object.values(footerFields).some(v=>v?.trim()) ? footerFields : undefined;

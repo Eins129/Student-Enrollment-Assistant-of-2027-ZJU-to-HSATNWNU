@@ -2,6 +2,8 @@
 
 **浙江大学甘肃招生智能辅助平台 · formal version 1.0**
 
+[访问网站](https://zju-xbsdfz.cc.cd/)　·　[招生问答](https://zju-xbsdfz.cc.cd/ask)　·　[历年招生](https://zju-xbsdfz.cc.cd/admissions)
+
 **[直接下载 Windows x64 免安装版](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/latest/download/ZJU-HSATNWNU-2027-Windows-x64.zip)**　·　[版本记录与历史下载](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases)
 
 下载后完整解压，双击 `启动招生问答.cmd` 即可使用。已内置 Node.js，正常搜索和历年招生无需密钥。
@@ -14,7 +16,7 @@
 
 ## 在本机打开
 
-**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。需要保留本版时可[下载 formal version 1.0](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/formal-version-1.0/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
+**Windows x64 免安装包**　顶部下载链接始终指向最新正式版。需要保留本版时可[下载 formal version 1.0 cloud](https://github.com/Eins129/Student-Enrollment-Assistant-of-2027-ZJU-to-HSATNWNU/releases/download/formal-version-1.0-cloud/ZJU-HSATNWNU-2027-Windows-x64.zip)。启动后浏览器会自动打开，使用时请保留启动窗口。结束后按 Ctrl+C 或关闭窗口。应用源码和配置文件都在 `app` 目录。GitHub 自动生成的 Source code 压缩包只含源码。
 
 **GitHub 源码**　使用 [Node.js 24](https://nodejs.org/) 即可运行，无须安装 npm 依赖。下载并解压源码后，在含有 `server.mjs` 的目录执行 `node server.mjs`。用 Git 获取时可执行以下命令。
 
@@ -99,13 +101,17 @@ DEEPSEEK_API_KEY=
 
 ## 部署网站
 
-公开站点提供正常搜索、图文问答、附中专题和全部招生图表。线上不显示 AI 入口，也不接受 AI 请求。密钥只供本机使用。请勿把本机端口转发到公网。
+公开站点提供正常搜索、图文问答、附中专题和全部招生图表。Cloudflare 站点只在配置运行时密钥后开放 AI 问答。访客无需填写个人密钥。问题与对话会发送给 DeepSeek，费用由站点运营者承担。请勿在问答中输入个人信息。
 
 ### Cloudflare Workers
 
 1. 在 Workers 中连接此 GitHub 仓库，选择 `main` 分支，根目录使用仓库根目录。项目名与 [wrangler.toml](wrangler.toml) 保持一致，即 `student-enrollment-assistant-of-2027-zju-to-hsatnwnu`。
-2. 构建命令留空，部署命令填写 `npx wrangler deploy`。Wrangler 会先执行 `node cloudflare/build.mjs`，再一并发布静态页面和问答接口。无须上传 `.env` 或配置 DeepSeek 密钥。
+2. 构建命令留空，部署命令填写 `npx wrangler deploy`。Wrangler 会先执行 `node cloudflare/build.mjs`，再一并发布静态页面和问答接口。不要把 `.env` 或模型密钥放进仓库、静态文件、构建变量或日志。
 3. 发布后打开站点的 `/api/health` 确认返回 `{"ok":true}`，再检查 `/ask` 和 `/admissions`。在 Worker 的「设置 → 域和路由」中添加自定义域名，确认 HTTPS 能正常访问。
+
+4. 要开启线上 AI，在此 Worker 的「设置 → 变量和机密」中添加类型为 **Secret** 的 `DEEPSEEK_API_KEY` 并部署。移除该 Secret 后，站点仅保留资料检索。模型默认可联网检索，配置 `ENABLE_SEARCH=0` 可关闭联网工具。Windows 包独立读取本机配置。
+
+AI 请求保留本地指令审核、流式回答和单次 2500 tokens 上限。线上单条问题不超过 1200 字，随请求发送的历史最多 12 轮，请求总大小上限为 48 KiB。每个 Cloudflare 边缘位置按 IP 每分钟 6 次、合计每分钟 60 次进行[限流](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)。实际用量请在 DeepSeek 控制台查看，限流无法保证费用上限。
 
 在本机执行 `npx wrangler deploy --dry-run` 可检查打包结果，执行 `npx wrangler dev --local` 可本地运行。构建过程只将清单中的静态资源写入 `dist/`。请保留该目录专用于构建。只上传 `public/` 或 `dist/` 将缺少检索接口。
 
@@ -141,7 +147,7 @@ DEEPSEEK_API_KEY=
 | `GET /api/site` | 当前站点是否提供 AI 入口及可选的页脚信息。 |
 | `GET /api/faq` | 问答、常用链接、配图及 AI 功能状态。 |
 | `GET /api/admissions` | 校级原表、专业组、专业明细、手册图表和来源。 |
-| `POST /api/ask` | 以 JSON 发送问题。例如 `{"question":"宿舍有独卫吗"}`。默认正常搜索，配置密钥后，本机可指定 `"mode":"ai"` 请求模型。 |
+| `POST /api/ask` | 以 JSON 发送问题。例如 `{"question":"宿舍有独卫吗"}`。默认正常搜索，配置密钥后，可指定 `"mode":"ai"` 请求模型。 |
 
 正常搜索接受 1 至 200 字，支持 `year`、`subject`、`track`、`group`、`topic`、`category` 和 `illustrated` 筛选。AI 模式可传入布尔值 `thinking` 和按用户、助手成对排列的 `history`。请求头 `Accept: application/x-ndjson` 启用逐行响应，`delta` 是新增正文，`result` 是最终结果。
 

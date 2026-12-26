@@ -1,6 +1,7 @@
 name = "student-enrollment-assistant-of-2027-zju-to-hsatnwnu"
 main = "cloudflare/worker.mjs"
 compatibility_date = "2026-06-01"
+preview_urls = false
 
 [build]
 command = "node cloudflare/build.mjs"
@@ -9,3 +10,14 @@ watch_dir = ["public", "data", "web-assets.mjs", "http-policy.mjs"]
 [assets]
 directory = "./dist"
 html_handling = "auto-trailing-slash"
+
+# 按边缘位置计数。AI 和普通检索独立，私密凭据只在 Worker Secret 中设置。
+[[ratelimits]]
+name = "AI_IP_LIMITER"
+namespace_id = "202701"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "AI_SITE_LIMITER"
+namespace_id = "202702"
+simple = { limit = 60, period = 60 }
